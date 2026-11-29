@@ -10130,5 +10130,144 @@
       };
     })();
   </script>
+<script>
+  // ===== LƯU GAME TRÊN MÁY NGƯỜI CHƠI (localStorage): hồ sơ theo tên nhân vật, tự lưu, chơi tiếp lần sau =====
+  (function () {
+    const KEY = "sgc_profiles_v1";
+    let currentKey = null, resumeData = null, noticed = false, storageWarned = false;
+    const isEn = () => gameState.lang === "en";
+    const loadAll = () => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return (o && typeof o === "object") ? o : {}; } catch (_) { return {}; } };
+    const saveAll = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); return true; } catch (_) {
+      if (!storageWarned) { storageWarned = true; showToast(isEn() ? "This browser blocks saving, progress won't be kept." : "Trình duyệt đang chặn lưu dữ liệu nên tiến trình sẽ không được giữ lại.", "⚠️"); }
+      return false; } };
+    const keyOf = n => String(n || "").trim().toLowerCase();
+    const num = (v, d) => (typeof v === "number" && isFinite(v)) ? v : d;
+
+    function snapshot() {
+      const g = gameState, p = playerRig.root.position;
+      const outdoors = !g.inCathedral && !g.inBitexco && !g.onRoof && p.y < 2.5;
+      return {
+        v: 1, savedAt: Date.now(),
+        charConfig: Object.assign({}, g.charConfig),
+        xu: g.xu, energy: g.energy, lang: g.lang, prayerLang: g.prayerLang, isNight: !!g.isNight,
+        friends: g.friends.slice(), rods: Object.assign({}, g.rods), equippedRodId: g.equippedRodId,
+        ownedPets: g.ownedPets.slice(), activePetId: g.activePetId,
+        fishBag: g.fishBag.map(f => f.id), trashCollected: g.trashCollected,
+        litCandlesCount: g.litCandlesCount, rosaryMysteryIdx: g.rosaryMysteryIdx, rosaryDecadeIdx: g.rosaryDecadeIdx,
+        rosaryStepIdx: g.rosaryStepIdx, rosaryWaitRemaining: g.rosaryWaitRemaining, rosaryCompletedDecades: g.rosaryCompletedDecades,
+        quests: g.quests.map(q => !!q.done), guideSeen: !!g.guideSeen,
+        pos: outdoors ? { x: +p.x.toFixed(2), z: +p.z.toFixed(2) } : null
+      };
+    }
+    function applyData(d) {
+      const g = gameState;
+      if (d.charConfig && typeof d.charConfig === "object") Object.keys(g.charConfig).forEach(k => { if (typeof d.charConfig[k] === "string") g.charConfig[k] = d.charConfig[k]; });
+      g.xu = Math.max(0, Math.round(num(d.xu, g.xu)));
+      g.energy = Math.max(0, Math.min(100, num(d.energy, g.energy)));
+      if (d.lang === "vi" || d.lang === "en") g.lang = d.lang;
+      if (d.prayerLang === "vi" || d.prayerLang === "en" || d.prayerLang === "la") g.prayerLang = d.prayerLang;
+      if (Array.isArray(d.friends)) g.friends = d.friends.filter(x => typeof x === "string");
+      if (d.rods && typeof d.rods === "object") Object.keys(g.rods).forEach(k => { g.rods[k] = Math.max(0, Math.round(num(d.rods[k], 0))); });
+      if (g.rods[d.equippedRodId] !== undefined) g.equippedRodId = d.equippedRodId;
+      if (Array.isArray(d.ownedPets)) g.ownedPets = d.ownedPets.filter(id => PET_CATALOG.some(p => p.id === id));
+      g.activePetId = (d.activePetId && g.ownedPets.includes(d.activePetId)) ? d.activePetId : null;
+      if (Array.isArray(d.fishBag)) g.fishBag = d.fishBag.map(id => FISH_SPECIES.find(f => f.id === id)).filter(Boolean);
+      ["trashCollected", "litCandlesCount", "rosaryMysteryIdx", "rosaryDecadeIdx", "rosaryStepIdx", "rosaryWaitRemaining", "rosaryCompletedDecades"].forEach(k => { g[k] = num(d[k], g[k]); });
+      if (Array.isArray(d.quests)) g.quests.forEach((q, i) => { q.done = !!d.quests[i]; });
+      g.guideSeen = !!d.guideSeen || g.guideSeen;
+    }
+    function saveNow() {
+      if (!currentKey || !gameState.started || gameState.introTourActive || !playerRig || !playerRig.root) return;
+      const all = loadAll();
+      all[currentKey] = snapshot();
+      if (saveAll(all) && !noticed) { noticed = true; showToast(isEn() ? "Progress is saved automatically on this device." : "Tiến trình được tự động lưu trên máy này.", "💾"); }
+    }
+    setInterval(saveNow, 8000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+    window.addEventListener("pagehide", saveNow);
+    window.addEventListener("beforeunload", saveNow);
+
+    // ---- bọc nút "Vào thế giới": chống ghi đè hồ sơ trùng tên, đổi tên = đổi hồ sơ, khôi phục vị trí/ngày đêm ----
+    const enterBtn = document.getElementById("btn-enter-world");
+    const origEnter = enterBtn.onclick;
+    enterBtn.onclick = () => {
+      const typed = (document.getElementById("input-char-name").value || "").trim(), key = keyOf(typed);
+      if (!resumeData && typed && key !== "saigonese" && key !== currentKey && loadAll()[key]) {
+        if (!confirm(isEn() ? `A saved character named "${typed}" already exists on this device. Overwrite it with a new one?` : `Trên máy đã có nhân vật tên "${typed}". Ghi đè bằng nhân vật mới?`)) return;
+      }
+      const wasStarted = gameState.started;
+      origEnter();
+      if (!gameState.started || wasStarted) return;
+      const all = loadAll();
+      if (currentKey && currentKey !== key) delete all[currentKey];      // đổi tên nhân vật
+      currentKey = key;
+      if (resumeData) {
+        const d = resumeData; resumeData = null;
+        if (d.pos && typeof d.pos.x === "number" && typeof d.pos.z === "number") {
+          playerRig.root.position.set(d.pos.x, getGroundHeightAt(d.pos.x, d.pos.z), d.pos.z);
+        }
+        if (typeof syncPlayerPetMesh === "function") syncPlayerPetMesh();
+        if (!!d.isNight !== !!gameState.isNight) document.getElementById("btn-hud-time").click();
+        updateHud();
+        showToast(isEn() ? `Welcome back, ${gameState.charConfig.name}! Your progress was loaded.` : `Chào mừng ${gameState.charConfig.name} quay lại! Đã tải tiến trình đã lưu.`, "👋");
+      }
+      if (saveAll(Object.assign(all, {}))) { /* ghi hồ sơ mới ngay */ }
+      saveNow();
+    };
+
+    // ---- màn chọn nhân vật đã lưu khi bấm "Bắt đầu" ----
+    const box = document.createElement("div");
+    box.id = "profile-picker";
+    box.className = "hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm";
+    document.body.appendChild(box);
+    const introBtn = document.getElementById("btn-intro-start");
+    const origIntro = introBtn.onclick;
+    function fmtDate(ts) { try { return new Date(ts).toLocaleString(isEn() ? "en-GB" : "vi-VN", { dateStyle: "short", timeStyle: "short" }); } catch (_) { return ""; } }
+    function renderPicker() {
+      const all = loadAll(), keys = Object.keys(all).sort((a, b) => (all[b].savedAt || 0) - (all[a].savedAt || 0));
+      const en = isEn();
+      box.innerHTML = `
+        <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border-2 border-white overflow-hidden">
+          <div class="px-5 py-3 bg-gradient-to-r from-sky-500 to-emerald-500 text-white font-black text-sm">💾 ${en ? "Saved characters" : "Nhân vật đã lưu trên máy"}</div>
+          <div class="p-3 space-y-2 max-h-[60vh] overflow-y-auto">
+            ${keys.map((k, i) => { const d = all[k], nm = (d.charConfig && d.charConfig.name) || k; return `
+              <div class="flex items-stretch gap-2">
+                <button type="button" data-play="${escapeHtml(k)}" class="pt-btn flex-1 text-left p-3 rounded-2xl border font-extrabold text-xs text-slate-900 ${i === 0 ? "bg-emerald-50 border-emerald-300" : "bg-sky-50 border-sky-200"}">
+                  ${i === 0 ? "▶️ " : "👤 "}${escapeHtml(nm)}
+                  <div class="font-semibold text-[11px] text-slate-600 mt-0.5">${num(d.xu, 0)} Xu • ${fmtDate(d.savedAt)}</div>
+                </button>
+                <button type="button" data-del="${escapeHtml(k)}" title="${en ? "Delete" : "Xóa"}" class="pt-btn px-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 font-black text-sm">🗑️</button>
+              </div>`; }).join("")}
+            <button type="button" id="picker-new" class="pt-btn w-full p-3 rounded-2xl bg-gradient-to-r from-amber-300 to-orange-300 border border-amber-300 font-black text-xs text-slate-900">✨ ${en ? "Create a new character" : "Tạo nhân vật mới"}</button>
+          </div>
+        </div>`;
+      box.querySelectorAll("[data-play]").forEach(b => b.onclick = () => play(b.getAttribute("data-play")));
+      box.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+        const k = b.getAttribute("data-del"), all2 = loadAll(), nm = (all2[k] && all2[k].charConfig && all2[k].charConfig.name) || k;
+        if (!confirm(en ? `Delete saved character "${nm}"? This cannot be undone.` : `Xóa nhân vật đã lưu "${nm}"? Không thể khôi phục.`)) return;
+        delete all2[k]; saveAll(all2);
+        if (Object.keys(all2).length) renderPicker(); else { box.classList.add("hidden"); origIntro(); }
+      });
+      document.getElementById("picker-new").onclick = () => { box.classList.add("hidden"); origIntro(); };
+    }
+    function play(k) {
+      const d = loadAll()[k];
+      if (!d) return;
+      box.classList.add("hidden");
+      gameState.introTourActive = false;
+      document.getElementById("intro-overlay").classList.add("hidden");
+      applyData(d);
+      resumeData = d;
+      document.getElementById("input-char-name").value = gameState.charConfig.name;
+      enterBtn.onclick();
+      if (!gameState.started) { resumeData = null; document.getElementById("creator-screen").classList.remove("hidden"); refreshCreatorUI(); }
+    }
+    introBtn.onclick = () => {
+      if (Object.keys(loadAll()).length) { renderPicker(); box.classList.remove("hidden"); sound.playPop(); }
+      else origIntro();
+    };
+  })();
+</script>
+
 </body>
 </html>
