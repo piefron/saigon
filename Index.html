@@ -38,34 +38,31 @@
     #creator-screen { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
     #creator-screen input { touch-action: manipulation; }
     /* ===== phím điều khiển cảm ứng (điện thoại & iPad) ===== */
-    #community-panel, #community-popups { position: fixed; left: 12px; bottom: 190px; width: 300px; max-width: calc(100vw - 110px); z-index: 25; }
-    #community-list { max-height: min(240px, 32vh); overscroll-behavior: contain; }
-    #community-popups { display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-    @media (min-width: 700px) and (min-height: 600px) { body.is-touch #community-panel, body.is-touch #community-popups { bottom: 272px; } }
+    #community-popups { display: flex; flex-direction: column; gap: 4px; pointer-events: none; width: 100%; }
+    #community-list { max-height: min(150px, 24vh); overscroll-behavior: contain; }
 
-    /* ===== khung chat: liquid glass ===== */
-    #chat-panel-box { position: absolute; left: 12px; bottom: 12px; width: min(292px, calc(100vw - 24px)); padding: 4px; border-radius: 24px; overflow: hidden; isolation: isolate;
-      background: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(255,255,255,0.08) 48%, rgba(255,255,255,0.18)), rgba(15,23,42,0.20);
+    /* ===== khung chat: nằm gọn dưới bảng Nhiệm vụ, liquid glass ===== */
+    #chat-panel-box { position: relative; width: 100%; padding: 4px; border-radius: 20px; overflow: hidden; isolation: isolate;
+      background: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(255,255,255,0.08) 48%, rgba(255,255,255,0.18)), rgba(15,23,42,0.22);
       -webkit-backdrop-filter: blur(20px) saturate(185%); backdrop-filter: blur(20px) saturate(185%);
       border: 1px solid rgba(255,255,255,0.45);
-      box-shadow: 0 10px 32px rgba(15,23,42,0.30), inset 0 1px 1px rgba(255,255,255,0.80), inset 0 -1px 1px rgba(255,255,255,0.20), inset 0 0 22px rgba(255,255,255,0.08); }
+      box-shadow: 0 8px 26px rgba(15,23,42,0.28), inset 0 1px 1px rgba(255,255,255,0.80), inset 0 -1px 1px rgba(255,255,255,0.20), inset 0 0 22px rgba(255,255,255,0.08); }
     #chat-panel-box::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
       background: radial-gradient(120% 100% at 12% 0%, rgba(255,255,255,0.42), rgba(255,255,255,0) 58%); }
-    #chat-form { display: flex; align-items: center; gap: 4px; background: transparent; }
-    #btn-community { position: relative; flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 8px 11px; border-radius: 999px; font-size: 11px; font-weight: 900; line-height: 1; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
+    #chat-form { display: flex; align-items: center; gap: 3px; background: transparent; }
+    #btn-community { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 28px; border-radius: 999px; font-size: 13px; line-height: 1; color: #fff;
       background: linear-gradient(180deg, rgba(129,140,248,0.75), rgba(79,70,229,0.55)); border: 1px solid rgba(255,255,255,0.50); box-shadow: inset 0 1px 1px rgba(255,255,255,0.55), 0 2px 8px rgba(49,46,129,0.30); }
-    #chat-input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 999px; font-size: 12px; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
+    #btn-community.on { background: linear-gradient(180deg, rgba(165,180,252,0.95), rgba(99,102,241,0.85)); box-shadow: inset 0 1px 1px rgba(255,255,255,0.7), 0 0 0 2px rgba(255,255,255,0.55); }
+    #community-btn-label { display: none; }
+    #chat-input { flex: 1; min-width: 0; padding: 6px 9px; border-radius: 999px; font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
       background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32); box-shadow: inset 0 1px 3px rgba(15,23,42,0.18); outline: none; }
     #chat-input::placeholder { color: rgba(255,255,255,0.80); }
     #chat-input:focus { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.65); }
-    #btn-chat-send { flex: none; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
+    #btn-chat-send { flex: none; padding: 6px 10px; border-radius: 999px; font-size: 11px; font-weight: 900; line-height: 1.2; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
       background: linear-gradient(180deg, rgba(56,189,248,0.85), rgba(2,132,199,0.65)); border: 1px solid rgba(255,255,255,0.55); box-shadow: inset 0 1px 1px rgba(255,255,255,0.60), 0 2px 8px rgba(3,105,161,0.30); }
     #btn-chat-send:active, #btn-community:active { transform: scale(0.96); }
-    #community-panel { background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.08)), rgba(15,23,42,0.30) !important;
-      -webkit-backdrop-filter: blur(20px) saturate(185%); backdrop-filter: blur(20px) saturate(185%);
-      border: 1px solid rgba(255,255,255,0.45) !important; border-radius: 22px !important;
-      box-shadow: 0 10px 32px rgba(15,23,42,0.30), inset 0 1px 1px rgba(255,255,255,0.75) !important; }
-    #community-panel > div:first-child { background: rgba(79,70,229,0.40) !important; border-bottom: 1px solid rgba(255,255,255,0.25); }
+    #community-panel { margin-top: 4px; border-radius: 14px; overflow: hidden; background: rgba(15,23,42,0.30); border: 1px solid rgba(255,255,255,0.22); }
+    #community-panel > div:first-child { background: rgba(79,70,229,0.38); border-bottom: 1px solid rgba(255,255,255,0.2); }
     #community-panel #community-list { text-shadow: 0 1px 2px rgba(15,23,42,0.40); }
     #joystick-zone, #btn-sit { display: none; -webkit-touch-callout: none; touch-action: none; }
     #joystick-zone { position: fixed; left: calc(50% - 56px); bottom: 66px; width: 112px; height: 112px; }
@@ -446,8 +443,8 @@
         friendsBtn: "🤝 Bạn Bè",
         profileBtn: "👤 Nhân Vật",
         guideBtn: "📖 Hướng Dẫn",
-        sitBtn: "🪑 Ngồi",
-        standBtn: "🧍 Đứng",
+        sitBtn: "Ngồi",
+        standBtn: "Đứng",
         energyLabel: "Năng Lượng",
         tiredWarn: "Mệt rồi! Hãy đến quán ăn hoặc quán cà phê để mua đồ ăn/nước uống nạp năng lượng!",
         hideBtn: "▾ Ẩn",
@@ -502,8 +499,8 @@
         friendsBtn: "🤝 Friends",
         profileBtn: "👤 Avatar",
         guideBtn: "📖 Guide",
-        sitBtn: "🪑 Sit",
-        standBtn: "🧍 Stand",
+        sitBtn: "Sit",
+        standBtn: "Stand",
         energyLabel: "Energy",
         tiredWarn: "Tired! Go to a food stall or café to buy snacks/drinks and restore energy!",
         hideBtn: "▾ Hide",
@@ -973,6 +970,26 @@
         <ul id="hud-quest-list" class="space-y-0.5 text-[10px] font-semibold text-slate-700 leading-tight"></ul>
       </div>
 
+      <!-- CHAT: nằm gọn dưới bảng Nhiệm vụ; nút 👥 ẩn/hiện tin nhắn chung của cộng đồng -->
+      <div id="chat-panel-box">
+        <form id="chat-form">
+          <button id="btn-community" type="button" title="Cộng đồng / Community">
+            👥<span id="community-btn-label">Cộng đồng</span>
+            <span id="community-badge" class="hidden absolute top-0 right-0 min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-500 text-[8px] leading-[14px] text-center"></span>
+          </button>
+          <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." />
+          <button type="submit" id="btn-chat-send">Gửi</button>
+        </form>
+        <div id="community-panel" class="hidden pointer-events-auto">
+          <div class="flex items-center justify-between px-2.5 py-1 text-white">
+            <span id="community-title" class="text-[10px] font-black">👥 Cộng đồng</span>
+            <button id="btn-community-close" type="button" class="w-5 h-5 rounded-full bg-white/20 text-[10px] font-black">✕</button>
+          </div>
+          <div id="community-list" class="custom-scroll overflow-y-auto px-2 py-1.5 space-y-1 text-[11px] text-white"></div>
+        </div>
+      </div>
+      <div id="community-popups"></div>
+
       <!-- Thông báo nằm ngay dưới bảng Nhiệm Vụ, hiển thị rõ chữ & gói gọn trong chiều ngang điện thoại dọc -->
       <div id="toast" class="hidden w-[min(315px,calc(100vw-20px))] px-3 py-2 rounded-xl bg-slate-900/95 text-white text-[11px] sm:text-xs font-extrabold shadow-xl border border-amber-300/40 flex items-start leading-snug whitespace-normal break-words"></div>
     </div>
@@ -993,27 +1010,6 @@
       </div>
     </div>
 
-    <!-- Ô CHAT BONG BÓNG TRÊN ĐẦU NHÂN VẬT -->
-    <div id="chat-panel-box" class="pointer-events-auto">
-      <form id="chat-form">
-        <button id="btn-community" type="button">
-          👥 <span id="community-btn-label">Cộng đồng</span>
-          <span id="community-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[9px] leading-4 text-center"></span>
-        </button>
-        <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." />
-        <button type="submit" id="btn-chat-send">Gửi</button>
-      </form>
-    </div>
-
-    <!-- CHAT CỘNG ĐỒNG: tin nhắn của người chơi thật ở mọi khu vực -->
-    <div id="community-panel" class="hidden bg-zinc-950/92 backdrop-blur-md rounded-2xl border border-indigo-400/60 shadow-2xl overflow-hidden pointer-events-auto">
-      <div class="flex items-center justify-between px-3 py-1.5 bg-indigo-700 text-white">
-        <span id="community-title" class="text-[11px] font-black">👥 Cộng đồng</span>
-        <button id="btn-community-close" type="button" class="w-6 h-6 rounded-full bg-white/20 text-[11px] font-black">✕</button>
-      </div>
-      <div id="community-list" class="custom-scroll overflow-y-auto px-2.5 py-2 space-y-1.5 text-xs text-white"></div>
-    </div>
-    <div id="community-popups"></div>
 
     <div id="action-dock" class="absolute bottom-16 right-3 flex flex-col items-end gap-2 pointer-events-auto">
       <button id="btn-interact" type="button" class="hidden pt-btn px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm border-2 border-white shadow-xl">
@@ -1038,7 +1034,7 @@
       <span class="joy-arrow" style="left:9px">◀</span><span class="joy-arrow" style="right:9px">▶</span>
       <div id="joystick-knob" class="rounded-full bg-sky-500 border-2 border-white shadow-md"></div>
     </div>
-    <button id="btn-sit" type="button" class="rounded-full bg-sky-600/90 text-white font-black text-xs border-2 border-white shadow-xl pointer-events-auto items-center justify-center">🪑 Ngồi</button>
+    <button id="btn-sit" type="button" class="rounded-full bg-sky-600/90 text-white font-black text-xs border-2 border-white shadow-xl pointer-events-auto items-center justify-center">Ngồi</button>
   </div>
 
   <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
@@ -1528,22 +1524,46 @@
           hairGroup.add(curl);
         }
       } else if (style === "spiky_male") {
-        const base = new THREE.Mesh(new THREE.SphereGeometry(0.455, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.4), hairMat);
-        base.rotation.x = -0.26;
-        hairGroup.add(base);
-        [[0, 0.56, 0.02, 0.085, 0.28, 0.18], [-0.18, 0.52, 0, 0.075, 0.24, 0.36], [0.18, 0.52, 0, 0.075, 0.24, -0.36]].forEach(([sx, sy, sz, sr, sh, rz]) => {
-          const cone = new THREE.Mesh(new THREE.ConeGeometry(sr, sh, 8), hairMat);
-          cone.position.set(sx, sy, sz);
-          cone.rotation.z = rz;
-          hairGroup.add(cone);
-        });
+        // tóc đầu đinh vuốt dựng đứng: hai bên cắt sát, trên đỉnh là các gai tóc vuốt keo dựng ngược lên trời
+        const base = new THREE.Mesh(new THREE.SphereGeometry(0.46, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.44), hairMat);
+        base.rotation.x = -0.24;
+        const nape = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.2, 0.07), hairMat);
+        nape.position.set(0, 0.16, -0.42);
+        hairGroup.add(base, nape);
+        const spikeGeos = [new THREE.ConeGeometry(0.07, 0.2, 6), new THREE.ConeGeometry(0.072, 0.28, 6), new THREE.ConeGeometry(0.075, 0.37, 6)];
+        const up = new THREE.Vector3(0, 1, 0), yAxis = new THREE.Vector3(0, 1, 0);
+        const addSpike = (d, geoIdx, lean) => {
+          d.normalize();
+          const axis = d.clone().multiplyScalar(lean).add(up.clone().multiplyScalar(1 - lean)).normalize();
+          const g = spikeGeos[geoIdx], h = g.parameters.height;
+          const m = new THREE.Mesh(g, hairMat);
+          m.position.copy(d.clone().multiplyScalar(0.425)).add(axis.clone().multiplyScalar(h * 0.46));
+          m.quaternion.setFromUnitVectors(yAxis, axis);
+          hairGroup.add(m);
+        };
+        const N = 24;
+        for (let i = 0; i < N; i++) {
+          const lift = 1 - (i + 0.5) / N * 0.58;         // từ đỉnh đầu xuống tới đường chân tóc
+          const rad = Math.sqrt(Math.max(0, 1 - lift * lift)), ang = i * 2.39996;
+          const d = new THREE.Vector3(Math.cos(ang) * rad, lift, Math.sin(ang) * rad);
+          if (d.z > 0.45 && d.y < 0.66) continue;       // chừa trán
+          addSpike(d, lift > 0.86 ? 2 : (lift > 0.7 ? 1 : 0), 0.28 + (1 - lift) * 0.35);
+        }
+        for (let k = -2; k <= 2; k++) addSpike(new THREE.Vector3(k * 0.34, 0.72, 0.55 - Math.abs(k) * 0.05), 1 + (k === 0 ? 1 : 0), 0.45); // hàng gai phía trước hơi chúi lên
       } else if (style === "undercut_male") {
-        const topSweep = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.11, 0.58), hairMat);
-        topSweep.position.set(0.04, 0.46, -0.06);
-        topSweep.rotation.x = -0.16;
-        const backNape = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.2, 0.08), hairMat);
-        backNape.position.set(0, 0.22, -0.43);
-        hairGroup.add(topSweep, backNape);
+        // undercut: hai bên và sau gáy cạo sát (màu đậm hơn, tạo vệt chuyển), phần tóc trên dài, vuốt phồng ra sau với mái hất lên
+        const fadeMat = new THREE.MeshStandardMaterial({ color: hairMat.color.clone().multiplyScalar(0.55), roughness: 0.7 });
+        const sides = new THREE.Mesh(new THREE.SphereGeometry(0.455, 26, 16, 2.7, Math.PI * 2 - 2.4, 0, Math.PI * 0.62), fadeMat);   // chừa mặt phía trước
+        hairGroup.add(sides);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(0.482, 26, 18, 0, Math.PI * 2, 0, Math.PI * 0.37), hairMat);
+        top.rotation.x = -0.16; top.scale.set(1.0, 1.12, 1.04);
+        hairGroup.add(top);
+        const lock = (px, py, pz, sx, sy, sz, rx, ry, rz) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), hairMat); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); m.rotation.set(rx, ry, rz); hairGroup.add(m); };
+        lock(0.0, 0.5, 0.17, 0.5, 0.2, 0.46, -0.42, 0, 0);              // mái hất cao phía trước (quiff)
+        lock(0.12, 0.46, 0.3, 0.34, 0.14, 0.3, -0.35, 0.4, -0.1);        // lọn vuốt sang một bên
+        lock(-0.14, 0.45, 0.27, 0.3, 0.13, 0.28, -0.3, -0.45, 0.1);
+        lock(0.0, 0.5, -0.12, 0.62, 0.22, 0.5, 0.2, 0, 0);              // khối tóc phồng vuốt ra sau
+        lock(0.0, 0.34, -0.34, 0.56, 0.2, 0.2, 0.5, 0, 0);              // tóc trên phủ nhẹ xuống gáy, để lộ phần cạo bên dưới
       } else if (style === "long_female") {
         const cap = new THREE.Mesh(new THREE.SphereGeometry(0.458, 22, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), hairMat);
         cap.rotation.x = -0.22;
@@ -7098,6 +7118,7 @@
       communityOpen = open;
       if (open) { communityUnread = 0; document.getElementById("community-popups").textContent = ""; }
       document.getElementById("community-panel").classList.toggle("hidden", !open);
+      document.getElementById("btn-community").classList.toggle("on", open);
       renderCommunity();
     }
     function addCommunityMessage({ name, text, room, x, z, mine = false, source = "chat" }) {
@@ -7193,7 +7214,7 @@
             L("Còn từ <b>25% trở xuống</b> bạn bị mệt và đi chậm khoảng một nửa.", "At <b>25% or lower</b> you get tired and move at about half speed."),
             L("Hồi lại: <b>uống cà phê, trà, ăn vặt</b> (+20% đến +45%) hoặc <b>ngồi ghế nghỉ</b> (+8%, tối đa 1 lần mỗi 30 giây, rồi hồi dần khi đang ngồi; nghỉ ngơi chỉ hồi tới 50%). Dùng xong món đang cầm mới mua món tiếp theo được.", "Recharge: <b>have coffee, tea, or a snack</b> (+20% to +45%) or <b>sit on a seat</b> (+8% at most once every 30 seconds, then it keeps filling while you sit; resting only restores up to 50%). You can buy the next item only after finishing the one in your hand."),
             L("Đủ năng lượng thì đi nhanh bình thường; trên máy tính có thể <b>giữ Shift</b> để đi nhanh hơn.", "With enough energy you move at normal speed; on a computer you can <b>hold Shift</b> to go faster."),
-            L("Nút <b>🪑 Ngồi</b> (iPad, điện thoại) hoặc phím <b>C</b> (máy tính): gần ghế thì ngồi lên ghế, xa ghế thì ngồi xuống đất; bấm lần nữa để đứng.", "The <b>🪑 Sit</b> button (iPad, phone) or the <b>C</b> key (computer): sit on a nearby seat, or on the ground if there isn't one; press again to stand.")
+            L("Nút <b>Ngồi</b> (iPad, điện thoại) hoặc phím <b>C</b> (máy tính): gần ghế thì ngồi lên ghế, xa ghế thì ngồi xuống đất; bấm lần nữa để đứng.", "The <b>Sit</b> button (iPad, phone) or the <b>C</b> key (computer): sit on a nearby seat, or on the ground if there isn't one; press again to stand.")
           ])}
 
           ${card("bg-amber-50 border-amber-200", L("🪙 Cách kiếm Xu và tiêu Xu", "🪙 How to earn and spend Xu"), [
@@ -8935,6 +8956,16 @@
       return worst;
     }
 
+    // vùng nước: sông Sài Gòn (trừ cầu Ba Son), hồ Con Rùa (trừ 2 lối dốc), hồ câu cá công viên Landmark, đài phun nước Nguyễn Huệ
+    function isWaterAt(x, z) {
+      if (z > 85.9 && z < 138.1 && !(x >= 63.5 && x <= 72.5)) return true;
+      const tx = x - TURTLE_LAKE_CX, tz = z - TURTLE_LAKE_CZ;
+      if (Math.hypot(tx, tz) < 14.7 && !(Math.abs(tx) <= 1.9 && tz >= 11.5) && !(Math.abs(tz) <= 1.9 && tx >= 11.5)) return true;
+      if (Math.hypot(x - PARK_LAKE.cx, z - PARK_LAKE.cz) < PARK_LAKE.r) return true;
+      if (Math.hypot(x, z - 46) < 4.3) return true;
+      return false;
+    }
+
     // trả về vị trí hợp lệ sau khi trượt quanh vật cản và người khác
     function moveActor(root, nx, nz, space, radius, colliderSets) {
       const ox = root.position.x, oz = root.position.z;
@@ -8955,6 +8986,13 @@
       }
       const pen = penetration(p.x, p.z, radius, colliders);
       if (pen > 0.08 && pen > penetration(ox, oz, radius, colliders) - 0.001) return { x: ox, z: oz };
+      // không cho người chơi và người ảo đi xuống nước: trượt dọc bờ hoặc đứng lại
+      if (root.position.y < 1.65 && !gameState.inBitexco && !gameState.inCathedral && isWaterAt(p.x, p.z) && !isWaterAt(ox, oz)) {
+        const sx = resolveWorldCollisions(p.x, oz, radius, colliders), sz = resolveWorldCollisions(ox, p.z, radius, colliders);
+        if (!isWaterAt(sx.x, sx.z)) return sx;
+        if (!isWaterAt(sz.x, sz.z)) return sz;
+        return { x: ox, z: oz };
+      }
       return p;
     }
 
@@ -9300,6 +9338,11 @@
             -Math.cos(playerRig.root.rotation.y) * 0.95 + Math.sin(playerRig.root.rotation.y) * 0.55
           );
           const targetPetPos = playerRig.root.position.clone().add(backOffset);
+          if (!gameState.inCathedral && !gameState.inBitexco && !gameState.onRoof && playerRig.root.position.y < 1.65) {
+            const sp = resolveWorldCollisions(targetPetPos.x, targetPetPos.z, 0.32);
+            targetPetPos.x = sp.x; targetPetPos.z = sp.z;
+            if (isWaterAt(sp.x, sp.z)) { targetPetPos.x = playerRig.root.position.x; targetPetPos.z = playerRig.root.position.z; }
+          }
           const petDist = playerPetObj.group.position.distanceTo(targetPetPos);
           const petMoving = petDist > 0.08 || inputMag > 0.05;
           if (petDist > 0.08) {
@@ -9506,7 +9549,8 @@
             if (petObj) {
               const rawPetX = rig.root.position.x - Math.sin(rig.root.rotation.y) * 0.85 - 0.35;
               const rawPetZ = rig.root.position.z - Math.cos(rig.root.rotation.y) * 0.85;
-              const safePet = resolveWorldCollisions(rawPetX, rawPetZ, 0.32);
+              let safePet = resolveWorldCollisions(rawPetX, rawPetZ, 0.32);
+              if (isWaterAt(safePet.x, safePet.z)) safePet = { x: petObj.group.position.x, z: petObj.group.position.z };
               const pTarget = new THREE.Vector3(safePet.x, 0, safePet.z);
               petObj.group.position.lerp(pTarget, Math.min(1, dt * 6));
               petObj.group.rotation.y = rig.root.rotation.y;
