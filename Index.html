@@ -74,11 +74,39 @@
     body.is-touch #joystick-zone, body.is-touch #btn-sit { display: flex; }
     body.is-touch #action-dock { bottom: 190px; }
     @media (min-width: 700px) and (min-height: 600px) {
-      body.is-touch #joystick-zone { left: 28px; bottom: 96px; width: 164px; height: 164px; } /* iPad / máy tính bảng: cần điều khiển nằm bên trái */
+      body.is-touch #joystick-zone { left: calc(50% - 82px); bottom: 96px; width: 164px; height: 164px; } /* iPad / máy tính bảng: cần điều khiển nằm giữa, dùng được cả tay trái và phải */
       body.is-touch #joystick-knob { width: 70px; height: 70px; }
       body.is-touch .joy-arrow { font-size: 18px; }
       body.is-touch #btn-sit { right: 34px; bottom: 104px; width: 104px; height: 104px; font-size: 16px; }
       body.is-touch #action-dock { right: 30px; bottom: 224px; }
+    }
+
+    /* ===== iPad, máy tính bảng, laptop, MacBook: HUD to và rõ hơn ===== */
+    @media (min-width: 768px) {
+      #hud-left-col { width: 276px !important; gap: 8px !important; top: 14px !important; left: 14px !important; }
+      #hud-left-col #toast { width: min(340px, calc(100vw - 28px)) !important; font-size: 13px !important; }
+      #hud-quest-title { font-size: 13px !important; }
+      #hud-quest-list { font-size: 12.5px !important; line-height: 1.35 !important; }
+      #btn-toggle-quest-hide, #btn-toggle-top-menu { font-size: 11px !important; padding: 4px 9px !important; }
+      #chat-panel-box { padding: 5px; border-radius: 24px; }
+      #btn-community { width: 38px; height: 36px; font-size: 17px; }
+      #chat-input { padding: 9px 13px; font-size: 14px; }
+      #btn-chat-send { padding: 9px 16px; font-size: 14px; }
+      #community-panel { border-radius: 18px; }
+      #community-title { font-size: 12px !important; }
+      #community-list { max-height: min(260px, 34vh); font-size: 13px !important; }
+      #community-list .text-xs, #community-list .text-\[10px\] { font-size: 13px; }
+      #hud-top-menu-items button, #btn-toggle-top-menu { font-size: 12.5px !important; padding: 7px 13px !important; border-radius: 12px !important; }
+      #hud { }
+    }
+    @media (min-width: 1100px) {
+      #hud-left-col { width: 320px !important; }
+      #hud-left-col #toast { width: min(380px, calc(100vw - 28px)) !important; font-size: 14px !important; }
+      #hud-quest-title { font-size: 14px !important; }
+      #hud-quest-list { font-size: 13.5px !important; }
+      #chat-input { font-size: 14.5px; }
+      #community-list { max-height: min(300px, 38vh); font-size: 14px !important; }
+      #hud-top-menu-items button, #btn-toggle-top-menu { font-size: 13.5px !important; padding: 8px 15px !important; }
     }
     .swatch-btn {
       width: 28px;
@@ -939,7 +967,7 @@
 
   <!-- HUD TRONG GAME -->
   <div id="hud" class="hidden fixed inset-0 z-20 pointer-events-none">
-    <div class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 w-[210px] max-w-[calc(100vw-20px)] pointer-events-auto">
+    <div id="hud-left-col" class="absolute top-2.5 left-2.5 flex flex-col gap-1.5 w-[210px] max-w-[calc(100vw-20px)] pointer-events-auto">
       <div class="bg-slate-900/85 backdrop-blur-md text-white px-2.5 py-1.5 rounded-xl shadow-md border border-white/15 flex flex-col gap-1">
         <div class="flex items-center gap-2">
           <div class="w-6 h-6 rounded-lg bg-amber-400 text-slate-950 font-black flex items-center justify-center text-xs shadow shrink-0">🪙</div>
