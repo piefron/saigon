@@ -850,6 +850,7 @@
         <div>
           <label id="label-name" class="block text-xs font-extrabold text-slate-700 mb-1">Tên nhân vật</label>
           <input id="input-char-name" type="text" maxlength="18" placeholder="Nhập tên của bạn..." class="w-full px-3.5 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-500 outline-none text-sm font-bold" />
+          <p id="name-error" class="hidden mt-1 text-[11px] font-extrabold text-rose-600"></p>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -971,7 +972,7 @@
 
     <div class="absolute top-3 right-3 flex flex-col items-end gap-1 max-w-[68vw] sm:max-w-md pointer-events-auto">
       <button id="btn-toggle-top-menu" type="button" class="pt-btn px-2 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-black border border-white/20">▾ Thu gọn</button>
-      <div id="hud-top-menu-items" class="flex flex-col items-end gap-1">
+      <div id="hud-top-menu-items" class="flex flex-col items-end gap-2">
         <button id="btn-hud-guide" type="button" class="pt-btn px-2 py-1 rounded-lg bg-teal-500 text-white text-[10px] font-extrabold leading-none">📖 Hướng Dẫn</button>
         <button id="btn-hud-lang" type="button" class="pt-btn px-2 py-1 rounded-lg bg-white/95 text-slate-800 text-[10px] font-extrabold leading-none">🌐 VI/EN</button>
         <button id="btn-hud-time" type="button" class="pt-btn px-2 py-1 rounded-lg bg-amber-300 text-slate-900 text-[10px] font-extrabold leading-none">☀️ Ban Ngày</button>
@@ -1844,78 +1845,96 @@
 
     function buildBicycleMesh(frameColor = "#0ea5e9") {
       const bike = new THREE.Group();
-      const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 0.4, roughness: 0.35 });
-      const tireMat = new THREE.MeshStandardMaterial({ color: "#1e293b", roughness: 0.85 });
-      const seatMat = new THREE.MeshStandardMaterial({ color: "#78350f", roughness: 0.6 });
-      const metalMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", metalness: 0.75, roughness: 0.22 });
-      const gripMat = new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.6 });
+      const frameMat = new THREE.MeshStandardMaterial({ color: frameColor, metalness: 0.45, roughness: 0.3 });
+      const darkFrame = new THREE.MeshStandardMaterial({ color: new THREE.Color(frameColor).multiplyScalar(0.7), metalness: 0.45, roughness: 0.35 });
+      const tireMat = new THREE.MeshStandardMaterial({ color: "#1f2937", roughness: 0.9 });
+      const rimMat = new THREE.MeshStandardMaterial({ color: "#e5e7eb", metalness: 0.85, roughness: 0.2 });
+      const seatMat = new THREE.MeshStandardMaterial({ color: "#7c2d12", roughness: 0.55 });
+      const metalMat = new THREE.MeshStandardMaterial({ color: "#e2e8f0", metalness: 0.8, roughness: 0.2 });
+      const gripMat = new THREE.MeshStandardMaterial({ color: "#fef3c7", roughness: 0.6 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: "#0f172a", roughness: 0.6 });
+      const basketMat = new THREE.MeshStandardMaterial({ color: "#d6a45c", roughness: 0.85 });
+      const lampMat = new THREE.MeshStandardMaterial({ color: "#fef9c3", emissive: "#fde047", emissiveIntensity: 0.9, roughness: 0.3 });
+      const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
+      const tube = (a, b, r, mat, seg = 8) => {
+        const va = V(a), vb = V(b), len = va.distanceTo(vb);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, len, seg), mat);
+        m.position.copy(va).lerp(vb, 0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize());
+        bike.add(m); return m;
+      };
+      const box = (w, h, d, mat, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); bike.add(m); return m; };
 
-      const makeWheel = (zPos) => {
+      // ----- bánh xe: lốp + vành + nan hoa + moay-ơ (quay quanh trục x như bản cũ) -----
+      const tireGeo = new THREE.TorusGeometry(0.42, 0.06, 10, 28); tireGeo.rotateY(Math.PI / 2);
+      const rimGeo = new THREE.TorusGeometry(0.36, 0.016, 8, 28); rimGeo.rotateY(Math.PI / 2);
+      const spokeGeo = new THREE.CylinderGeometry(0.006, 0.006, 0.72, 4);
+      const makeWheel = (zPos, rear) => {
         const w = new THREE.Group();
-        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.065, 10, 22), tireMat);
-        tire.rotation.y = Math.PI / 2;
-        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.14, 10), frameMat);
-        hub.rotation.z = Math.PI / 2;
-        w.add(tire, hub);
+        w.add(new THREE.Mesh(tireGeo, tireMat), new THREE.Mesh(rimGeo, rimMat));
+        for (let k = 0; k < 4; k++) { const sp = new THREE.Mesh(spokeGeo, metalMat); sp.rotation.x = k * Math.PI / 4; w.add(sp); }
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.14, 10), metalMat); hub.rotation.z = Math.PI / 2; w.add(hub);
+        if (rear) { const spr = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 12), metalMat); spr.rotation.z = Math.PI / 2; spr.position.x = 0.08; w.add(spr); }
         w.position.set(0, 0.42, zPos);
         return w;
       };
-
-      const rearWheel = makeWheel(-0.68);
-      const frontWheel = makeWheel(0.68);
+      const rearWheel = makeWheel(-0.68, true), frontWheel = makeWheel(0.68, false);
       bike.add(rearWheel, frontWheel);
 
-      const bar1 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.95, 8), frameMat);
-      bar1.position.set(0, 0.68, 0);
-      bar1.rotation.x = Math.PI / 3;
+      // ----- khung kim cương -----
+      const BB = [0, 0.44, -0.05], SEAT_TOP = [0, 0.92, -0.33], HEAD_TOP = [0, 1.02, 0.47], HEAD_BOT = [0, 0.8, 0.53];
+      tube(BB, SEAT_TOP, 0.03, frameMat);                  // ống yên
+      tube(SEAT_TOP, HEAD_TOP, 0.028, frameMat);           // ống ngang
+      tube(BB, HEAD_BOT, 0.034, frameMat);                 // ống chéo
+      tube(HEAD_BOT, HEAD_TOP, 0.04, darkFrame, 10);       // ống cổ
+      [-1, 1].forEach(s => {
+        tube(BB, [s * 0.06, 0.42, -0.68], 0.017, darkFrame);          // càng sau dưới
+        tube([0, 0.9, -0.33], [s * 0.06, 0.42, -0.68], 0.015, darkFrame); // càng sau trên
+        tube([s * 0.05, 0.8, 0.53], [s * 0.06, 0.42, 0.68], 0.02, metalMat); // phuộc trước
+      });
+      tube(SEAT_TOP, [0, 1.0, -0.36], 0.026, metalMat);    // cọc yên
 
-      const bar2 = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.85, 8), frameMat);
-      bar2.position.set(0, 0.76, 0.12);
-      bar2.rotation.x = -Math.PI / 4;
+      // ----- yên da + giá sau -----
+      box(0.2, 0.07, 0.24, seatMat, 0, 1.03, -0.37);
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), seatMat); nose.scale.set(1.5, 0.7, 1.4); nose.position.set(0, 1.03, -0.22); bike.add(nose);
+      box(0.3, 0.02, 0.34, metalMat, 0, 0.9, -0.82);
+      tube([-0.12, 0.9, -0.82], [-0.06, 0.45, -0.68], 0.008, metalMat, 5); tube([0.12, 0.9, -0.82], [0.06, 0.45, -0.68], 0.008, metalMat, 5);
+      box(0.06, 0.04, 0.012, new THREE.MeshStandardMaterial({ color: "#dc2626", emissive: "#7f1d1d", emissiveIntensity: 0.6 }), 0, 0.88, -1.0);
 
-      const seatPost = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.38, 8), frameMat);
-      seatPost.position.set(0, 0.82, -0.35);
-
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.28), seatMat);
-      seat.position.set(0, 1.02, -0.36);
-
-      const headTube = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.32, 10), frameMat);
-      headTube.position.set(0, 0.88, 0.51);
-      headTube.rotation.x = -0.26;
-
-      const tallStem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.03, 0.46, 10), metalMat);
-      tallStem.position.set(0, 1.24, 0.41);
-      tallStem.rotation.x = -0.26;
-
-      const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.66, 10), metalMat);
-      handleBar.rotation.z = Math.PI / 2;
-      handleBar.position.set(0, 1.44, 0.33);
-
+      // ----- ghi đông (vị trí tay cầm giữ nguyên) + cổ, chuông, đèn, tay phanh -----
+      tube(HEAD_TOP, [0, 1.42, 0.34], 0.026, metalMat, 10);
+      const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.66, 10), metalMat);
+      handleBar.rotation.z = Math.PI / 2; handleBar.position.set(0, 1.44, 0.33); bike.add(handleBar);
       [-0.31, 0.31].forEach(gx => {
         const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.14, 10), gripMat);
-        grip.rotation.z = Math.PI / 2;
-        grip.position.set(gx, 1.44, 0.33);
-        bike.add(grip);
+        grip.rotation.z = Math.PI / 2; grip.position.set(gx, 1.44, 0.33); bike.add(grip);
+        box(0.02, 0.02, 0.1, darkMat, gx * 0.85, 1.46, 0.4);
       });
+      const bell = new THREE.Mesh(new THREE.SphereGeometry(0.04, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), metalMat); bell.position.set(0.14, 1.47, 0.33); bike.add(bell);
+      const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), lampMat); lamp.scale.set(1, 1, 1.2); lamp.position.set(0, 1.28, 0.5); bike.add(lamp);
 
+      // ----- rổ trước + chắn bùn -----
+      const bx = 0, by = 0.98, bz = 0.8;
+      box(0.36, 0.015, 0.3, basketMat, bx, by, bz);
+      [[0, by + 0.07, bz + 0.15, 0.36, 0.14, 0.015], [0, by + 0.07, bz - 0.15, 0.36, 0.14, 0.015], [-0.18, by + 0.07, bz, 0.015, 0.14, 0.3], [0.18, by + 0.07, bz, 0.015, 0.14, 0.3]]
+        .forEach(([x, y, z, w, h, d]) => box(w, h, d, basketMat, x, y, z));
+      tube([0, by, bz - 0.12], [0, 0.82, 0.55], 0.012, metalMat, 6);
+      const fenderGeo = (a0, arc) => { const g = new THREE.TorusGeometry(0.475, 0.012, 6, 18, arc); g.rotateZ(a0); g.rotateY(Math.PI / 2); return g; };
+      [[0.68, 0.18 * Math.PI, 0.66 * Math.PI], [-0.68, 0.16 * Math.PI, 0.66 * Math.PI]].forEach(([z, a0, arc]) => { const f = new THREE.Mesh(fenderGeo(a0, arc), frameMat); f.position.set(0, 0.42, z); bike.add(f); });
+
+      // ----- bộ đề: đĩa, tay quay, bàn đạp (giữ đúng vị trí chân) + sên -----
       const crankPivot = new THREE.Group();
       crankPivot.position.set(0, 0.44, -0.05);
-      const chainring = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.025, 16), metalMat);
-      chainring.rotation.z = Math.PI / 2;
-      crankPivot.add(chainring);
-
-      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.03), metalMat);
-      leftArm.position.set(-0.14, 0.09, 0);
-      const leftPedal = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.14), tireMat);
-      leftPedal.position.set(-0.2, 0.18, 0);
-
-      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.03), metalMat);
-      rightArm.position.set(0.14, -0.09, 0);
-      const rightPedal = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.14), tireMat);
-      rightPedal.position.set(0.2, -0.18, 0);
-
+      const chainring = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.025, 18), metalMat);
+      chainring.rotation.z = Math.PI / 2; chainring.position.x = 0.08; crankPivot.add(chainring);
+      const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.03), metalMat); leftArm.position.set(-0.14, 0.09, 0);
+      const leftPedal = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.14), darkMat); leftPedal.position.set(-0.2, 0.18, 0);
+      const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.2, 0.03), metalMat); rightArm.position.set(0.14, -0.09, 0);
+      const rightPedal = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.03, 0.14), darkMat); rightPedal.position.set(0.2, -0.18, 0);
       crankPivot.add(leftArm, leftPedal, rightArm, rightPedal);
-      bike.add(bar1, bar2, seatPost, seat, headTube, tallStem, handleBar, crankPivot);
+      bike.add(crankPivot);
+      box(0.012, 0.012, 0.6, darkMat, 0.085, 0.5, -0.36); box(0.012, 0.012, 0.6, darkMat, 0.085, 0.38, -0.36); // sên
+
       const lifted = new THREE.Group(); // nâng cả xe để lốp nằm trên mặt đường
       lifted.position.y = 0.067;
       bike.children.slice().forEach(c => lifted.add(c));
@@ -2670,10 +2689,10 @@
         ctx.fillText(text, W / 2, y, maxW);
       };
       if (subTitle) {
-        fit(title, "900", Math.round(H * 0.40), H * 0.39);
-        fit(subTitle, "bold", Math.round(H * 0.21), H * 0.73);
+        fit(title, "900", Math.round(H * 0.29), H * 0.40);
+        fit(subTitle, "bold", Math.round(H * 0.15), H * 0.72);
       } else {
-        fit(title, "900", Math.round(H * 0.50), H * 0.52);
+        fit(title, "900", Math.round(H * 0.36), H * 0.52);
       }
       return new THREE.CanvasTexture(c);
     }
@@ -2754,14 +2773,14 @@
 
           
           ctx.fillStyle = "#fde047";
-          ctx.font = "900 58px sans-serif";
+          ctx.font = "900 84px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("✨ HAPPY ✨", 256, 175);
+          ctx.fillText("✨HAPPY✨", 256, 165, 460);
           ctx.fillStyle = "#38bdf8";
-          ctx.fillText("HOLIDAY!", 256 + Math.sin(timeSec * 1.6) * 55, 265, 360);
+          ctx.fillText("HOLIDAY!", 256 + Math.sin(timeSec * 1.6) * 18, 275, 440);
           ctx.fillStyle = "#f472b6";
-          ctx.font = "bold 34px sans-serif";
-          ctx.fillText("🎄 SAI GON CHILL 🎆", 256, 365);
+          ctx.font = "bold 42px sans-serif";
+          ctx.fillText("🎄 SAI GON CHILL 🎆", 256, 385, 470);
         }
 
         ctx.fillStyle = "rgba(0, 0, 0, 0.22)";
@@ -3203,6 +3222,150 @@
       return mesh;
     }
 
+    // ===== BỒ CÂU TRẮNG (50 con: 40 trắng + 10 xám): bay lượn quanh Đài Đức Mẹ, đậu trên vai/bệ tượng, hoặc đáp xuống đường tìm và ăn mồi =====
+    let pigeonUpdate = null;
+    function buildStatuePigeons(cx, cz) {
+      const group = new THREE.Group();
+      outdoorGroup.add(group);
+      const M = (c, r = 0.7) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+      const bodyMats = [M("#ffffff"), M("#f8fafc"), M("#f1f5f9")], wingMats = [M("#f1f5f9"), M("#e2e8f0"), M("#ffffff")];
+      const grayBody = [M("#9ca3af"), M("#a8a29e"), M("#94a3b8")], grayWing = [M("#6b7280"), M("#78716c"), M("#64748b")];
+      const beakMat = M("#fda4af", 0.6), legMat = M("#f43f5e", 0.7), eyeMat = new THREE.MeshBasicMaterial({ color: "#0f172a" });
+      const rnd = (() => { let s = 7331; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+      const smooth = u => u * u * (3 - 2 * u);
+      const BIRD_SCALE = 0.52; // ≈ 1/3 bản trước
+
+      // ---- điểm rải mồi trên nền gạch quanh đài ----
+      const SPOTS = [];
+      for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + 0.3, r = 8.0 + (i % 3) * 1.8; SPOTS.push({ x: cx + Math.cos(a) * r, z: cz + Math.sin(a) * r }); }
+      const crumbCount = SPOTS.length * 8;
+      const crumbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.04, 5, 4), M("#fcd9a0", 0.9), crumbCount);
+      { const o = new THREE.Object3D(), col = new THREE.Color(); const tones = ["#fde68a", "#e7c58a", "#d6a45c", "#f5e6c8"]; let k = 0;
+        SPOTS.forEach(sp => { for (let j = 0; j < 8; j++) { o.position.set(sp.x + (rnd() - 0.5) * 2.0, 0.07, sp.z + (rnd() - 0.5) * 2.0); o.scale.set(1 + rnd(), 0.6, 1 + rnd()); o.updateMatrix(); crumbs.setMatrixAt(k, o.matrix); crumbs.setColorAt(k, col.set(tones[k % 4])); k++; } });
+        crumbs.instanceMatrix.needsUpdate = true; if (crumbs.instanceColor) crumbs.instanceColor.needsUpdate = true; crumbs.frustumCulled = false; group.add(crumbs); }
+
+      // ---- chỗ đậu: vai Đức Mẹ, đỉnh đầu, góc bệ đá, thành đài phun ----
+      const PERCH = [
+        { x: cx - 0.58, y: 11.02, z: cz + 0.02, top: true, yaw: Math.PI / 2 },   // vai trái
+        { x: cx + 0.58, y: 11.02, z: cz + 0.02, top: true, yaw: -Math.PI / 2 },  // vai phải
+        { x: cx, y: 12.28, z: cz - 0.02, top: true, yaw: 0.6 }                   // đỉnh đầu
+      ];
+      [[-1.55, -1.55], [1.55, -1.55], [-1.55, 1.55], [1.55, 1.55]].forEach(([a, b]) => PERCH.push({ x: cx + a, y: 1.68, z: cz + b, top: false, yaw: Math.atan2(a, b) }));
+      [[-2.0, -2.0], [2.0, -2.0], [-2.0, 2.0], [2.0, 2.0]].forEach(([a, b]) => PERCH.push({ x: cx + a, y: 1.18, z: cz + b, top: false, yaw: Math.atan2(a, b) }));
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.5; PERCH.push({ x: cx + Math.cos(a) * 5.15, y: 0.56, z: cz + Math.sin(a) * 5.15, top: false, yaw: -a + Math.PI / 2 }); }
+      PERCH.forEach(p => { p.taken = false; });
+
+      // ---- chim bồ câu trắng (đầu hướng +z), ít mesh để nhẹ máy ----
+      const geoTorso = new THREE.SphereGeometry(0.2, 10, 8), geoHead = new THREE.SphereGeometry(0.095, 8, 6), geoBeak = new THREE.ConeGeometry(0.03, 0.1, 5), geoTail = new THREE.BoxGeometry(0.17, 0.02, 0.26),
+        geoWing = new THREE.BoxGeometry(0.34, 0.025, 0.3), geoLeg = new THREE.CylinderGeometry(0.014, 0.014, 0.16, 4);
+      const buildBird = (i, gray) => {
+        const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
+        const bm = (gray ? grayBody : bodyMats)[i % 3], wm = (gray ? grayWing : wingMats)[i % 3];
+        const torso = new THREE.Mesh(geoTorso, bm); torso.scale.set(0.85, 0.8, 1.3); torso.position.set(0, 0.3, 0); body.add(torso);
+        const head = new THREE.Group(); head.position.set(0, 0.47, 0.27); body.add(head);
+        head.add(new THREE.Mesh(geoHead, bm));
+        const beak = new THREE.Mesh(geoBeak, beakMat); beak.rotation.x = Math.PI / 2; beak.position.set(0, -0.01, 0.12); head.add(beak);
+        const tail = new THREE.Mesh(geoTail, wm); tail.position.set(0, 0.3, -0.33); tail.rotation.x = 0.18; body.add(tail);
+        const mkWing = (side) => { const piv = new THREE.Group(); piv.position.set(side * 0.13, 0.38, 0); const w = new THREE.Mesh(geoWing, wm); w.position.set(side * 0.17, 0, -0.04); piv.add(w); body.add(piv); return piv; };
+        const wingL = mkWing(-1), wingR = mkWing(1);
+        const legs = new THREE.Group(); body.add(legs);
+        [-0.06, 0.06].forEach(lx => { const l = new THREE.Mesh(geoLeg, legMat); l.position.set(lx, 0.09, 0.02); legs.add(l); });
+        g.scale.setScalar(BIRD_SCALE);
+        group.add(g);
+        return { g, body, head, wingL, wingR, legs };
+      };
+
+      const birds = [];
+      const pickGround = (avoid) => {
+        let best = null;
+        for (let tries = 0; tries < 6; tries++) { const sp = SPOTS[Math.floor(rnd() * SPOTS.length)]; best = sp; if (!avoid || Math.hypot(avoid.x - sp.x, avoid.z - sp.z) > 5) break; }
+        return { x: best.x + (rnd() - 0.5) * 2.0, y: 0.02, z: best.z + (rnd() - 0.5) * 2.0, perch: null };
+      };
+      const pickPerch = () => {
+        const free = PERCH.filter(p => !p.taken);
+        if (!free.length) return null;
+        const p = free[Math.floor(rnd() * free.length)]; p.taken = true;
+        return { x: p.x, y: p.y, z: p.z, perch: p };
+      };
+      const setFly = (b, a, r) => { b.state = "fly"; b.a = a; b.r = r; b.timer = 6 + rnd() * 10; };
+      const startPeck = (b) => { b.state = "peck"; b.timer = 8 + rnd() * 10; b.wander = null; b.nextPeck = 0.3 + rnd(); b.peckT = -1; b.nextWander = 0; };
+      const startPerch = (b, perch, long) => { b.state = "perch"; b.perch = perch; b.timer = long ? 25 + rnd() * 30 : 10 + rnd() * 16; b.yaw = perch.yaw; };
+      const startTakeoff = (b, p) => {
+        if (b.perch) { b.perch.taken = false; b.perch = null; }
+        b.state = "takeoff"; b.t0 = 0; b.dur = 2.4; b.p0 = { x: p.x, y: p.y, z: p.z };
+        b.a = Math.atan2(p.z - cz, p.x - cx) + b.dir * 0.7; b.r = 10 + rnd() * 6; b.h = 7 + rnd() * 6;
+      };
+      for (let i = 0; i < 50; i++) {
+        const b = buildBird(i, i >= 30 && (i - 30) % 2 === 0); b.dir = i % 2 ? 1 : -1; b.w = 0.3 + rnd() * 0.2; b.ph = rnd() * 6.28; b.h = 7 + rnd() * 6; b.pos = { x: cx, y: 0, z: cz }; b.yaw = 0; b.flap = 13 + rnd() * 4; b.perch = null;
+        if (i < 3) { const pr = PERCH[i]; pr.taken = true; b.pos = { x: pr.x, y: pr.y, z: pr.z }; startPerch(b, pr, true); }      // 3 con đậu vai & đầu Đức Mẹ
+        else if (i < 9) { const t = pickPerch(); if (t) { b.pos = { x: t.x, y: t.y, z: t.z }; startPerch(b, t.perch, false); b.timer = rnd() * 14; } else { setFly(b, rnd() * 6.28, 11); } }
+        else if (i < 20) { const sp = SPOTS[i % SPOTS.length]; b.pos = { x: sp.x + (rnd() - 0.5) * 2, y: 0.02, z: sp.z + (rnd() - 0.5) * 2 }; b.yaw = rnd() * 6.28; startPeck(b); b.timer = 2 + rnd() * 10; }
+        else if (i >= 30 && i < 34) { const t = pickPerch(); if (t) { b.pos = { x: t.x, y: t.y, z: t.z }; startPerch(b, t.perch, false); b.timer = rnd() * 14; } else { setFly(b, rnd() * 6.28, 11); } }
+        else if (i >= 30 && i < 42) { const sp = SPOTS[i % SPOTS.length]; b.pos = { x: sp.x + (rnd() - 0.5) * 2, y: 0.02, z: sp.z + (rnd() - 0.5) * 2 }; b.yaw = rnd() * 6.28; startPeck(b); b.timer = 2 + rnd() * 10; }
+        else { setFly(b, rnd() * 6.28, 10 + rnd() * 6); b.timer = 1 + rnd() * 10; b.pos = { x: cx + Math.cos(b.a) * b.r, y: b.h, z: cz + Math.sin(b.a) * b.r }; }
+        if (b.state === "fly") b.pos = { x: cx + Math.cos(b.a) * b.r, y: b.h, z: cz + Math.sin(b.a) * b.r };
+        birds.push(b);
+      }
+
+      pigeonUpdate = (t, dt) => {
+        const pp = (typeof playerRig !== "undefined" && playerRig) ? playerRig.root.position : null;
+        if (pp && Math.hypot(pp.x - cx, pp.z - cz) > 120) return; // ở xa thì không cần cập nhật
+        dt = Math.min(dt, 0.1);
+        birds.forEach(b => {
+          const P = b.pos; let flapAmt = 0, still = false;
+          if (b.state === "fly") {
+            b.timer -= dt; b.a += b.dir * b.w * dt;
+            const rr = b.r + Math.sin(t * 0.5 + b.ph) * 1.2, ty = b.h + Math.sin(t * 0.9 + b.ph) * 0.8;
+            const nx = cx + Math.cos(b.a) * rr, nz = cz + Math.sin(b.a) * rr;
+            b.yaw = Math.atan2(nx - P.x, nz - P.z); P.x = nx; P.z = nz; P.y += (ty - P.y) * Math.min(1, dt * 2);
+            flapAmt = Math.sin(t * 2.2 + b.ph) > 0.35 ? 1 : 0.15;
+            if (b.timer <= 0) { const tg = (rnd() < 0.35 ? pickPerch() : null) || pickGround(pp); b.state = "land"; b.t0 = 0; b.dur = 3.4; b.p0 = { x: P.x, y: P.y, z: P.z }; b.tgt = tg; }
+          } else if (b.state === "land") {
+            b.t0 += dt; const u = Math.min(1, b.t0 / b.dur), e = smooth(u), tg = b.tgt;
+            const nx = b.p0.x + (tg.x - b.p0.x) * e, nz = b.p0.z + (tg.z - b.p0.z) * e, ny = tg.y + (b.p0.y - tg.y) * (1 - u) * (1 - u);
+            if (Math.hypot(nx - P.x, nz - P.z) > 0.002) b.yaw = Math.atan2(nx - P.x, nz - P.z);
+            P.x = nx; P.z = nz; P.y = ny; flapAmt = u < 0.8 ? 0.5 + 0.5 * Math.abs(Math.sin(t * 3 + b.ph)) : 1;
+            if (u >= 1) { if (tg.perch) startPerch(b, tg.perch, false); else startPeck(b); }
+          } else if (b.state === "perch") {
+            still = true; b.timer -= dt;
+            b.head.rotation.y = Math.sin(t * 0.8 + b.ph) * 0.7; b.head.rotation.x = Math.max(0, Math.sin(t * 2.1 + b.ph * 2)) * 0.25;
+            b.body.rotation.x = 0; b.body.position.y = 0;
+            const scared = !b.perch.top && pp && Math.hypot(pp.x - P.x, pp.z - P.z) < 2.0 && pp.y < 3;
+            if (b.timer <= 0 || scared) startTakeoff(b, P);
+          } else if (b.state === "peck") {
+            still = true; b.timer -= dt; P.y = 0.02; b.head.rotation.y = 0;
+            if (!b.wander || Math.hypot(b.wander.x - P.x, b.wander.z - P.z) < 0.08) {
+              b.nextWander -= dt;
+              if (b.nextWander <= 0) { b.wander = { x: P.x + (rnd() - 0.5) * 1.6, z: P.z + (rnd() - 0.5) * 1.6 }; b.nextWander = 1 + rnd() * 2; }
+            }
+            let walking = false;
+            if (b.wander && b.peckT < 0) { const dx = b.wander.x - P.x, dz = b.wander.z - P.z, d = Math.hypot(dx, dz); if (d > 0.08) { const sp = 0.6 * dt; P.x += dx / d * Math.min(sp, d); P.z += dz / d * Math.min(sp, d); let dy = Math.atan2(dx, dz) - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); b.yaw += dy * Math.min(1, dt * 6); walking = true; } }
+            b.nextPeck -= dt;
+            if (b.nextPeck <= 0 && b.peckT < 0) { b.peckT = 0; b.peckN = 1 + Math.floor(rnd() * 3); }
+            let headX = 0;
+            if (b.peckT >= 0) { b.peckT += dt; const ph = b.peckT * 9; headX = Math.max(0, Math.sin(ph)); if (ph > Math.PI * b.peckN) { b.peckT = -1; b.nextPeck = 0.6 + rnd() * 1.4; } }
+            b.head.rotation.x = headX * 0.9; b.body.rotation.x = headX * 0.35;
+            b.body.position.y = walking ? Math.abs(Math.sin(t * 9 + b.ph)) * 0.015 : 0;
+            const scared = pp && Math.hypot(pp.x - P.x, pp.z - P.z) < 2.6 && pp.y < 4;
+            if (b.timer <= 0 || scared) startTakeoff(b, P);
+          } else if (b.state === "takeoff") {
+            b.t0 += dt; const u = Math.min(1, b.t0 / b.dur), e = smooth(u);
+            const tx = cx + Math.cos(b.a) * b.r, tz = cz + Math.sin(b.a) * b.r;
+            const nx = b.p0.x + (tx - b.p0.x) * e, nz = b.p0.z + (tz - b.p0.z) * e, ny = b.p0.y + (b.h - b.p0.y) * Math.pow(u, 0.7);
+            if (Math.hypot(nx - P.x, nz - P.z) > 0.002) b.yaw = Math.atan2(nx - P.x, nz - P.z);
+            P.x = nx; P.z = nz; P.y = ny; flapAmt = 1;
+            if (u >= 1) setFly(b, b.a, b.r);
+          }
+          if (!still) { b.head.rotation.x = 0; b.head.rotation.y = 0; b.body.rotation.x = 0; b.body.position.y = 0; }
+          const fl = flapAmt > 0 ? Math.sin(t * b.flap + b.ph) * (0.35 + 0.75 * flapAmt) : 0;
+          if (still) { b.wingL.rotation.z = 0.5; b.wingR.rotation.z = -0.5; } else { b.wingL.rotation.z = -fl; b.wingR.rotation.z = fl; }
+          b.legs.visible = still || b.state === "land";
+          b.g.position.set(P.x, P.y, P.z); b.g.rotation.y = b.yaw;
+          b.g.rotation.x = (b.state === "fly" || b.state === "takeoff") ? -0.12 : (b.state === "land" ? -0.2 + 0.5 * smooth(Math.min(1, b.t0 / b.dur)) : 0);
+        });
+      };
+    }
+
     function buildOurLadyOfPeaceStatue(parent, x, z, rotY = 0) {
       const statueGroup = new THREE.Group();
       statueGroup.position.set(x, 0, z);
@@ -3349,23 +3512,6 @@
       parent.add(statueGroup);
       registerCircleCollider(x, z, 5.45);
 
-      const doveMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.5 });
-      for (let i = 0; i < 8; i++) {
-        const dGroup = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 10), doveMat);
-        body.scale.set(0.8, 0.75, 1.5);
-        const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.12), doveMat);
-        wingL.position.set(-0.14, 0.02, 0);
-        const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.025, 0.12), doveMat);
-        wingR.position.set(0.14, 0.02, 0);
-        dGroup.add(body, wingL, wingR);
-        parent.add(dGroup);
-        doves.push({
-          mesh: dGroup, wingL, wingR, centerX: x, centerZ: z,
-          radius: 6.2 + (i % 3) * 1.4, height: 8.5 + (i % 4) * 1.4,
-          speed: 0.45 + (i % 3) * 0.12, phase: (i * Math.PI * 2) / 8
-        });
-      }
     }
 
     const TURTLE_LAKE_CX = -58;
@@ -4135,13 +4281,13 @@
       outdoorGroup.add(thuDucRoad);
 
       const tdBuildings = [
-        [-74, 174, 14, 32, 12, "#0284c7", 2, null],
-        [-46, 174, 15, 38, 12, "#0369a1", 3, "vn_flag"],
-        [-14, 180, 17, 46, 13, "#075985", 4, "happy_holiday"],
-        [24, 176, 16, 40, 12, "#0e7490", 5, "vn_flag"],
-        [52, 184, 15, 34, 12, "#1e40af", 7, null],
-        [86, 172, 16, 42, 12, "#1d4ed8", 6, "happy_holiday"],
-        [114, 178, 14, 30, 12, "#0f766e", 8, null]
+        [-74, 174, 14, 68, 12, "#0284c7", 2, null],
+        [-46, 174, 15, 80, 12, "#0369a1", 3, "vn_flag"],
+        [-14, 180, 17, 72, 13, "#075985", 4, "happy_holiday"],
+        [24, 176, 16, 83, 12, "#0e7490", 5, "vn_flag"],
+        [52, 184, 15, 69, 12, "#1e40af", 7, null],
+        [86, 172, 16, 81, 12, "#1d4ed8", 6, "happy_holiday"],
+        [114, 178, 14, 71, 12, "#0f766e", 8, null]
       ];
       tdBuildings.forEach(([bx, bz, bw, bh, bd, glassHex, seed, ledKind], tdIdx) => {
         // cao ốc Thủ Đức cùng kiểu với chung cư khu Landmark: mặt tiền cửa sổ, ban công, sân thượng, đế cửa hàng
@@ -4310,14 +4456,14 @@
       };
       // bố trí đối xứng hai bên phố đi bộ: mỗi bên 1 tiệm thú cưng, ăn vặt, cà phê, cần câu
       const SHOPS = [
-        [-27, 22, "pet", "PET SHOP SÀI GÒN", "Cửa Hàng Thú Cưng 🐾"],
-        [-18, 22, "food", "QUÁN ĂN VẶT SÀI GÒN", "Cá Viên Chiên • Bánh Mì"],
-        [21, 22, "food", "HỦ TIẾU • BÁNH MÌ", "Ăn Vặt Quận 1"],
-        [33, 22, "pet", "THÚ CƯNG MEOW & GÂU", "Pet Shop & Phụ Kiện 🐶"],
-        [-27, 34, "fishing", "TIỆM CẦN CÂU SÀI GÒN", "Cần • Mồi • Lưỡi Câu"],
-        [-18, 34, "cafe", "CÀ PHÊ SÀI GÒN XƯA", "Cà Phê Sữa Đá • Trà"],
-        [21, 34, "cafe", "TRÀ ĐÀO & CÀ PHÊ", "Giải Khát Vỉa Hè"],
-        [33, 34, "fishing", "CỬA HÀNG CẦN CÂU", "Saigon River Fishing Shop"]
+        [-27, 22, "pet", "PET SHOP SÀI GÒN", "Cửa Hàng Thú Cưng • Pet Store 🐾"],
+        [-18, 22, "food", "QUÁN ĂN VẶT SÀI GÒN", "Street Food • Fried Fish Balls • Banh Mi"],
+        [21, 22, "food", "HỦ TIẾU • BÁNH MÌ", "Noodles & Banh Mi • District 1 Snacks"],
+        [33, 22, "pet", "THÚ CƯNG MEOW & GÂU", "Pet Shop & Accessories • Phụ Kiện 🐶"],
+        [-27, 34, "fishing", "TIỆM CẦN CÂU SÀI GÒN", "Fishing Shop • Rods • Bait • Hooks"],
+        [-18, 34, "cafe", "CÀ PHÊ SÀI GÒN XƯA", "Old Saigon Coffee • Iced Milk Coffee • Tea"],
+        [21, 34, "cafe", "TRÀ ĐÀO & CÀ PHÊ", "Peach Tea & Coffee • Sidewalk Drinks"],
+        [33, 34, "fishing", "CỬA HÀNG CẦN CÂU", "Cửa Hàng Cần Câu • Saigon River Fishing Shop"]
       ];
       const shopMat = (c, r = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
       SHOPS.forEach(([x, z, kind, title, sub], i) => {
@@ -4500,19 +4646,19 @@
         });
       };
 
-      buildBrandSidewalkCafe(-76.4, -60.4, Math.atan2(1, 1), "PASSIO", "CÀ PHÊ SÀI GÒN • HỒ CON RÙA", "#65a30d", "#facc15", "#84cc16", {
+      buildBrandSidewalkCafe(-76.4, -60.4, Math.atan2(1, 1), "PASSIO", "Saigon Coffee • Turtle Lake • Hồ Con Rùa", "#65a30d", "#facc15", "#84cc16", {
         gender: "female", bodyType: "slim", hairStyle: "twintails_girl", hairColor: "#1e293b", skinColor: "#ffedd5",
         topStyle: "polo_tee", bottomStyle: "pleated_skirt", shoeStyle: "sneakers", outfitColor: "#65a30d", bottomColor: "#1e293b", shoeColor: "#ffffff", hatType: "jeans_cap", capColor: "#65a30d"
       });
-      buildBrandSidewalkCafe(-39.6, -60.4, Math.atan2(-1, 1), "HIGHLANDS", "HIGHLANDS COFFEE • VỈA HÈ", "#991b1b", "#fef08a", "#b91c1c", {
+      buildBrandSidewalkCafe(-39.6, -60.4, Math.atan2(-1, 1), "HIGHLANDS", "Highlands Coffee • Sidewalk Café • Cà Phê Vỉa Hè", "#991b1b", "#fef08a", "#b91c1c", {
         gender: "male", bodyType: "normal", hairStyle: "undercut_male", hairColor: "#0f172a", skinColor: "#fed7aa",
         topStyle: "polo_tee", bottomStyle: "cargo_pants", shoeStyle: "sneakers", outfitColor: "#991b1b", bottomColor: "#0f172a", shoeColor: "#ffffff", hatType: "jeans_cap", capColor: "#991b1b"
       });
-      buildBrandSidewalkCafe(-76.4, -23.6, Math.atan2(1, -1), "PHÚC LONG", "TRÀ & CÀ PHÊ PHÚC LONG", "#065f46", "#ffffff", "#047857", {
+      buildBrandSidewalkCafe(-76.4, -23.6, Math.atan2(1, -1), "PHÚC LONG", "Phuc Long Tea & Coffee • Trà & Cà Phê", "#065f46", "#ffffff", "#047857", {
         gender: "female", bodyType: "normal", hairStyle: "long_female", hairColor: "#1e293b", skinColor: "#ffedd5",
         topStyle: "blouse_bow", bottomStyle: "maxi_skirt", shoeStyle: "sneakers", outfitColor: "#065f46", bottomColor: "#0f172a", shoeColor: "#ffffff", hatType: "none"
       });
-      buildBrandSidewalkCafe(-39.6, -23.6, Math.atan2(-1, -1), "KATINAT", "KATINAT SAIGON KAFE", "#1e3a8a", "#f59e0b", "#1d4ed8", {
+      buildBrandSidewalkCafe(-39.6, -23.6, Math.atan2(-1, -1), "KATINAT", "Katinat Saigon Kafe • Cà Phê Katinat", "#1e3a8a", "#f59e0b", "#1d4ed8", {
         gender: "male", bodyType: "normal", hairStyle: "part_55_male", hairColor: "#312e81", skinColor: "#fed7aa",
         topStyle: "long_sleeve", bottomStyle: "cargo_pants", shoeStyle: "sneakers", outfitColor: "#1e3a8a", bottomColor: "#1e293b", shoeColor: "#ffffff", hatType: "none"
       });
@@ -5431,7 +5577,7 @@
       slab(99, 190.5, RZ1 - 0.8, RZ1 + 0.8, 0.067, 0.06, bandMat);
       slab(RX0 - 0.8, RX0 + 0.8, RZ0 - 4.5, RZ1 + 4.5, 0.067, 0.06, bandMat);
       slab(RX1 - 0.8, RX1 + 0.8, RZ0 - 4.5, RZ1 + 4.5, 0.067, 0.06, bandMat);
-      slab(RX0 + 4.5, RX1 - 4.5, RZ0 + 4.5, RZ1 - 4.5, 0.055, 0.06, plazaMat);   // quảng trường sân khấu
+      // (đã bỏ lớp nền trắng của quảng trường sân khấu — giữ nền gạch như đường đi)
       [[122, -74], [148, -74], [174, -74]].forEach(([px, pz]) => slab(px - 7, px + 7, pz, -64.5, 0.06, 0.06, padMat));
       [[122, 44.5], [148, 44.5], [174, 44.5]].forEach(([px, pz]) => slab(px - 7, px + 7, pz, 55, 0.06, 0.06, padMat));
       // vạch qua đường (đường Lê Lợi phía tây khu đại lộ, x = 89 → 99)
@@ -5582,12 +5728,12 @@
 
       // ---------- quán ăn uống dọc đại lộ ----------
       const KIOSKS = [
-        [122, -71.2, 0, "CÀ PHÊ NOEL", "Cà phê • Cacao nóng • Bánh quy", "#7f1d1d", "#fde68a"],
-        [148, -71.2, 0, "TRÀ SỮA GIÁNG SINH", "Trà sữa • Nước ép • Kem", "#9d174d", "#fbcfe8"],
-        [174, -71.2, 0, "BÁNH MÌ NÓNG SÀI GÒN", "Bánh mì • Xúc xích • Pate", "#c2410c", "#fed7aa"],
-        [122, 51.5, Math.PI, "KEM & CHÈ ĐẠI LỘ", "Chè • Kem • Sinh tố", "#0369a1", "#bae6fd"],
-        [148, 51.5, Math.PI, "BẮP XÀO • XIÊN NƯỚNG", "Ăn vặt vỉa hè Sài Gòn", "#b45309", "#fde68a"],
-        [174, 51.5, Math.PI, "BÁNH KẸO NOEL", "Kẹo gậy • Bánh gừng • Quà tặng", "#b91c1c", "#fef08a"]
+        [122, -71.2, 0, "CÀ PHÊ NOEL", "Christmas Café • Hot Cocoa • Cookies", "#7f1d1d", "#fde68a"],
+        [148, -71.2, 0, "TRÀ SỮA GIÁNG SINH", "Christmas Milk Tea • Juice • Ice Cream", "#9d174d", "#fbcfe8"],
+        [174, -71.2, 0, "BÁNH MÌ NÓNG SÀI GÒN", "Hot Saigon Banh Mi • Sausage • Pâté", "#c2410c", "#fed7aa"],
+        [122, 51.5, Math.PI, "KEM & CHÈ ĐẠI LỘ", "Boulevard Ice Cream & Chè • Smoothies", "#0369a1", "#bae6fd"],
+        [148, 51.5, Math.PI, "BẮP XÀO • XIÊN NƯỚNG", "Stir-fried Corn • Grilled Skewers • Street Snacks", "#b45309", "#fde68a"],
+        [174, 51.5, Math.PI, "BÁNH KẸO NOEL", "Christmas Candy • Candy Canes • Gingerbread • Gifts", "#b91c1c", "#fef08a"]
       ];
       const kCfg = i => { const f = i % 2 === 1; return { name: "", gender: f ? "female" : "male", bodyType: "normal", hairStyle: f ? "shoulder_female" : "short_male", hairColor: "#1e293b", skinColor: "#fed7aa", eyeStyle: "smile", topStyle: f ? "blouse_bow" : "polo_tee", bottomStyle: f ? "pleated_skirt" : "cargo_pants", shoeStyle: "sneakers", outfitColor: ["#dc2626", "#16a34a", "#dc2626", "#16a34a", "#dc2626", "#16a34a"][i], bottomColor: "#1e293b", shoeColor: "#ffffff", hatType: "none", capColor: "#374151" }; };
       KIOSKS.forEach(([kx, kz, rot, title, sub, c1, c2], i) => {
@@ -5673,9 +5819,9 @@
         const bars = 44;
         for (let i = 0; i < bars; i++) { const bh = (0.2 + 0.8 * Math.abs(Math.sin(t * 4 + i * 0.7) * Math.cos(t * 1.7 + i * 0.31))) * 62; x.fillStyle = `hsl(${(hue + i * 6) % 360},100%,60%)`; x.fillRect(i * (W / bars) + 2, H - bh, W / bars - 4, bh); }
         x.textAlign = "center"; x.textBaseline = "middle";
-        x.font = "900 70px sans-serif"; x.shadowColor = "#ffffff"; x.shadowBlur = 24; x.fillStyle = "#ffffff";
+        x.font = "900 54px sans-serif"; x.shadowColor = "#ffffff"; x.shadowBlur = 24; x.fillStyle = "#ffffff";
         x.fillText(LED_TITLES[Math.floor(t / 5) % LED_TITLES.length], W / 2, H * 0.4);
-        x.shadowBlur = 0; x.font = "bold 26px sans-serif"; x.fillStyle = "#fde047";
+        x.shadowBlur = 0; x.font = "bold 20px sans-serif"; x.fillStyle = "#fde047";
         x.fillText("★  SÀI GÒN CHILL • CHRISTMAS CONCERT  ★", W / 2, H * 0.68);
         ledTex.needsUpdate = true;
       };
@@ -5849,15 +5995,18 @@
       };
 
       // ---------- khán giả (instanced): đứng nghe, nhảy, giơ tay, que phát sáng, nón ông già Noel ----------
-      const crowdPts = [];
+      const crowdAll = [];
       for (let r = 0; r < 9; r++) for (let c = 0; c < 15; c++) {
         const x = 139 - r * 3.0 + (rnd() - 0.5) * 1.4;
         const z = -31 + c * 2.75 + (r % 2 ? 1.3 : 0) + (rnd() - 0.5) * 1.1;
         if (z > 11 || z < -31.5) continue;
         if (Math.abs(z + 10) < 2.6 && x > 128) continue;
         const stick = rnd() < 0.5;
-        crowdPts.push({ x, z, yaw: Math.atan2(SX - x, SZ - z), ph: rnd() * 6.28, mode: stick ? [0, 3][Math.floor(rnd() * 2)] : Math.floor(rnd() * 4), tempo: 0.9 + rnd() * 0.25, hat: rnd() < 0.35, stick });
+        crowdAll.push({ x, z, yaw: Math.atan2(SX - x, SZ - z), ph: rnd() * 6.28, mode: stick ? [0, 3][Math.floor(rnd() * 2)] : Math.floor(rnd() * 4), tempo: 0.9 + rnd() * 0.25, hat: rnd() < 0.35, stick });
       }
+      // chỉ giữ 1/3 số người nhảy; 1/3 vị trí còn lại là NPC đứng xem (giống người đi bộ), phần còn lại để trống cho nhẹ máy
+      const crowdPts = crowdAll.filter((_, i) => i % 3 === 0);
+      const crowdNpcSpots = crowdAll.filter((_, i) => i % 3 === 1);
       const CN = crowdPts.length;
       const mkC = (geo, mat, n = CN) => { const im = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); G.add(im); return im; };
       const white = M("#ffffff", 0.65);
@@ -5913,6 +6062,29 @@
       };
       updateCrowd(0);
 
+      // ---------- NPC đứng xem ca nhạc (cùng kiểu nhân vật với người đi bộ) ----------
+      const audNpcs = [];
+      { const FH = ["long_female", "shoulder_female", "short_female", "twintails_girl"], MH = ["short_male", "undercut_male", "spiky_male"];
+        const FT = ["camisole", "blouse_bow", "sport"], MT = ["polo_tee", "long_sleeve", "shirt"], FB = ["pleated_skirt", "maxi_skirt", "shorts"], MB = ["cargo_pants", "shorts", "ripped_jeans"];
+        const OUT = ["#ec4899", "#0ea5e9", "#16a34a", "#f97316", "#a855f7", "#dc2626", "#facc15", "#14b8a6"], BOT = ["#ffffff", "#1e293b", "#1e3a8a", "#374151", "#fde68a"];
+        const HC = ["#1e293b", "#0f172a", "#78350f", "#b45309", "#312e81"], SK = ["#ffedd5", "#fed7aa", "#fde0c8", "#f5c9a0"];
+        crowdNpcSpots.forEach((p, i) => {
+          const f = i % 2 === 1;
+          const cfg = { name: "", gender: f ? "female" : "male", bodyType: f ? "slim" : "normal", hairStyle: (f ? FH : MH)[i % (f ? FH.length : MH.length)], hairColor: HC[i % 5], skinColor: SK[(i * 3) % 4], eyeStyle: "smile",
+            topStyle: (f ? FT : MT)[i % 3], bottomStyle: (f ? FB : MB)[(i + 1) % 3], shoeStyle: "sneakers", outfitColor: OUT[(i * 3) % 8], bottomColor: BOT[i % 5], shoeColor: "#ffffff", hatType: "none", capColor: "#374151" };
+          const rig = buildChibiCharacter(cfg, { showName: false });
+          rig.root.position.set(p.x, 0, p.z); rig.root.rotation.y = p.yaw;
+          G.add(rig.root);
+          audNpcs.push({ rig, ph: p.ph, yaw: p.yaw, x: p.x, z: p.z });
+        }); }
+      const updateAudNpcs = (t) => {
+        audNpcs.forEach(a => {
+          a.rig.animate(t + a.ph, 0, false, "stand");
+          a.rig.root.rotation.y = a.yaw + Math.sin(t * 0.7 + a.ph) * 0.15;
+        });
+      };
+      updateAudNpcs(0);
+
       // hàng rào chắn sân khấu, bàn mixer (FOH), va chạm
       slab(141.9, 142.1, -30.3, 10.3, 1.0, 0.08, darkM); slab(141.9, 142.1, -30.3, 10.3, 0.55, 0.08, darkM);
       for (let k = 0; k <= 20; k++) addBlock(G, 0.12, 1.1, 0.12, darkM, 142, 0.55, -30.3 + k * 2.03);
@@ -5929,11 +6101,6 @@
       interactiveZones.push({ id: "xmas_concert", x: 132, z: -10, radius: 16, labelVi: "🎤 Xem Ca Nhạc Giáng Sinh", labelEn: "🎤 Watch the Christmas Concert", action: () => showToast(isEn() ? "Sing along and dance with the crowd! 🎄" : "Cùng hát và nhún nhảy với mọi người nào! 🎄", "🎤") });
 
       // ---------- tuyết rơi, pháo hoa lạnh, nốt nhạc bay ----------
-      const SN = 480, snowPos = new Float32Array(SN * 3), snowSp = new Float32Array(SN);
-      for (let i = 0; i < SN; i++) { snowPos[i * 3] = 98 + rnd() * 94; snowPos[i * 3 + 1] = rnd() * 18; snowPos[i * 3 + 2] = -64 + rnd() * 110; snowSp[i] = 1.0 + rnd() * 1.4; }
-      const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
-      const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.22, transparent: true, opacity: 0.85, depthWrite: false }));
-      snow.frustumCulled = false; G.add(snow);
       const SP = 90, spPos = new Float32Array(SP * 3).fill(-50), spVel = new Float32Array(SP * 3), spLife = new Float32Array(SP);
       const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
       const sparks = new THREE.Points(spGeo, new THREE.PointsMaterial({ color: "#ffe08a", size: 0.38, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -5949,12 +6116,6 @@
         const night = gameState.isNight, cam = camera.position;
         haloMat.opacity += ((night ? 0.9 : 0) - haloMat.opacity) * Math.min(1, dt * 3);
         if (Math.hypot(cam.x - 140, cam.z + 10) > 230) return;
-        for (let i = 0; i < SN; i++) {
-          let y = snowPos[i * 3 + 1] - dt * snowSp[i];
-          if (y < 0.1) y = 18;
-          snowPos[i * 3 + 1] = y; snowPos[i * 3] += Math.sin(t * 0.8 + i) * dt * 0.35;
-        }
-        snowGeo.attributes.position.needsUpdate = true;
         ledAcc += dt;
         if (ledAcc > 0.1) { ledAcc = 0; drawLed(t); }
         ledMats.forEach((m, i) => m.emissive.setHSL((t * 0.12 + i * 0.07) % 1, 1, 0.5));
@@ -5974,6 +6135,7 @@
         lightA.intensity = (night ? 3.2 : 0.5) * pulse; lightB.intensity = (night ? 3.2 : 0.5) * (1.2 - 0.4 * pulse + 0.2);
         updatePerformers(t);
         updateCrowd(t);
+        if (Math.hypot(cam.x - 130, cam.z + 10) < 80) updateAudNpcs(t);
         const burst = (t % 9) < 3.5;
         for (let i = 0; i < SP; i++) {
           if (spLife[i] <= 0) {
@@ -6040,6 +6202,7 @@
 
       buildCathedralExterior();
       buildOurLadyOfPeaceStatue(outdoorGroup, 0, -18, 0);
+      buildStatuePigeons(0, -18);
       buildPostOfficeAndBookStreet();
       buildHueWalkingStreetAndWharf();
       buildStallsAndCafe();
@@ -7009,8 +7172,8 @@
       bitexco:  { name: "BITEXCO TOWER", sub: "Financial Tower • Sài Gòn", roofY: 58.85,
         deck: { x: 37.8, z: 58, r: 6.9 }, core: { x: 46, z: 58, r: 3.4 }, pad: { x: 43.0, z: 58 }, spawn: { x: 39.3, z: 58 },
         exit: { x: 46, z: 46.6, rot: Math.PI } },
-      landmark: { name: "LANDMARK 81", sub: "Sky Deck • Tầng cao nhất", roofY: 137.6,
-        deck: { x: 250, z: -60, r: 13 }, core: { x: 250, z: -60, r: 3.2 }, pad: { x: 245.8, z: -60 }, spawn: { x: 240.5, z: -60 },
+      landmark: { name: "LANDMARK 81", sub: "Sky Deck • Tầng cao nhất", roofY: 124.3,
+        deck: { x: 250, z: -60, r: 9 }, core: { x: 250, z: -60, r: 3.2 }, pad: { x: 245.8, z: -60 }, spawn: { x: 243.0, z: -60 },
         exit: { x: 231.4, z: -60, rot: -Math.PI / 2 } }
     };
     gameState.inBitexco = false;
@@ -7199,11 +7362,11 @@
         const T = [[-3.0, 1.0, [true, true]], [0.1, 1.9, [true, false]], [3.1, 1.0, [false, true]], [-1.5, 4.3, [true, true]], [1.7, 4.3, [true, false]]];
         T.forEach(([lx, lz, ppl]) => { table(C, lx, lz, "cup", ppl, true); const [wx, wz] = W(lx, lz); registerCircleCollider(wx, wz, 0.8); });
       };
-      cafe(56, 48, Math.PI, "THE BITEXCO CAFÉ", "Cà phê • Trà • Bánh ngọt", "#7c2d12", "#fde68a");
-      cafe(215, -38, 0, "SKY81 COFFEE", "Landmark 81 • Cà phê tầng trệt", "#0f766e", "#fef08a");
-      cafe(256, -19, Math.PI, "CÀ PHÊ BỜ HỒ", "Cà phê • Trà đá • Bánh mì", "#9a3412", "#fde68a");
-      cafe(232, -19, Math.PI, "TRÀ SỮA CÔNG VIÊN", "Trà sữa • Nước ép • Kem", "#9d174d", "#fbcfe8");
-      cafe(208, -19, Math.PI, "QUÁN ĂN VẶT 81", "Cá viên • Chè • Sinh tố", "#1d4ed8", "#bfdbfe");
+      cafe(56, 48, Math.PI, "THE BITEXCO CAFÉ", "Cà phê • Trà • Bánh ngọt / Coffee • Tea • Pastries", "#7c2d12", "#fde68a");
+      cafe(215, -38, 0, "SKY81 COFFEE", "Landmark 81 • Cà phê tầng trệt / Ground-floor café", "#0f766e", "#fef08a");
+      cafe(256, -19, Math.PI, "CÀ PHÊ BỜ HỒ", "Lakeside Café • Iced Tea • Banh Mi", "#9a3412", "#fde68a");
+      cafe(232, -19, Math.PI, "TRÀ SỮA CÔNG VIÊN", "Park Milk Tea • Juice • Ice Cream", "#9d174d", "#fbcfe8");
+      cafe(208, -19, Math.PI, "QUÁN ĂN VẶT 81", "81 Snack Bar • Fish Balls • Chè • Smoothies", "#1d4ed8", "#bfdbfe");
       [[256, -19, "Cà Phê Bờ Hồ"], [232, -19, "Trà Sữa Công Viên"], [208, -19, "Quán Ăn Vặt 81"]].forEach(([x, z, name]) =>
         interactiveZones.push({ id: `park_cafe_${x}`, x, z: z + 0.6, radius: 2.4, labelVi: `☕ Mua Đồ Ăn Uống • ${name}`, labelEn: `☕ Order Food & Drinks • ${name}`, action: () => openFoodCafeModal(name) }));
 
@@ -7233,7 +7396,7 @@
       roof("bitexco", 7.1, 6.7, 24, [43.4, 58]);
       [-4.6, 4.6].forEach(dz => strut(O, 37.8, 58.3, 58 + dz, 43.4, 51.9, 58 + dz * 0.4, 0.16));
       strut(O, 32.8, 58.3, 58, 43.3, 53.4, 58, 0.14);
-      roof("landmark", 13, 12.5, 40, [247.95, -60]);
+      roof("landmark", 9, 8.6, 28, [247.95, -60]);
     })();
 
     // ---------- chuyển động của người ----------
@@ -7327,7 +7490,7 @@
       lobbyLed = { c, tex, draw(t) {
         const g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, 512, 0); grd.addColorStop(0, "#0ea5e9"); grd.addColorStop(1, "#8b5cf6");
         g.fillStyle = grd; g.fillRect(0, 0, 512, 160); g.fillStyle = "#fff"; g.textAlign = "center";
-        g.font = "bold 46px sans-serif"; g.fillText(t.name, 256, 72, 480); g.font = "bold 26px sans-serif"; g.fillText(t.sub, 256, 120, 480); tex.needsUpdate = true; } };
+        g.font = "bold 34px sans-serif"; g.fillText(t.name, 256, 72, 480); g.font = "bold 20px sans-serif"; g.fillText(t.sub, 256, 120, 480); tex.needsUpdate = true; } };
       lobbyLed.draw(BTX_TOWERS.bitexco);
       const led = add(new THREE.PlaneGeometry(8, 2.5), new THREE.MeshBasicMaterial({ map: tex }), -8, 4.6, -11.75);
       const led2 = led.clone(); led2.position.set(8, 4.6, -11.75); L.add(led2);
@@ -8407,6 +8570,8 @@
     if (nameInputEl) {
       nameInputEl.addEventListener("input", e => {
         gameState.charConfig.name = e.target.value;
+        nameInputEl.classList.remove("border-rose-500");
+        document.getElementById("name-error").classList.add("hidden");
       });
     }
 
@@ -8551,8 +8716,20 @@
     document.getElementById("btn-hud-lang").onclick = toggleLanguage;
 
     document.getElementById("btn-enter-world").onclick = () => {
-      const typedName = document.getElementById("input-char-name").value.trim();
-      gameState.charConfig.name = typedName || gameState.charConfig.name || "Saigonese";
+      const nameBox = document.getElementById("input-char-name");
+      const typedName = nameBox.value.trim();
+      // bắt buộc đổi tên (không để trống, không giữ tên mặc định) mới được vào game
+      if (!typedName || typedName.toLowerCase() === "saigonese") {
+        const err = document.getElementById("name-error");
+        err.textContent = gameState.lang === "en" ? "Please choose your own name (not the default) to enter the game." : "Bạn cần đổi tên nhân vật (không dùng tên mặc định) mới vào game được.";
+        err.classList.remove("hidden");
+        nameBox.classList.add("border-rose-500");
+        nameBox.focus();
+        nameBox.select();
+        try { nameBox.scrollIntoView({ block: "center", behavior: "smooth" }); } catch (e) {}
+        return;
+      }
+      gameState.charConfig.name = typedName;
       scene.remove(playerRig.root);
       const updatedRig = buildChibiCharacter(gameState.charConfig, { showName: true });
       updatedRig.root.position.copy(playerRig.root.position);
@@ -9102,6 +9279,7 @@
         });
         if (outdoorGroup.visible) updateWavingFlags(elapsed);
         if (eastStageUpdate) eastStageUpdate(elapsed, dt);
+        if (pigeonUpdate && outdoorGroup.visible) pigeonUpdate(elapsed, dt);
         vendorRigs.forEach((vRig, idx) => {
           vRig.animate(elapsed + idx * 0.7, 0, false, "stand");
         });
@@ -9125,19 +9303,6 @@
         if (Math.floor(elapsed * 6) !== Math.floor((elapsed - dt) * 6)) {
           ledBillboardTextures.forEach(item => item.drawFrame(elapsed));
         }
-
-        doves.forEach(d => {
-          const ang = elapsed * d.speed + d.phase;
-          d.mesh.position.set(
-            d.centerX + Math.cos(ang) * d.radius,
-            d.height + Math.sin(elapsed * 2.2 + d.phase) * 0.35,
-            d.centerZ + Math.sin(ang) * d.radius
-          );
-          d.mesh.rotation.y = -ang;
-          const flap = Math.sin(elapsed * 14 + d.phase) * 0.65;
-          d.wingL.rotation.z = flap;
-          d.wingR.rotation.z = -flap;
-        });
 
         swimmingFish.forEach((f, idx) => {
           if (!f.mesh.visible) {
