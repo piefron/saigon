@@ -38,6 +38,10 @@
     #creator-screen { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
     #creator-screen input { touch-action: manipulation; }
     /* ===== phím điều khiển cảm ứng (điện thoại & iPad) ===== */
+    #community-panel, #community-popups { position: fixed; left: 12px; bottom: 190px; width: 300px; max-width: calc(100vw - 110px); z-index: 25; }
+    #community-list { max-height: min(240px, 32vh); overscroll-behavior: contain; }
+    #community-popups { display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+    @media (min-width: 700px) and (min-height: 600px) { body.is-touch #community-panel, body.is-touch #community-popups { bottom: 272px; } }
     #joystick-zone, #btn-sit { display: none; -webkit-touch-callout: none; touch-action: none; }
     #joystick-zone { position: fixed; left: 20px; bottom: 66px; width: 112px; height: 112px; }
     #joystick-knob { width: 48px; height: 48px; pointer-events: none; }
@@ -643,7 +647,7 @@
         id: "bamboo",
         viName: "Cần Câu Thường",
         enName: "Standard Fishing Rod",
-        price: 300,
+        price: 150,
         maxUses: 20,
         rareBoost: 0.0,
         viDesc: "Dùng được 20 lần. Dùng tốt cho người mới, thỉnh thoảng dính rác và lục bình.",
@@ -662,13 +666,13 @@
     ];
 
     const FISH_SPECIES = [
-      { id: "goby", kind: "fish", viName: "Cá Bống Sông Sài Gòn", enName: "Saigon River Goby", value: 3, weight: 28, emoji: "🐟", bodyColor: "#f97316", scaleX: 1.5, scaleY: 0.65, scaleZ: 0.55 },
-      { id: "perch", kind: "fish", viName: "Cá Rô Đồng", enName: "Climbing Perch", value: 5, weight: 22, emoji: "🐠", bodyColor: "#38bdf8", scaleX: 1.45, scaleY: 0.82, scaleZ: 0.55 },
-      { id: "koi", kind: "fish", viName: "Cá Chép Koi Vàng Đỏ", enName: "Red-Gold Koi", value: 26, weight: 18, emoji: "🎏", bodyColor: "#ef4444", scaleX: 1.85, scaleY: 0.72, scaleZ: 0.65 },
-      { id: "catfish", kind: "fish", viName: "Cá Tra Bạch Đằng", enName: "Bach Dang Catfish", value: 40, weight: 14, emoji: "🦈", bodyColor: "#64748b", scaleX: 2.25, scaleY: 0.62, scaleZ: 0.72 },
-      { id: "arowana", kind: "fish", viName: "Cá Rồng Kim Long", enName: "Golden Arowana", value: 80, weight: 9, emoji: "🐉", bodyColor: "#facc15", scaleX: 2.4, scaleY: 0.72, scaleZ: 0.52 },
-      { id: "turtle", kind: "turtle", viName: "Rùa Sông Sài Gòn", enName: "Saigon River Turtle", value: 120, weight: 6, emoji: "🐢", bodyColor: "#15803d", scaleX: 1.35, scaleY: 0.72, scaleZ: 1.15 },
-      { id: "crocodile", kind: "crocodile", viName: "Cá Sấu Hoa Cà (Siêu Hiếm)", enName: "Estuarine Crocodile (Ultra Rare)", value: 260, weight: 3, emoji: "🐊", bodyColor: "#365314", scaleX: 3.4, scaleY: 0.58, scaleZ: 0.95 }
+      { id: "goby", kind: "fish", viName: "Cá Bống Sông Sài Gòn", enName: "Saigon River Goby", value: 5, weight: 28, emoji: "🐟", bodyColor: "#f97316", scaleX: 1.5, scaleY: 0.65, scaleZ: 0.55 },
+      { id: "perch", kind: "fish", viName: "Cá Rô Đồng", enName: "Climbing Perch", value: 10, weight: 22, emoji: "🐠", bodyColor: "#38bdf8", scaleX: 1.45, scaleY: 0.82, scaleZ: 0.55 },
+      { id: "koi", kind: "fish", viName: "Cá Chép Koi Vàng Đỏ", enName: "Red-Gold Koi", value: 25, weight: 18, emoji: "🎏", bodyColor: "#ef4444", scaleX: 1.85, scaleY: 0.72, scaleZ: 0.65 },
+      { id: "catfish", kind: "fish", viName: "Cá Tra Bạch Đằng", enName: "Bach Dang Catfish", value: 45, weight: 14, emoji: "🦈", bodyColor: "#64748b", scaleX: 2.25, scaleY: 0.62, scaleZ: 0.72 },
+      { id: "arowana", kind: "fish", viName: "Cá Rồng Kim Long", enName: "Golden Arowana", value: 60, weight: 9, emoji: "🐉", bodyColor: "#facc15", scaleX: 2.4, scaleY: 0.72, scaleZ: 0.52 },
+      { id: "turtle", kind: "turtle", viName: "Rùa Sông Sài Gòn", enName: "Saigon River Turtle", value: 80, weight: 6, emoji: "🐢", bodyColor: "#15803d", scaleX: 1.35, scaleY: 0.72, scaleZ: 1.15 },
+      { id: "crocodile", kind: "crocodile", viName: "Cá Sấu Hoa Cà (Siêu Hiếm)", enName: "Estuarine Crocodile (Ultra Rare)", value: 100, weight: 3, emoji: "🐊", bodyColor: "#365314", scaleX: 3.4, scaleY: 0.58, scaleZ: 0.95 }
     ];
 
     const gameState = {
@@ -957,11 +961,24 @@
     <!-- Ô CHAT BONG BÓNG TRÊN ĐẦU NHÂN VẬT -->
     <div id="chat-panel-box" class="absolute bottom-3 left-3 w-[310px] max-w-[calc(100vw-24px)] bg-zinc-950/92 backdrop-blur-md rounded-2xl border border-zinc-700 overflow-hidden pointer-events-auto shadow-2xl">
       <form id="chat-form" class="flex items-center bg-zinc-900">
-        <span class="pl-3 text-sm select-none">💬</span>
-        <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." class="flex-1 bg-transparent px-2.5 py-2.5 text-xs text-white outline-none placeholder-zinc-400" />
+        <button id="btn-community" type="button" class="relative shrink-0 self-stretch px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black whitespace-nowrap">
+          👥 <span id="community-btn-label">Cộng đồng</span>
+          <span id="community-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[9px] leading-4 text-center"></span>
+        </button>
+        <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." class="flex-1 min-w-0 bg-transparent px-2.5 py-2.5 text-xs text-white outline-none placeholder-zinc-400" />
         <button type="submit" id="btn-chat-send" class="px-3.5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-black text-xs">Gửi</button>
       </form>
     </div>
+
+    <!-- CHAT CỘNG ĐỒNG: tin nhắn của người chơi thật ở mọi khu vực -->
+    <div id="community-panel" class="hidden bg-zinc-950/92 backdrop-blur-md rounded-2xl border border-indigo-400/60 shadow-2xl overflow-hidden pointer-events-auto">
+      <div class="flex items-center justify-between px-3 py-1.5 bg-indigo-700 text-white">
+        <span id="community-title" class="text-[11px] font-black">👥 Cộng đồng</span>
+        <button id="btn-community-close" type="button" class="w-6 h-6 rounded-full bg-white/20 text-[11px] font-black">✕</button>
+      </div>
+      <div id="community-list" class="custom-scroll overflow-y-auto px-2.5 py-2 space-y-1.5 text-xs text-white"></div>
+    </div>
+    <div id="community-popups"></div>
 
     <div id="action-dock" class="absolute bottom-16 right-3 flex flex-col items-end gap-2 pointer-events-auto">
       <button id="btn-interact" type="button" class="hidden pt-btn px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm border-2 border-white shadow-xl">
@@ -2663,23 +2680,22 @@
     function createLedBillboardMaterial(kind = "vn_flag") {
       const c = document.createElement("canvas");
       c.width = 512;
-      c.height = 512;
+      c.height = kind === "vn_flag" ? 341 : 512; // quốc kỳ tỉ lệ 3:2
       const ctx = c.getContext("2d");
       const tex = new THREE.CanvasTexture(c);
 
       const drawFrame = (timeSec) => {
         if (kind === "vn_flag") {
           ctx.fillStyle = "#da251d";
-          ctx.fillRect(0, 0, 512, 512);
-          const wave = Math.sin(timeSec * 4.5) * 8;
+          ctx.fillRect(0, 0, 512, 341);
           ctx.save();
-          ctx.translate(256, 256 + wave * 0.4);
-          const pulse = 1 + Math.sin(timeSec * 5) * 0.04;
+          ctx.translate(256, 170 + Math.sin(timeSec * 4.5) * 3);
+          const pulse = 1 + Math.sin(timeSec * 5) * 0.03;
           ctx.scale(pulse, pulse);
           ctx.fillStyle = "#ffff00";
           ctx.beginPath();
-          const outerR = 135;
-          const innerR = 52;
+          const outerR = 102;
+          const innerR = 39;
           for (let i = 0; i < 10; i++) {
             const ang = -Math.PI / 2 + (i * Math.PI) / 5;
             const r = i % 2 === 0 ? outerR : innerR;
@@ -2691,11 +2707,6 @@
           ctx.closePath();
           ctx.fill();
           ctx.restore();
-
-          ctx.fillStyle = "#fef08a";
-          ctx.font = "900 34px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("VIỆT NAM 🇻🇳", 256, 455);
         } else {
           const grad = ctx.createLinearGradient(0, 0, 512, 512);
           grad.addColorStop(0, "#0f172a");
@@ -3718,12 +3729,75 @@
       return new THREE.CanvasTexture(c);
     }
 
+    // ===== CÔNG VIÊN LANDMARK: HỒ CÂU CÁ, CÂY XANH, BÀN GHẾ, SÂN TẬP =====
+    const PARK = { x0: 182, x1: 334, z0: 10, z1: 80 };
+    const PARK_LAKE = { id: "park", cx: 258, cz: 47, r: 15, surf: 0.22, junkY: 0.16, critters: [] };
+    function buildLandmarkPark() {
+      const std = (c, r = 0.7, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
+      const O = outdoorGroup, { x0, x1, z0, z1 } = PARK, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+      addBlock(O, x1 - x0, 0.1, z1 - z0, std("#4ade80", 0.9), mx, 0.0, mz);
+      addWalkRect(x0, x1, z0, z1, 0.05);
+      // lối đi lát gạch
+      const pathMat = std("#e7d3b8", 0.75);
+      [[mx, z0 + 3, x1 - x0, 4], [mx, z1 - 3, x1 - x0, 4], [232, mz, 4, z1 - z0], [284, mz, 4, z1 - z0], [x0 + 3, mz, 4, z1 - z0]].forEach(([x, z, w, d], i) => {
+        const y = 0.06 + i * 0.002;
+        addBlock(O, w, 0.02, d, pathMat, x, y, z);
+        addWalkRect(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + 0.01);
+      });
+      // cổng công viên
+      [-6.5, 6.5].forEach(dx => { addBlock(O, 0.5, 4.6, 0.5, std("#78350f"), 232 + dx, 2.3, z0 + 0.6, true); registerCircleCollider(232 + dx, z0 + 0.6, 0.45); });
+      [Math.PI, 0].forEach(ry => addSign(O, "CÔNG VIÊN LANDMARK", "LANDMARK PARK • Hồ câu cá", 12.4, 1.6, 232, 5.0, z0 + 0.6 + (ry ? -0.04 : 0.04), ry, "#14532d", "#fef08a", "#86efac"));
+
+      // hồ câu cá
+      const L = PARK_LAKE, lake = new THREE.Group(); lake.position.set(L.cx, 0, L.cz); O.add(lake);
+      addPart(lake, new THREE.CylinderGeometry(L.r + 3.4, L.r + 3.4, 0.02, 56), std("#d6d3d1", 0.65), 0, 0.075, 0);
+      addWalkDisc(L.cx, L.cz, L.r + 3.4, 0.09);
+      addPart(lake, new THREE.CylinderGeometry(L.r, L.r, 0.05, 56), std("#38bdf8", 0.1, { metalness: 0.15 }), 0, 0.095, 0);
+      addPart(lake, new THREE.TorusGeometry(L.r + 0.15, 0.28, 10, 64), std("#a8a29e", 0.6), 0, 0.2, 0).rotation.x = Math.PI / 2;
+      registerCircleCollider(L.cx, L.cz, L.r + 0.2);
+      for (let i = 0; i < 7; i++) { // lá sen
+        const a = i * 2.4, rr = 3 + (i % 3) * 3.6;
+        addPart(lake, new THREE.CylinderGeometry(0.55, 0.55, 0.03, 12), std("#15803d"), Math.cos(a) * rr, 0.135, Math.sin(a) * rr);
+        if (i % 2 === 0) addPart(lake, new THREE.ConeGeometry(0.22, 0.3, 7), std("#f9a8d4"), Math.cos(a) * rr, 0.3, Math.sin(a) * rr);
+      }
+      ["goby", "perch", "goby", "koi", "perch", "goby", "catfish", "perch", "koi", "goby", "perch", "arowana", "turtle", "goby", "perch", "catfish"].forEach((id, i) => {
+        const sp = FISH_SPECIES.find(f => f.id === id), g = new THREE.Group(), mat = std(sp.bodyColor, 0.35);
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), mat);
+        body.scale.set(sp.scaleX, sp.scaleY, sp.scaleZ);
+        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.3, 4), mat);
+        tail.rotation.z = Math.PI / 2; tail.position.set(-0.26 * sp.scaleX - 0.08, 0, 0);
+        g.add(body, tail); lake.add(g);
+        L.critters.push({ kind: sp.kind, species: sp, mesh: g, tail, orbitR: 4.5 + (i * 3.7) % 9.2, speed: (i % 2 ? -1 : 1) * (0.18 + (i % 4) * 0.05), phase: i * Math.PI * 2 / 16 });
+      });
+      addSign(O, "HỒ CÂU CÁ", "Đứng trên bờ hồ bấm 🎣 để câu", 5.6, 1.2, L.cx, 2.1, L.cz - L.r - 4.6, Math.PI, "#0c4a6e", "#fef9c3", "#7dd3fc");
+      [-2.5, 2.5].forEach(dx => { addBlock(O, 0.18, 2.2, 0.18, std("#475569"), L.cx + dx, 1.1, L.cz - L.r - 4.55); registerCircleCollider(L.cx + dx, L.cz - L.r - 4.55, 0.25); });
+      // ghế đá quanh hồ, quay mặt ra hồ
+      [0.45, 1.15, 2.0, 2.7, 3.6, 4.3, 5.1, 5.8].forEach(a => {
+        const x = L.cx + Math.cos(a) * 21, z = L.cz + Math.sin(a) * 21;
+        addParkBench(x, z, Math.atan2(L.cx - x, L.cz - z), "Bờ Hồ Công Viên Landmark", "Landmark Park Lakeside");
+      });
+      // bàn đá
+      [[222, 52], [222, 68], [196, 46], [208, 46], [222, 22], [296, 22], [296, 46], [322, 44], [308, 70], [326, 70], [294, 70], [244, 18]]
+        .forEach(([x, z], i) => addStoneTableSet(x, z, i + 7, "Công Viên Landmark", "Landmark Park"));
+      buildFitnessZone(204, 26, "park_fitness_landmark", "Công viên Landmark", "Landmark Park");
+      // cây xanh và bồn hoa
+      for (let x = x0 + 8; x <= x1 - 4; x += 11) { addTree(x, z1 - 0.4, 1.15, "tall"); if (Math.abs(x - 232) > 9 && Math.abs(x - 258) > 7) addTree(x, z0 - 0.2, 0.85, "short"); }
+      for (let z = z0 + 12; z <= z1 - 8; z += 12) addTree(x1 - 2, z, 1.2, "tall");
+      [[190, 39], [219, 39], [219, 13.8], [246, 74], [271, 73], [279, 15], [241, 29], [276, 30], [276, 66], [240, 66], [313, 13], [327, 24], [288, 33], [312, 38], [190, 73], [228, 40]]
+        .forEach(([x, z], i) => addTree(x, z, 0.9 + (i % 3) * 0.2, i % 2 ? "short" : "tall"));
+      [[250, 14], [266, 14], [226, 62], [290, 60]].forEach(([x, z]) => {
+        addBlock(O, 3.2, 0.45, 1.4, std("#e2e8f0"), x, 0.27, z);
+        addBlock(O, 2.9, 0.3, 1.1, std("#f43f5e", 0.8), x, 0.6, z);
+        registerBoxCollider(x, z, 1.7, 0.8);
+      });
+    }
+
     // ===== LANDMARK 81 (GẦN GẤP ĐÔI BITEXCO) VÀ KHU CHUNG CƯ XUNG QUANH =====
-    const LM = { x: 250, z: -60, s: 2.2 }; // cao ~167m, Bitexco ~88m
+    const LM = { x: 250, z: -60, s: 2.2, w: 2.86 }; // cao ~167m (Bitexco ~88m), bề ngang rộng hơn 30%
     function buildLandmarkTower() {
       const g = new THREE.Group();
       g.position.set(LM.x, 0, LM.z);
-      g.scale.setScalar(LM.s);
+      g.scale.set(LM.w, LM.s, LM.w);
       const mat = createBitexcoSunlitWhiteGlassMaterial(2);
       [
         [0, 0, 1.75, 62], [-1.65, 0, 1.65, 54], [1.65, 0, 1.65, 56], [0, -1.65, 1.65, 50], [0, 1.65, 1.65, 52],
@@ -3741,7 +3815,8 @@
       spire.position.set(0, 69, 0);
       g.add(spire);
       outdoorGroup.add(g);
-      registerBoxCollider(LM.x, LM.z + 1.65, 8.7, 7.1);
+      registerBoxCollider(LM.x, LM.z + 2.15, 11.3, 9.2);
+      buildLandmarkPark();
       buildApartmentDistrict();
     }
 
@@ -3772,14 +3847,14 @@
     }
 
     function buildApartmentBlock(x, z, w, d, h, style, alongX) {
-      const [wall, trim, accent] = style.colors;
+      const [wall, trim] = style.colors;
       const G = new THREE.Group();
       G.position.set(x, 0, z);
       G.rotation.y = alongX ? 0 : Math.PI / 2;
       outdoorGroup.add(G);
       const std = (c, r = 0.7, m = 0.05) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
       const box = (bw, bh, bd, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), mat); m.position.set(px, py, pz); G.add(m); return m; };
-      const trimMat = std(trim, 0.6), accentMat = std(accent, 0.65), roofMat = std("#9ca3af", 0.85);
+      const trimMat = std(trim, 0.6), roofMat = std("#9ca3af", 0.85);
       const BASE = 4.2, FLOOR = 3.1, floors = Math.max(4, Math.round((h - BASE - 4) / FLOOR)), bodyH = floors * FLOOR;
       // thân nhà
       const geo = new THREE.BoxGeometry(w, bodyH, d), uv = geo.attributes.uv;
@@ -3794,11 +3869,8 @@
       box(w + 1.0, BASE, d + 1.0, std("#57534e", 0.7), 0, BASE / 2, 0);
       [-1, 1].forEach(s => {
         box(w * 0.82, 2.4, 0.12, std("#bae6fd", 0.15, 0.4), 0, 1.5, s * (d / 2 + 0.53));
-        box(w + 1.6, 0.25, 1.1, accentMat, 0, 3.1, s * (d / 2 + 0.9));
+        box(w + 1.6, 0.25, 1.1, roofMat, 0, 3.1, s * (d / 2 + 0.9));
       });
-      // cột màu dọc hai đầu hồi và giữa nhà (lõi thang)
-      [-1, 1].forEach(s => box(0.5, bodyH + 0.6, d * 0.34, accentMat, s * (w / 2 + 0.1), BASE + bodyH / 2, 0));
-      [-1, 1].forEach(s => box(1.5, bodyH + 1.8, 0.35, accentMat, 0, BASE + bodyH / 2 + 0.9, s * (d / 2 + 0.1)));
       // ban công từng tầng ở hai mặt (vẽ gộp cho nhẹ máy)
       const cols = w > 13 ? [-0.34, -0.17, 0.17, 0.34] : [-0.28, 0.28];
       const bw = Math.min(2.5, w * 0.15), count = floors * cols.length * 2;
@@ -3818,7 +3890,7 @@
       const top = BASE + bodyH;
       box(w + 0.4, 0.2, d + 0.4, roofMat, 0, top + 0.1, 0);
       [-1, 1].forEach(s => { box(w + 0.4, 0.9, 0.22, trimMat, 0, top + 0.6, s * (d / 2 + 0.1)); box(0.22, 0.9, d + 0.4, trimMat, s * (w / 2 + 0.1), top + 0.6, 0); });
-      box(3.2, 2.6, d * 0.45, accentMat, -w * 0.18, top + 1.5, 0);
+      box(3.2, 2.6, d * 0.45, trimMat, -w * 0.18, top + 1.5, 0);
       [0.2, 0.36].forEach(k => {
         const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 1.7, 14), std("#cbd5e1", 0.3, 0.7));
         tank.position.set(w * k, top + 1.35, 0); G.add(tank);
@@ -3958,18 +4030,18 @@
       });
 
       const helipadSupport = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.55, 1.6), bitexcoRibMat);
-      helipadSupport.position.set(-3.3, 31.2, 0);
+      helipadSupport.position.set(-2.45, 38.13, 0);
       helipadSupport.rotation.z = 0.28;
 
       const helipad = new THREE.Mesh(new THREE.CylinderGeometry(2.75, 2.45, 0.4, 32), helipadDeckMat);
-      helipad.position.set(-4.6, 32.0, 0);
+      helipad.position.set(-3.75, 38.93, 0); // 4/6 chiều cao toà nhà
 
       const helipadRim = new THREE.Mesh(
         new THREE.TorusGeometry(2.72, 0.08, 8, 32),
         new THREE.MeshStandardMaterial({ color: "#38bdf8", emissive: "#00e5ff", emissiveIntensity: 1.5 })
       );
       helipadRim.rotation.x = Math.PI / 2;
-      helipadRim.position.set(-4.6, 32.22, 0);
+      helipadRim.position.set(-3.75, 39.15, 0);
 
       bitexcoGroup.add(helipadSupport, helipad, helipadRim);
       nhGroup.add(bitexcoGroup);
@@ -4046,8 +4118,8 @@
 
         if (ledKind) {
           const ledMat = createLedBillboardMaterial(ledKind);
-          const screenW = bw * 0.86;
-          const screenH = Math.min(14, bh * 0.36);
+          const screenW = ledKind === "vn_flag" ? bw * 0.5 : bw * 0.86; // cờ nhỏ, hình chữ nhật 3:2
+          const screenH = ledKind === "vn_flag" ? screenW * 2 / 3 : Math.min(14, bh * 0.36);
           const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(screenW, screenH), ledMat);
           screenMesh.position.set(bx, bh * 0.58, bz - bd * 0.5 - 0.08);
           screenMesh.rotation.y = Math.PI;
@@ -4753,7 +4825,7 @@
       });
     }
 
-    function addStoneTableSet(cx, cz, idx = 1) {
+    function addStoneTableSet(cx, cz, idx = 1, viPlace = "Công Viên 30/4", enPlace = "30/4 Park") {
       const setGroup = new THREE.Group();
       setGroup.position.set(cx, 0, cz);
 
@@ -4787,8 +4859,8 @@
           seatZ: worldSeatZ,
           top: 0.46,
           faceRotY,
-          viLabel: `Bàn Đá Công Viên 30/4 #${idx}`,
-          enLabel: `30/4 Park Stone Table #${idx}`
+          viLabel: `Bàn Đá ${viPlace} #${idx}`,
+          enLabel: `${enPlace} Stone Table #${idx}`
         };
         parkSeatingSpots.push(spot);
         addSeat(worldSeatX, worldSeatZ, 0.46, faceRotY);
@@ -4809,14 +4881,18 @@
       registerCircleCollider(cx, cz, 1.15);
     }
 
-    function buildParkFitnessZone() {
+    function buildParkFitnessZone() { buildFitnessZone(-62, 7, "park_fitness_zone", "Công viên 30/4", "30/4 Park"); }
+    // sân tập thể dục đặt tại (ox, oz); toạ độ máy tính theo sân gốc ở (-62, 7)
+    function buildFitnessZone(ox, oz, zoneId, viPlace, enPlace) {
+      const dx = ox + 62, dz = oz - 7;
       const floor = new THREE.Mesh(new THREE.BoxGeometry(26, 0.08, 17), new THREE.MeshStandardMaterial({ map: createConcreteTexture(), color: "#d4d4d4", roughness: 0.95 }));
-      floor.position.set(-62, 0.14, 7);
+      floor.position.set(ox, 0.14, oz);
+      addWalkRect(ox - 13, ox + 13, oz - 8.5, oz + 8.5, 0.18);
       floor.receiveShadow = true;
       outdoorGroup.add(floor);
       const curb = stdMat("#a8a29e", 0.9);
-      [-1.6, 15.6].forEach(z => addBlock(outdoorGroup, 26.4, 0.22, 0.25, curb, -62, 0.18, z));
-      [-75.1, -48.9].forEach(x => addBlock(outdoorGroup, 0.25, 0.22, 17.4, curb, x, 0.18, 7));
+      [-1.6, 15.6].forEach(z => addBlock(outdoorGroup, 26.4, 0.22, 0.25, curb, ox, 0.18, z + dz));
+      [-75.1, -48.9].forEach(x => addBlock(outdoorGroup, 0.25, 0.22, 17.4, curb, x + dx, 0.18, oz));
 
       const yellow = stdMat("#facc15", 0.3, { metalness: 0.45 });
       const blue = stdMat("#0369a1", 0.3, { metalness: 0.5 });
@@ -4825,10 +4901,10 @@
 
       const machine = (x, z, build, hw, hd) => {
         const G = new THREE.Group();
-        G.position.set(x, 0.18, z);
+        G.position.set(x + dx, 0.18, z + dz);
         build(G);
         outdoorGroup.add(G);
-        registerBoxCollider(x, z, hw, hd);
+        registerBoxCollider(x + dx, z + dz, hw, hd);
       };
       const pole = (G, mat, h, x, y, z, r = 0.07) => addPart(G, new THREE.CylinderGeometry(r, r, h, 10), mat, x, y, z, true);
       const barX = (G, mat, len, x, y, z, r = 0.05) => { pole(G, mat, len, x, y, z, r).rotation.z = Math.PI / 2; };
@@ -4862,9 +4938,9 @@
       machine(-52.5, 12.6, pullup, 1.35, 0.35);
 
       interactiveZones.push({
-        id: "park_fitness_zone",
-        x: -62,
-        z: 5,
+        id: zoneId,
+        x: ox,
+        z: oz - 2,
         radius: 11,
         labelVi: "🏋️ Tập Thể Dục Công Viên (+5 Xu)",
         labelEn: "🏋️ Work Out at Park Gym (+5 Xu)",
@@ -4880,8 +4956,8 @@
           sound.playPop(720, 0.12);
           showToast(
             gameState.lang === "en"
-              ? "Working out at 30/4 Park Fitness Zone (+5 Xu)!"
-              : "Đang tập thể dục rèn luyện sức khỏe tại Công viên 30/4 (+5 Xu)!",
+              ? `Working out at ${enPlace} Fitness Zone (+5 Xu)!`
+              : `Đang tập thể dục rèn luyện sức khỏe tại ${viPlace} (+5 Xu)!`,
             "🏋️"
           );
         }
@@ -5195,7 +5271,7 @@
       ring(46, 58, 0, 12.5);                // Bitexco
       rect(36, 56, 38.5, 52);               // sân trước Bitexco
       ring(250, -60, 0, 22);                // Landmark 81
-      rect(226, 241, -70, -50);             // sân trước Landmark 81
+      rect(223.4, 238.4, -70, -50);         // sân trước Landmark 81
       [[-74, 174, 14, 12], [-46, 174, 15, 12], [-14, 180, 17, 13], [24, 176, 16, 12], [52, 184, 15, 12], [86, 172, 16, 12], [114, 178, 14, 12]]
         .forEach(([x, z, w, d]) => rect(x - w / 2 - 4, x + w / 2 + 4, z - d / 2 - 5, z + d / 2 + 4)); // cao ốc Thủ Đức
     }
@@ -5922,6 +5998,15 @@
       return raiseToSurfaces(x, z, g);
     }
 
+    // độ cao cho cư dân ảo và thú cưng của họ: luôn ở mặt đất, không bị kéo lên bãi đáp khi người chơi ở trên cao
+    function npcGroundHeightAt(x, z) {
+      const roof = gameState.onRoof;
+      gameState.onRoof = false;
+      const y = getGroundHeightAt(x, z);
+      gameState.onRoof = roof;
+      return y;
+    }
+
     function baseGroundHeightAt(x, z) {
       if (gameState.inCathedral || gameState.inBitexco) return 0.0;
       if (gameState.onRoof) { const t = BTX_TOWERS[gameState.curTower]; if (Math.hypot(x - t.deck.x, z - t.deck.z) <= t.deck.r + 0.5) return t.roofY; }
@@ -5982,6 +6067,87 @@
       }
     }
 
+    // ===== CHAT CỘNG ĐỒNG (chỉ tin nhắn của người chơi thật, không có cư dân ảo) =====
+    const communityLog = []; // {name, text, areaVi, areaEn, mine, source, at}
+    let communityOpen = false, communityUnread = 0;
+    function areaOfPlace(room, x, z) {
+      if (room === "cath") return ["Trong Nhà thờ", "Inside the Cathedral"];
+      if (room === "btx_landmark") return ["Sảnh Landmark 81", "Landmark 81 Lobby"];
+      if (String(room).startsWith("btx")) return ["Sảnh Bitexco", "Bitexco Lobby"];
+      if (typeof x !== "number" || typeof z !== "number") return ["Sài Gòn", "Saigon"];
+      if (z > 138) return ["Thủ Đức", "Thu Duc"];
+      if (x > 175) return z > 8 ? ["Công viên Landmark", "Landmark Park"] : ["Khu Landmark 81", "Landmark 81 Area"];
+      if (z > 72) return ["Bến Bạch Đằng", "Bach Dang Wharf"];
+      if (Math.hypot(x + 58, z + 42) < 25) return ["Hồ Con Rùa", "Turtle Lake"];
+      if (x < -45 && z > -6 && z < 20) return ["Công viên 30/4", "30/4 Park"];
+      if (x < -30 && z > 28) return ["Chợ Bến Thành", "Ben Thanh Market"];
+      if (Math.hypot(x - 46, z - 56) < 20) return ["Khu Bitexco", "Bitexco Area"];
+      if (x > 40 && z < -50) return ["Bưu điện", "Post Office"];
+      if (z < -10) return ["Nhà thờ Đức Bà", "Cathedral Plaza"];
+      return ["Phố đi bộ", "Walking Street"];
+    }
+    function communityRow(m) {
+      const en = gameState.lang === "en", row = document.createElement("div"), head = document.createElement("div"), body = document.createElement("div");
+      row.className = "rounded-xl px-2.5 py-1.5 " + (m.mine ? "bg-sky-700/70" : "bg-white/10");
+      head.className = "text-[10px] font-black text-amber-300";
+      const d = new Date(m.at), time = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+      head.textContent = `${m.name}${m.mine ? (en ? " (you)" : " (bạn)") : ""} • 📍 ${en ? m.areaEn : m.areaVi} • ${time}`;
+      body.className = "text-xs text-white break-words";
+      body.textContent = m.text; // textContent: tin nhắn không chèn được mã HTML
+      row.append(head, body);
+      return row;
+    }
+    function renderCommunity() {
+      const en = gameState.lang === "en", list = document.getElementById("community-list");
+      document.getElementById("community-btn-label").textContent = en ? "Community" : "Cộng đồng";
+      document.getElementById("community-title").textContent = en ? "👥 Community • players in all areas" : "👥 Cộng đồng • người chơi mọi khu vực";
+      const badge = document.getElementById("community-badge");
+      badge.classList.toggle("hidden", !communityUnread);
+      badge.textContent = communityUnread > 9 ? "9+" : String(communityUnread);
+      if (!communityOpen) return;
+      list.textContent = "";
+      if (!communityLog.length || typeof io !== "function") {
+        const note = document.createElement("div");
+        note.className = "text-[11px] text-zinc-400 text-center py-1";
+        note.textContent = typeof io !== "function"
+          ? (en ? "Offline: connect to the game server to chat with other players." : "Đang chơi offline: cần mở qua máy chủ game để thấy tin của người khác.")
+          : (en ? "No messages yet." : "Chưa có tin nhắn nào.");
+        list.appendChild(note);
+      }
+      communityLog.forEach(m => list.appendChild(communityRow(m)));
+      list.scrollTop = list.scrollHeight;
+    }
+    function setCommunityOpen(open) {
+      communityOpen = open;
+      if (open) { communityUnread = 0; document.getElementById("community-popups").textContent = ""; }
+      document.getElementById("community-panel").classList.toggle("hidden", !open);
+      renderCommunity();
+    }
+    function addCommunityMessage({ name, text, room, x, z, mine = false, source = "chat" }) {
+      const clean = String(text || "").trim().slice(0, 90);
+      if (!clean) return;
+      const who = String(name || "Player").slice(0, 30), now = Date.now();
+      // một tin có thể tới theo 2 đường (sự kiện chat và bong bóng trên đầu): chỉ ghi 1 lần
+      const dup = communityLog.find(m => m.name === who && m.text === clean && m.mine === mine && !m.sources[source] && now - m.at < 8000);
+      if (dup) { dup.sources[source] = true; return; }
+      const [areaVi, areaEn] = areaOfPlace(room, x, z);
+      const msg = { name: who, text: clean, areaVi, areaEn, mine, sources: { [source]: true }, at: now };
+      communityLog.push(msg);
+      if (communityLog.length > 60) communityLog.shift();
+      if (!mine && !communityOpen) { // popup báo tin mới
+        communityUnread += 1;
+        const box = document.getElementById("community-popups"), pop = communityRow(msg);
+        pop.className += " bg-zinc-950/90 border border-indigo-400/70 shadow-xl";
+        box.appendChild(pop);
+        while (box.children && box.children.length > 3) box.removeChild(box.firstChild);
+        setTimeout(() => pop.remove(), 6500);
+        sound.playPop(880, 0.08);
+      }
+      renderCommunity();
+    }
+    document.getElementById("btn-community").onclick = () => { setCommunityOpen(!communityOpen); sound.playPop(); };
+    document.getElementById("btn-community-close").onclick = () => setCommunityOpen(false);
+
     document.getElementById("chat-form").addEventListener("submit", e => {
       e.preventDefault();
       const input = document.getElementById("chat-input");
@@ -5991,6 +6157,9 @@
       input.blur();
       sound.playPop();
       showOverheadBubble(text, 6.5);
+      const p = playerRig.root.position;
+      addCommunityMessage({ name: gameState.charConfig.name, text, mine: true, x: p.x, z: p.z,
+        room: gameState.inCathedral ? "cath" : (gameState.inBitexco ? "btx_" + gameState.curTower : "out") });
     });
   </script>
 
@@ -6065,8 +6234,8 @@
           ])}
 
           ${card("bg-sky-50 border-sky-200", L("🎣 Câu cá", "🎣 Fishing"), [
-            L("Mua cần ở <b>Tiệm Cần Câu</b> trên phố đi bộ (cần thường 300 Xu • cần máy cao cấp 1500 Xu). Cần máy dễ giật trúng hơn và ít dính rác.", "Buy a rod at the <b>Fishing Tackle Shop</b> on the walking street (standard 300 Xu • pro reel 1500 Xu). The pro reel is easier to time and catches less trash."),
-            L("Đến <b>Bờ kè Bến Bạch Đằng</b> hoặc <b>cầu đi bộ Hồ Con Rùa</b>, bấm <b>🎣 Câu Cá</b> (mỗi lần thả câu tốn 2% năng lượng).", "Go to the <b>Bach Dang embankment</b> or the <b>Turtle Lake skywalk</b> and tap <b>🎣 Fish</b> (each cast costs 2% energy)."),
+            L("Mua cần ở <b>Tiệm Cần Câu</b> trên phố đi bộ (cần thường 150 Xu • cần máy cao cấp 1500 Xu). Cần máy dễ giật trúng hơn và ít dính rác.", "Buy a rod at the <b>Fishing Tackle Shop</b> on the walking street (standard 150 Xu • pro reel 1500 Xu). The pro reel is easier to time and catches less trash."),
+            L("Đến <b>Bờ kè Bến Bạch Đằng</b>, <b>cầu đi bộ Hồ Con Rùa</b> hoặc <b>hồ trong Công viên Landmark</b>, bấm <b>🎣 Câu Cá</b> (mỗi lần thả câu tốn 2% năng lượng).", "Go to the <b>Bach Dang embankment</b> or the <b>Turtle Lake skywalk</b> and tap <b>🎣 Fish</b> (each cast costs 2% energy)."),
             L("<b>Đứng yên</b> chờ: con cá gần phao nhất sẽ tới ăn mồi. Đôi khi dính <b>rác</b> hoặc <b>lục bình</b>. Cá đến ăn mồi có tiếng <b>tít tít</b>, cá giật thì có tiếng kéo dây và điện thoại rung (máy có hỗ trợ).", "<b>Stand still</b>: the fish closest to your bobber takes the bait. You may hook <b>trash</b> or <b>water hyacinth</b>. You will hear a <b>beep</b> when a fish bites, then line sounds and vibration (on supported phones) as it tugs."),
             L("Chờ cá cắn câu, thanh nhịp hiện ra: bấm <b>GIẬT CẦN</b> đúng lúc vạch vàng nằm trong <b>vùng xanh</b>.", "Wait for a bite. When the timing bar appears, tap <b>YANK ROD</b> while the yellow marker is in the <b>green zone</b>."),
             L("Mở <b>🎒 Túi Đồ</b> để bán cá lấy Xu.", "Open <b>🎒 Bag</b> to sell your fish for Xu.")
@@ -6077,7 +6246,7 @@
             L("Khi vào nhà thờ, vào sảnh hoặc ngồi nghỉ, bạn tự động xuống xe.", "You get off automatically when you enter the cathedral or a lobby, or when you sit down."),
             L("<b>iPad, điện thoại</b>: cần điều khiển tròn bên trái để đi, vuốt màn hình để xoay nhìn, chụm hai ngón để phóng to, thu nhỏ.", "<b>iPad and phone</b>: use the round joystick on the left to move, swipe the screen to look around, and pinch to zoom."),
             L("<b>Máy tính</b>: phím W A S D để đi, phím mũi tên hoặc Q E để xoay, kéo chuột để nhìn, lăn chuột để zoom.", "<b>Computer</b>: W A S D to move, arrow keys or Q E to turn, drag to look, and scroll to zoom."),
-            L("Gõ vào ô chat bên dưới rồi bấm <b>Gửi</b> để trò chuyện với mọi người.", "Type in the chat box at the bottom and tap <b>Send</b> to talk with others.")
+            L("Gõ vào ô chat bên dưới rồi bấm <b>Gửi</b>. Bấm <b>👥 Cộng đồng</b> để xem tin nhắn của người chơi ở mọi khu vực.", "Type in the chat box and tap <b>Send</b>. Tap <b>👥 Community</b> to see messages from players in every area.")
           ])}
 
           ${card("bg-purple-50 border-purple-200", L("🗺️ Dịch chuyển nhanh (teleport)", "🗺️ Teleport"), [
@@ -6103,12 +6272,12 @@
 
     // ===== BITEXCO & LANDMARK 81: KHUÔN VIÊN, CỬA KÍNH, SẢNH, THANG MÁY, BÃI ĐÁP, QUÁN CAFE, NGƯỜI =====
     const BTX_TOWERS = {
-      bitexco:  { name: "BITEXCO TOWER", sub: "Financial Tower • Sài Gòn", roofY: 48.45,
-        deck: { x: 36.5, z: 58, r: 6.9 }, core: { x: 46, z: 58, r: 4.6 }, pad: { x: 41.7, z: 58 }, spawn: { x: 38, z: 58 },
+      bitexco:  { name: "BITEXCO TOWER", sub: "Financial Tower • Sài Gòn", roofY: 58.85,
+        deck: { x: 37.8, z: 58, r: 6.9 }, core: { x: 46, z: 58, r: 3.4 }, pad: { x: 43.0, z: 58 }, spawn: { x: 39.3, z: 58 },
         exit: { x: 46, z: 46.6, rot: Math.PI } },
       landmark: { name: "LANDMARK 81", sub: "Sky Deck • Tầng cao nhất", roofY: 137.6,
-        deck: { x: 250, z: -60, r: 10.5 }, core: { x: 250, z: -60, r: 3.2 }, pad: { x: 246.3, z: -60 }, spawn: { x: 242.5, z: -60 },
-        exit: { x: 234, z: -60, rot: -Math.PI / 2 } }
+        deck: { x: 250, z: -60, r: 13 }, core: { x: 250, z: -60, r: 3.2 }, pad: { x: 245.8, z: -60 }, spawn: { x: 240.5, z: -60 },
+        exit: { x: 231.4, z: -60, rot: -Math.PI / 2 } }
     };
     gameState.inBitexco = false;
     gameState.onRoof = false;
@@ -6245,7 +6414,7 @@
         t.work.forEach(([wx, wz], k) => { table(O, wx, wz, "laptop", [true, k % 2 === 0], true); registerCircleCollider(wx, wz, 0.8); });
       };
       garden({ cx: 46, cz: 58, r: 17, hole: 8.6, dx: 0, dz: -1, skips: [[56, 46.5, 8], [36.5, 46.5, 6]], work: [[37.5, 45.5], [34.5, 49.5]] });
-      garden({ cx: 250, cz: -60, r: 30, hole: 15, dx: -1, dz: 0, skips: [[215, -38, 9], [231, -50, 5], [230, -72, 5]], work: [[231, -50], [230, -72]] });
+      garden({ cx: 250, cz: -60, r: 30, hole: 15, dx: -1, dz: 0, skips: [[215, -38, 9], [228, -50, 5], [227, -72, 5]], work: [[228, -50], [227, -72]] });
 
       // ---------- cửa kính xoay ----------
       const entrance = (x, z, rotY, title) => {
@@ -6278,9 +6447,9 @@
         [-3.3, 3.3].forEach(px => { const l = new THREE.PointLight(0xfff1c2, 0.6, 12); l.position.set(px, 3.5, -2.6); G.add(l); });
       };
       entrance(46, 51.0, 0, "BITEXCO TOWER");
-      entrance(239.18, -60, Math.PI / 2, "LANDMARK 81");
+      entrance(236.6, -60, Math.PI / 2, "LANDMARK 81");
       interactiveZones.push({ id: "bitexco_door", x: 46, z: 47.6, radius: 4.8, labelVi: "🚪 Vào Sảnh Bitexco", labelEn: "🚪 Enter Bitexco Lobby", action: () => enterBitexcoLobby(true, "bitexco") });
-      interactiveZones.push({ id: "landmark_door", x: 236.4, z: -60, radius: 4.8, labelVi: "🚪 Vào Sảnh Landmark 81", labelEn: "🚪 Enter Landmark 81 Lobby", action: () => enterBitexcoLobby(true, "landmark") });
+      interactiveZones.push({ id: "landmark_door", x: 233.8, z: -60, radius: 4.8, labelVi: "🚪 Vào Sảnh Landmark 81", labelEn: "🚪 Enter Landmark 81 Lobby", action: () => enterBitexcoLobby(true, "landmark") });
 
       // ---------- quán cafe dưới chân tháp ----------
       const cafe = (x, z, rot, brand, sub, c1, c2) => {
@@ -6298,6 +6467,11 @@
       };
       cafe(56, 48, Math.PI, "THE BITEXCO CAFÉ", "Cà phê • Trà • Bánh ngọt", "#7c2d12", "#fde68a");
       cafe(215, -38, 0, "SKY81 COFFEE", "Landmark 81 • Cà phê tầng trệt", "#0f766e", "#fef08a");
+      cafe(208, 61, 0, "CÀ PHÊ BỜ HỒ", "Cà phê • Trà đá • Bánh mì", "#9a3412", "#fde68a");
+      cafe(310, 24, 0, "TRÀ SỮA CÔNG VIÊN", "Trà sữa • Nước ép • Kem", "#9d174d", "#fbcfe8");
+      cafe(311, 56, 0, "QUÁN ĂN VẶT 81", "Cá viên • Chè • Sinh tố", "#1d4ed8", "#bfdbfe");
+      [[208, 61, "Cà Phê Bờ Hồ"], [310, 24, "Trà Sữa Công Viên"], [311, 56, "Quán Ăn Vặt 81"]].forEach(([x, z, name]) =>
+        interactiveZones.push({ id: `park_cafe_${x}`, x, z: z - 0.6, radius: 2.4, labelVi: `☕ Mua Đồ Ăn Uống • ${name}`, labelEn: `☕ Order Food & Drinks • ${name}`, action: () => openFoodCafeModal(name) }));
 
       // ---------- bãi đáp / sàn ngắm cảnh ----------
       const strut = (R, ax, ay, az, bx, by, bz, r = 0.18) => {
@@ -6322,10 +6496,10 @@
         });
         return R;
       };
-      roof("bitexco", 7.1, 6.7, 24, [42.1, 58]);
-      [-4.6, 4.6].forEach(dz => strut(O, 36.5, 47.9, 58 + dz, 42.2, 41.5, 58 + dz * 0.4, 0.16));
-      strut(O, 31.5, 47.9, 58, 42.0, 43.0, 58, 0.14);
-      roof("landmark", 10.5, 10.0, 34, [247.95, -60]);
+      roof("bitexco", 7.1, 6.7, 24, [43.4, 58]);
+      [-4.6, 4.6].forEach(dz => strut(O, 37.8, 58.3, 58 + dz, 43.4, 51.9, 58 + dz * 0.4, 0.16));
+      strut(O, 32.8, 58.3, 58, 43.3, 53.4, 58, 0.14);
+      roof("landmark", 13, 12.5, 40, [247.95, -60]);
     })();
 
     // ---------- chuyển động của người ----------
@@ -6340,9 +6514,9 @@
         btxCommuters.push({ rig, id, startPts, doorPt, phase: 0, timer: idx * 2.2, sp, tx: doorPt[0], tz: doorPt[1], hidden: idx % 2 === 1 });
         if (idx % 2 === 1) { rig.root.visible = false; btxCommuters[btxCommuters.length - 1].phase = 1; btxCommuters[btxCommuters.length - 1].timer = 1 + idx; }
       };
-      const bPts = [[46, 39], [40, 37], [52, 37], [46, 35]], lPts = [[228, -60], [228, -54], [228, -66], [226, -60]];
+      const bPts = [[46, 39], [40, 37], [52, 37], [46, 35]], lPts = [[225.4, -60], [225.4, -54], [225.4, -66], [223.4, -60]];
       for (let i = 0; i < 4; i++) mk("bitexco", bPts, [46, 49.2], i);
-      for (let i = 0; i < 4; i++) mk("landmark", lPts, [237.2, -60], i + 4);
+      for (let i = 0; i < 4; i++) mk("landmark", lPts, [234.6, -60], i + 4);
       window.__btxLobbyWalk = lobbyWalk;
     })();
 
@@ -6795,8 +6969,8 @@
         <div class="space-y-3">
           <div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] font-bold text-amber-950">
             ${isEn
-              ? `Your balance: ${gameState.xu} Xu. Do good deeds (pick up park litter +15 Xu) & pray the Rosary (+5 Xu/prayer, +50 Xu/mystery) to afford rods! Catch rare Saigon River Turtles (120 Xu) & Estuarine Crocodiles (260 Xu)!`
-              : `Số dư hiện tại: ${gameState.xu} Xu. Hãy nhặt rác làm việc tốt (+15 Xu) và đọc kinh Mân Côi (+5 Xu/kinh, +50 Xu/Sự) để mua cần câu! Cơ hội câu được Rùa Sông Sài Gòn (120 Xu) & Cá Sấu Hoa Cà (260 Xu)!`}
+              ? `Your balance: ${gameState.xu} Xu. Do good deeds (pick up park litter +15 Xu) & pray the Rosary (+5 Xu/prayer, +50 Xu/mystery) to afford rods! Fish are worth 5–50 Xu; rare ones (arowana, turtle, crocodile) are worth 60–100 Xu!`
+              : `Số dư hiện tại: ${gameState.xu} Xu. Hãy nhặt rác làm việc tốt (+15 Xu) và đọc kinh Mân Côi (+5 Xu/kinh, +50 Xu/Sự) để mua cần câu! Cá thường bán 5–50 Xu; cá hiếm (cá rồng, rùa, cá sấu) 60–100 Xu nhưng khó dính!`}
           </div>
           ${FISHING_RODS.map(r => `
             <div class="flex items-center justify-between p-3 rounded-2xl bg-sky-50 border border-sky-200 gap-2">
@@ -6906,10 +7080,7 @@
       const npc = ROAM_NPCS.find(n => n.id === npcId);
       if (!npc) return;
       closeModal();
-      const greetMsg = gameState.lang === "en"
-        ? `👋 Hi ${npc.name}! Let's chill around Saigon!`
-        : `👋 Chào ${npc.name}! Cùng dạo phố Sài Gòn nha!`;
-      showOverheadBubble(greetMsg, 6.5);
+      showToast(gameState.lang === "en" ? `You waved at ${npc.name}.` : `Bạn đã vẫy tay chào ${npc.name}.`, "👋");
       sound.playCoin();
     };
 
@@ -6937,12 +7108,12 @@
     // ===== CÂU CÁ: PHAO GẦN CON NÀO THÌ CON ĐÓ ĂN MỒI • TIẾNG TÍT, RUNG, KÉO DÂY =====
     const FISH_HARD = { goby: 0, perch: 0.05, koi: 0.2, catfish: 0.35, arowana: 0.55, turtle: 0.65, crocodile: 0.8 };
     const ROD_FEEL = { // cần máy: vùng xanh rộng hơn, vạch chậm hơn, ít dính rác
-      bamboo:   { zone: 0.30, speed: 1.0, window: 7.0, hyacinth: 0.08, trash: 0.08 },
-      reel_pro: { zone: 0.38, speed: 0.82, window: 8.5, hyacinth: 0.04, trash: 0.04 }
+      bamboo:   { zone: 0.30, speed: 1.0, window: 7.0, hyacinth: 0.08, trash: 0.08, rare: 0.07 },
+      reel_pro: { zone: 0.38, speed: 0.82, window: 8.5, hyacinth: 0.04, trash: 0.04, rare: 0.12 }
     };
     const FISH_COST = 2; // năng lượng mỗi lần thả câu
     function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {} }
-    const fishing = { rodId: "bamboo", atLake: false, castX: 0, castZ: 0, bobX: 0, bobZ: 0, junk: null, creature: null, approach: 0 };
+    const fishing = { rodId: "bamboo", atLake: false, lake: null, castX: 0, castZ: 0, bobX: 0, bobZ: 0, junk: null, creature: null, approach: 0 };
     let fishingZoneHalf = 0.15, fishingBarSpeed = 1.0;
     let tugWait = 0, tugAnim = 0, reelWait = 0;
     const hyacinthPatches = [];
@@ -6979,7 +7150,7 @@
     function showJunk(kind) {
       if (junkProp) outdoorGroup.remove(junkProp);
       junkProp = kind === "hyacinth" ? buildHyacinth() : buildRiverTrash();
-      const y = fishing.atLake ? 0.55 : -0.2;
+      const y = fishing.lake ? fishing.lake.junkY : -0.2;
       junkProp.position.set(fishing.bobX, y, fishing.bobZ);
       outdoorGroup.add(junkProp);
       junkTimer = 3.5;
@@ -7033,16 +7204,19 @@
       }
     }
 
-    function nearestCreature(x, z) {
-      const list = fishing.atLake ? turtleLakeCritters : swimmingFish;
+    const TURTLE_LAKE = { id: "turtle", cx: TURTLE_LAKE_CX, cz: TURTLE_LAKE_CZ, surf: 0.82, junkY: 0.55, critters: turtleLakeCritters };
+    const RARE_VALUE = 50; // cá giá trên 50 Xu là cá hiếm
+    // phao gần con nào con đó ăn; cá hiếm chỉ ăn mồi với tỷ lệ thấp
+    function nearestCreature(x, z, wantRare = false) {
+      const lake = fishing.lake, list = lake ? lake.critters : swimmingFish;
       let best = null, bestD = Infinity;
       list.forEach(c => {
-        if (!c.mesh.visible) return;
-        const cx = c.mesh.position.x + (fishing.atLake ? TURTLE_LAKE_CX : 0), cz = c.mesh.position.z + (fishing.atLake ? TURTLE_LAKE_CZ : 0);
+        if (!c.mesh.visible || (speciesOfCreature(c).value > RARE_VALUE) !== wantRare) return;
+        const cx = c.mesh.position.x + (lake ? lake.cx : 0), cz = c.mesh.position.z + (lake ? lake.cz : 0);
         const d = Math.hypot(cx - x, cz - z);
         if (d < bestD) { bestD = d; best = c; }
       });
-      return bestD <= 14 ? best : null;
+      return bestD <= (wantRare ? 30 : 14) ? best : null;
     }
     const speciesOfCreature = c => c.species || FISH_SPECIES.find(f => f.id === (c.kind === "turtle" ? "turtle" : "koi"));
 
@@ -7076,7 +7250,7 @@
       }
       if (state === "waiting") {
         if (fishing.creature) {
-          const c = fishing.creature, ox = fishing.atLake ? TURTLE_LAKE_CX : 0, oz = fishing.atLake ? TURTLE_LAKE_CZ : 0;
+          const c = fishing.creature, ox = fishing.lake ? fishing.lake.cx : 0, oz = fishing.lake ? fishing.lake.cz : 0;
           fishing.approach += dt;
           if (Math.hypot(c.mesh.position.x + ox - fishing.bobX, c.mesh.position.z + oz - fishing.bobZ) < 0.35 || fishing.approach > 6) startBite();
           return;
@@ -7087,7 +7261,7 @@
         const onHyacinth = !fishing.atLake && hyacinthPatches.some(h => Math.hypot(h.mesh.position.x - fishing.bobX, h.mesh.position.z - fishing.bobZ) < 1.8);
         if (onHyacinth || r < rod.hyacinth) { fishing.junk = "hyacinth"; startBite(); return; }
         if (r < rod.hyacinth + rod.trash) { fishing.junk = "trash"; startBite(); return; }
-        const c = nearestCreature(fishing.bobX, fishing.bobZ);
+        const c = (Math.random() < rod.rare && nearestCreature(fishing.bobX, fishing.bobZ, true)) || nearestCreature(fishing.bobX, fishing.bobZ);
         if (!c) { gameState.fishingTimer = 1; return; }
         c.hooked = true;
         fishing.creature = c;
@@ -7121,9 +7295,10 @@
         dismountVehicles();
         gameState.posture = "stand";
         const p = playerRig.root.position;
-        const atLake = Math.hypot(p.x - TURTLE_LAKE_CX, p.z - TURTLE_LAKE_CZ) <= 13.5;
+        const lake = [TURTLE_LAKE, PARK_LAKE].find(l => Math.hypot(p.x - l.cx, p.z - l.cz) <= (l === PARK_LAKE ? l.r + 3.6 : 13.5)) || null;
+        const atLake = !!lake;
         if (atLake) {
-          playerRig.root.rotation.y = Math.atan2(TURTLE_LAKE_CX - p.x, TURTLE_LAKE_CZ - p.z);
+          playerRig.root.rotation.y = Math.atan2(lake.cx - p.x, lake.cz - p.z);
         } else {
           const fx = THREE.MathUtils.clamp(p.x, -94, 94);
           playerRig.root.position.set(fx, getGroundHeightAt(fx, 84.8), 84.8);
@@ -7133,7 +7308,7 @@
         gameState.energy = Math.max(0, gameState.energy - FISH_COST);
         const a = playerRig.root.rotation.y, q = playerRig.root.position;
         Object.assign(fishing, {
-          rodId, atLake, junk: null, creature: null, approach: 0, castX: q.x, castZ: q.z,
+          rodId, atLake, lake, junk: null, creature: null, approach: 0, castX: q.x, castZ: q.z,
           bobX: q.x + Math.sin(a) * 4.4 + Math.cos(a) * 0.32, bobZ: q.z + Math.cos(a) * 4.4 - Math.sin(a) * 0.32
         });
         gameState.hookedFishObj = null;
@@ -7217,7 +7392,8 @@
         { vi: "🐢 Hồ Con Rùa (Cầu Đi Bộ Trên Cao)", en: "🐢 Turtle Lake (Elevated Skywalk)", x: TURTLE_LAKE_CX, z: TURTLE_LAKE_CZ + 11.2, inside: false },
         { vi: "🐾 Cửa Hàng Thú Cưng (Pet Shop)", en: "🐾 Saigon Pet Shop", x: -27, z: 24.5, inside: false },
         { vi: "🏛️ Chợ Bến Thành (Quy Mô Lớn)", en: "🏛️ Grand Ben Thanh Market", x: -31, z: 52, inside: false },
-        { vi: "🏙️ Landmark 81 (Quận Bình Thạnh)", en: "🏙️ Landmark 81 Tower", x: 227, z: -60, inside: false },
+        { vi: "🏙️ Landmark 81 (Quận Bình Thạnh)", en: "🏙️ Landmark 81 Tower", x: 224.4, z: -60, inside: false },
+        { vi: "🌳 Công Viên Landmark (Câu Cá • Cà Phê)", en: "🌳 Landmark Park (Fishing • Cafés)", x: 232, z: 15, inside: false },
         { vi: "🌊 Bờ Kè Bến Bạch Đằng (Câu Cá)", en: "🌊 Bach Dang Embankment (Fishing)", x: 0, z: 84.5, inside: false },
         { vi: "🌉 Đầu Cầu Ba Son (Quận 1)", en: "🌉 Ba Son Bridge (D1 Entrance)", x: 68, z: 74, inside: false },
         { vi: "🏙️ Thành Phố Thủ Đức (Qua Cầu Ba Son)", en: "🏙️ Thu Duc City (Across Bridge)", x: 68, z: 152, inside: false }
@@ -7708,6 +7884,7 @@
       if (chatInp) chatInp.placeholder = t("chatPlaceholder");
       const chatSendBtn = document.getElementById("btn-chat-send");
       if (chatSendBtn) chatSendBtn.textContent = t("sendBtn");
+      renderCommunity();
       document.getElementById("btn-toggle-quest-hide").textContent = questHidden ? t("showBtn") : t("hideBtn");
       document.getElementById("btn-toggle-top-menu").textContent = topMenuHidden ? t("expandBtn") : t("collapseBtn");
 
@@ -7825,7 +8002,9 @@
       ]
     };
     let greetState = { lang: "" };
+    const NPC_POPUPS = false; // đổi thành true nếu muốn cư dân ảo lại chào hỏi
     function updateGreetings(dt) {
+      if (!NPC_POPUPS) return;
       const space = actorSpace(playerRig.root);
       const pp = playerRig.root.position;
       const langChanged = greetState.lang !== gameState.lang;
@@ -8161,6 +8340,26 @@
           if (c.tail) c.tail.rotation.y = Math.sin(elapsed * 12 + c.phase) * 0.45;
         });
 
+        PARK_LAKE.critters.forEach(c => {
+          if (!c.mesh.visible) {
+            c.respawnCooldown -= dt;
+            if (c.respawnCooldown <= 0) c.mesh.visible = true;
+            return;
+          }
+          if (c.hooked) { // bơi tới phao
+            const dx = fishing.bobX - PARK_LAKE.cx - c.mesh.position.x, dz = fishing.bobZ - PARK_LAKE.cz - c.mesh.position.z;
+            const d = Math.hypot(dx, dz), step = Math.min(d, 3.4 * dt);
+            if (d > 0.05) { c.mesh.position.x += dx / d * step; c.mesh.position.z += dz / d * step; c.mesh.rotation.y = Math.atan2(-dz, dx); }
+            c.mesh.position.y = 0.16;
+            c.tail.rotation.y = Math.sin(elapsed * 20) * 0.55;
+            return;
+          }
+          const ang = elapsed * c.speed + c.phase;
+          c.mesh.position.set(Math.cos(ang) * c.orbitR, 0.15, Math.sin(ang) * c.orbitR);
+          c.mesh.rotation.y = c.speed > 0 ? -ang - Math.PI * 0.5 : -ang + Math.PI * 0.5;
+          c.tail.rotation.y = Math.sin(elapsed * 12 + c.phase) * 0.45;
+        });
+
         christmasOrnaments.forEach(o => {
           const base = gameState.isNight ? 1.8 : 0.45;
           o.mat.emissiveIntensity = base + Math.sin(elapsed * 4.5 + o.phase) * (gameState.isNight ? 0.95 : 0.2);
@@ -8281,7 +8480,7 @@
             const { data, rig, petObj } = entry;
             if (data.role === "gym") {
               const [gx, gz] = data.waypoints[0];
-              rig.root.position.set(gx, getGroundHeightAt(gx, gz), gz);
+              rig.root.position.set(gx, npcGroundHeightAt(gx, gz), gz);
               rig.root.rotation.y = Math.PI;
               rig.animate(elapsed, 0, false, "exercise");
               return;
@@ -8315,7 +8514,7 @@
               const walked = steerActor(entry, rig.root, tx, tz, npcSpeed * dt, outdoorGroup, [worldColliders, npcOnlyColliders]);
               rig.animate(elapsed, walked ? animRatio : 0, false, "stand");
             }
-            rig.root.position.y = getGroundHeightAt(rig.root.position.x, rig.root.position.z);
+            rig.root.position.y = npcGroundHeightAt(rig.root.position.x, rig.root.position.z);
             if (petObj) {
               const rawPetX = rig.root.position.x - Math.sin(rig.root.rotation.y) * 0.85 - 0.35;
               const rawPetZ = rig.root.position.z - Math.cos(rig.root.rotation.y) * 0.85;
@@ -8323,7 +8522,7 @@
               const pTarget = new THREE.Vector3(safePet.x, 0, safePet.z);
               petObj.group.position.lerp(pTarget, Math.min(1, dt * 6));
               petObj.group.rotation.y = rig.root.rotation.y;
-              petObj.group.position.y = getGroundHeightAt(petObj.group.position.x, petObj.group.position.z);
+              petObj.group.position.y = npcGroundHeightAt(petObj.group.position.x, petObj.group.position.z);
               petObj.animate(elapsed, npcMoving, rig.root.position);
             }
           });
@@ -8360,7 +8559,7 @@
         const interactBtn = document.getElementById("btn-interact");
         if (gameState.fishingState === "waiting" || gameState.fishingState === "biting") {
           fishingPropGroup.visible = true;
-          const waterY = fishing.atLake ? 0.82 - playerRig.root.position.y : 0; // mặt hồ cao hơn mặt sông
+          const waterY = fishing.lake ? fishing.lake.surf - playerRig.root.position.y : 0; // mặt hồ cao hơn mặt sông
           const bobY = waterY + (gameState.fishingState === "biting"
             ? -0.38 - (tugAnim > 0 ? 0.16 + Math.sin(elapsed * 38) * 0.14 : Math.sin(elapsed * 5) * 0.03)
             : -0.32 + Math.sin(elapsed * 3.5) * 0.04);
@@ -8390,6 +8589,9 @@
           playerRig.root.position.y >= 2.0 &&
           Math.hypot(playerRig.root.position.x - TURTLE_LAKE_CX, playerRig.root.position.z - TURTLE_LAKE_CZ) <= 13.0;
 
+        const byParkLake = !gameState.inCathedral && !gameState.inBitexco && !gameState.onRoof &&
+          Math.hypot(playerRig.root.position.x - PARK_LAKE.cx, playerRig.root.position.z - PARK_LAKE.cz) <= PARK_LAKE.r + 2.2;
+
         activeZone = null;
         if (gameState.fishingState === "biting") {
           interactBtn.classList.remove("hidden");
@@ -8412,9 +8614,11 @@
           }
           if (label) { interactBtn.classList.remove("hidden"); interactBtn.textContent = label; interactBtn.onclick = fn; }
           else { interactBtn.classList.add("hidden"); interactBtn.onclick = null; }
-        } else if (alongEmbankment || onTurtleLakeSkywalk) {
+        } else if (alongEmbankment || onTurtleLakeSkywalk || byParkLake) {
           interactBtn.classList.remove("hidden");
-          interactBtn.textContent = onTurtleLakeSkywalk
+          interactBtn.textContent = byParkLake
+            ? (gameState.lang === "en" ? "🎣 Fish at Landmark Park Lake" : "🎣 Câu Cá Hồ Công Viên Landmark")
+            : onTurtleLakeSkywalk
             ? (gameState.lang === "en" ? "🎣 Fish on Turtle Lake Skywalk" : "🎣 Câu Cá Trên Cầu Hồ Con Rùa")
             : (gameState.lang === "en" ? "🎣 Fish at Bach Dang Embankment" : "🎣 Câu Cá Bờ Kè Bến Bạch Đằng");
           interactBtn.onclick = handleFishingAction;
@@ -8552,7 +8756,10 @@
         const t = typeof text === "string" ? text : "";
         if (t === entry.bubbleText) return;
         entry.bubbleText = t;
-        if (t.trim()) { entry.rig.setSpeechBubble(t); entry.bubbleTimer = 6.5; }
+        if (t.trim()) {
+          entry.rig.setSpeechBubble(t); entry.bubbleTimer = 6.5;
+          addCommunityMessage({ name: entry.name, text: t, room: entry.room, x: entry.targetPos.x, z: entry.targetPos.z, source: "bubble" });
+        }
         else { entry.rig.setSpeechBubble(""); entry.bubbleTimer = 0; }
       }
 
@@ -8609,7 +8816,7 @@
           rig.root.userData.isReal = true;
           scene.add(rig.root); // gắn thẳng vào scene (không phụ thuộc outdoorGroup bị ẩn khi vào nhà thờ/sảnh)
           entry = {
-            rig, sig, targetPos: new THREE.Vector3(sx, sy, sz), targetRotY: rig.root.rotation.y,
+            rig, sig, name: cfg.name, targetPos: new THREE.Vector3(sx, sy, sz), targetRotY: rig.root.rotation.y,
             speedRatio: 0, isRiding: false, posture: "stand", room: pData.room || "out", bubbleText: "", bubbleTimer: 0
           };
           remotePlayers.set(id, entry);
@@ -8656,10 +8863,12 @@
         }
       });
 
-      // Chat: chỉ hiện trên đầu đúng người gửi
+      // Chat: hiện trên đầu người gửi và ghi vào mục Cộng đồng của mọi người
       socket.on("chat_message", (msg) => {
         if (!msg || !msg.text || msg.clientInstanceId === clientInstanceId) return;
         const entry = remotePlayers.get(msg.senderId);
+        addCommunityMessage({ name: msg.sender || (entry && entry.name), text: msg.text,
+          room: entry ? entry.room : undefined, x: entry ? entry.targetPos.x : undefined, z: entry ? entry.targetPos.z : undefined });
         if (entry) applyBubble(entry, String(msg.text));
       });
 
