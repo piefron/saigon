@@ -77,7 +77,7 @@
     body.is-touch #joystick-zone, body.is-touch #btn-sit { display: flex; }
     body.is-touch #action-dock { bottom: 190px; }
     @media (min-width: 700px) and (min-height: 600px) {
-      body.is-touch #joystick-zone { left: calc(50% - 82px); bottom: 96px; width: 164px; height: 164px; }
+      body.is-touch #joystick-zone { left: 28px; bottom: 96px; width: 164px; height: 164px; } /* iPad / máy tính bảng: cần điều khiển nằm bên trái */
       body.is-touch #joystick-knob { width: 70px; height: 70px; }
       body.is-touch .joy-arrow { font-size: 18px; }
       body.is-touch #btn-sit { right: 34px; bottom: 104px; width: 104px; height: 104px; font-size: 16px; }
@@ -3627,7 +3627,7 @@
       vault.rotation.x = Math.PI / 2;
       // cờ
       addPart(po, new THREE.CylinderGeometry(0.07, 0.07, 4.2, 8), iron, 0, 21.4, 6.9);
-      addBlock(po, 2.1, 1.35, 0.05, stdMat("#da251d", 0.6, { map: createLedFlagTexture() }), 1.1, 22.7, 6.9);
+      addWavingFlag(po, 0.06, 22.5, 6.9, 2.9, 1.93, 0, 0.3); // cờ Việt Nam phấp phới trong gió
 
       outdoorGroup.add(po);
       registerBoxCollider(68, -71.4, 17.9, 8.2);
@@ -3740,7 +3740,7 @@
       addBlock(bt, 2.4, 1.3, 1.6, wall, 0, 23.1, 13.4);
       addHipRoof(bt, 3.4, 2.6, 1.3, 1.0, tileDark, 0, 23.75, 13.4);
       addPart(bt, new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8), iron, 0, 26.4, 13.4);
-      addBlock(bt, 1.6, 1.05, 0.05, stdMat("#da251d", 0.6, { map: createLedFlagTexture() }), 0.85, 27.4, 13.4);
+      addWavingFlag(bt, 0.06, 27.05, 13.4, 2.4, 1.6, -Math.PI / 2, 1.9); // cờ Việt Nam phấp phới (quay ngược góc nhóm để bay cùng hướng gió)
 
       outdoorGroup.add(bt);
       registerBoxCollider(-55.1, 52, 17.8, 20.4);
@@ -5306,6 +5306,700 @@
         .forEach(([x, z, w, d]) => rect(x - w / 2 - 4, x + w / 2 + 4, z - d / 2 - 5, z + d / 2 + 4)); // cao ốc Thủ Đức
     }
 
+
+    // ===== CỜ VIỆT NAM PHẤT PHƠI TRONG GIÓ (Bưu điện, Chợ Bến Thành, cổng chào, sân khấu) =====
+    const waveFlags = [];
+    let vnFlagTex = null;
+    function createVietnamFlagTexture() {
+      if (vnFlagTex) return vnFlagTex;
+      const c = document.createElement("canvas");
+      c.width = 300; c.height = 200;
+      const x = c.getContext("2d");
+      x.fillStyle = "#da251d"; x.fillRect(0, 0, 300, 200);
+      x.fillStyle = "#ffff00"; x.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 23 : 60;
+        x.lineTo(150 + Math.cos(a) * r, 100 + Math.sin(a) * r);
+      }
+      x.closePath(); x.fill();
+      vnFlagTex = new THREE.CanvasTexture(c);
+      vnFlagTex.anisotropy = 4;
+      return vnFlagTex;
+    }
+    // lá cờ gắn vào cột tại (x, y, z) của parent; mép trái của cờ nằm sát cột, cờ bay về phía +x của mesh
+    function addWavingFlag(parent, x, y, z, w, h, rotY = 0, phase = 0) {
+      const geo = new THREE.PlaneGeometry(w, h, 16, 8);
+      geo.translate(w / 2, 0, 0);
+      const tex = createVietnamFlagTexture();
+      const mat = new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, roughness: 0.8, emissive: "#ffffff", emissiveMap: tex, emissiveIntensity: 0.22 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(x, y, z);
+      mesh.rotation.y = rotY;
+      mesh.frustumCulled = false;
+      parent.add(mesh);
+      waveFlags.push({ mesh, geo, base: geo.attributes.position.array.slice(), w, h, phase, wp: null });
+      return mesh;
+    }
+    function updateWavingFlags(t) {
+      const cam = camera.position;
+      for (const f of waveFlags) {
+        if (!f.wp) { f.mesh.updateWorldMatrix(true, false); f.wp = new THREE.Vector3(); f.mesh.getWorldPosition(f.wp); }
+        const dx = f.wp.x - cam.x, dy = f.wp.y - cam.y, dz = f.wp.z - cam.z;
+        if (dx * dx + dy * dy + dz * dz > 260 * 260) continue;
+        const pos = f.geo.attributes.position, arr = pos.array, b = f.base;
+        const gust = 1 + 0.3 * Math.sin(t * 0.7 + f.phase);
+        for (let i = 0; i < arr.length; i += 3) {
+          const u = b[i] / f.w, y0 = b[i + 1];
+          const amp = f.w * 0.085 * u * gust;
+          const ph = u * 6.0 - t * 5.0 * gust + f.phase + y0 * 0.9;
+          arr[i + 2] = Math.sin(ph) * amp + Math.sin(u * 11 - t * 8.3 + f.phase * 1.7) * f.w * 0.018 * u;
+          arr[i] = b[i] - Math.abs(Math.sin(ph)) * amp * 0.12;
+          arr[i + 1] = y0 - u * u * f.h * 0.04 + Math.cos(ph) * amp * 0.12;
+        }
+        pos.needsUpdate = true;
+        f.geo.computeVertexNormals();
+      }
+    }
+
+    let eastStageUpdate = null;
+
+    // ===== ĐẠI LỘ GIÁNG SINH: BƯU ĐIỆN & BITEXCO → LANDMARK, CÓ SÂN KHẤU CA NHẠC NGOÀI TRỜI Ở GIỮA =====
+    function buildEastBoulevardAndStage() {
+      const G = new THREE.Group();
+      outdoorGroup.add(G);
+      const M = (c, r = 0.6, extra = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, extra));
+      const isEn = () => gameState.lang === "en";
+      const RX0 = 108, RX1 = 186, RZ0 = -60, RZ1 = 40;   // vòng đại lộ: A (z=-60), B (z=40), C (x=108), D (x=186)
+      const rnd = (() => { let s = 20261225; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+      const _o = new THREE.Object3D(), _c = new THREE.Color();
+
+      // ---------- hàm tiện ích: mesh instancing để giữ số draw call thấp ----------
+      const makeIMIn = (parent, geo, mat, list, colorFn) => {
+        if (!list.length) return null;
+        const im = new THREE.InstancedMesh(geo, mat, list.length);
+        list.forEach((a, i) => {
+          _o.position.set(a[0], a[1], a[2]);
+          _o.rotation.set(a[7] || 0, a[3] || 0, a[8] || 0);
+          _o.scale.set(a[4] == null ? 1 : a[4], a[5] == null ? 1 : a[5], a[6] == null ? 1 : a[6]);
+          _o.updateMatrix();
+          im.setMatrixAt(i, _o.matrix);
+          if (colorFn) { _c.set(colorFn(i, a)); im.setColorAt(i, _c); }
+        });
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        im.frustumCulled = false;
+        parent.add(im);
+        return im;
+      };
+      const makeIM = (geo, mat, list, colorFn) => makeIMIn(G, geo, mat, list, colorFn);
+      const slab = (x0, x1, z0, z1, y, h, mat) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0, h, z1 - z0), mat);
+        m.position.set((x0 + x1) / 2, y, (z0 + z1) / 2);
+        m.receiveShadow = true;
+        G.add(m);
+        return m;
+      };
+
+      // ---------- bóng đèn nhỏ nhấp nháy + dây điện ----------
+      const BULB_COLS = ["#ef4444", "#22c55e", "#facc15", "#38bdf8", "#f472b6", "#fff7ed"];
+      const bulbLists = BULB_COLS.map(() => []);
+      const addBulb = (x, y, z, ci) => bulbLists[((ci % 6) + 6) % 6].push([x, y, z, 0, 1, 1, 1]);
+      const wire = [];
+      const addSwag = (x0, y0, z0, x1, y1, z1, n, sag, ci = 0) => {
+        let px = x0, py = y0, pz = z0;
+        for (let i = 1; i <= n; i++) {
+          const t = i / n;
+          const x = x0 + (x1 - x0) * t, z = z0 + (z1 - z0) * t;
+          const y = y0 + (y1 - y0) * t - sag * 4 * t * (1 - t);
+          wire.push(px, py, pz, x, y, z);
+          if (i < n) addBulb(x, y - 0.1, z, ci + i);
+          px = x; py = y; pz = z;
+        }
+      };
+      const starSpots = [];
+
+      // ---------- mặt đường ----------
+      const stoneMat = M("#ece6d8", 0.55), bandMat = M("#d6c39b", 0.6), plazaMat = M("#d6cebd", 0.75), padMat = M("#e8e1d1", 0.6), whiteMat = M("#f8fafc", 0.6);
+      slab(99, 190.5, RZ0 - 4.5, RZ0 + 4.5, 0.06, 0.06, stoneMat);   // A: từ Bưu điện sang Landmark
+      slab(86, 89, RZ0 - 4.5, RZ0 + 4.5, 0.06, 0.06, stoneMat);
+      slab(60, 89, RZ1 - 4.5, RZ1 + 4.5, 0.06, 0.06, stoneMat);      // B: từ Bitexco sang Landmark
+      slab(99, 190.5, RZ1 - 4.5, RZ1 + 4.5, 0.06, 0.06, stoneMat);
+      slab(RX0 - 4.5, RX0 + 4.5, RZ0 - 4.5, RZ1 + 4.5, 0.06, 0.06, stoneMat);   // C
+      slab(RX1 - 4.5, RX1 + 4.5, RZ0 - 4.5, RZ1 + 4.5, 0.06, 0.06, stoneMat);   // D
+      slab(60, 89, RZ1 - 0.8, RZ1 + 0.8, 0.067, 0.06, bandMat);
+      slab(99, 190.5, RZ0 - 0.8, RZ0 + 0.8, 0.067, 0.06, bandMat);
+      slab(99, 190.5, RZ1 - 0.8, RZ1 + 0.8, 0.067, 0.06, bandMat);
+      slab(RX0 - 0.8, RX0 + 0.8, RZ0 - 4.5, RZ1 + 4.5, 0.067, 0.06, bandMat);
+      slab(RX1 - 0.8, RX1 + 0.8, RZ0 - 4.5, RZ1 + 4.5, 0.067, 0.06, bandMat);
+      slab(RX0 + 4.5, RX1 - 4.5, RZ0 + 4.5, RZ1 - 4.5, 0.055, 0.06, plazaMat);   // quảng trường sân khấu
+      [[122, -74], [148, -74], [174, -74]].forEach(([px, pz]) => slab(px - 7, px + 7, pz, -64.5, 0.06, 0.06, padMat));
+      [[122, 44.5], [148, 44.5], [174, 44.5]].forEach(([px, pz]) => slab(px - 7, px + 7, pz, 55, 0.06, 0.06, padMat));
+      // vạch qua đường (đường Lê Lợi phía tây khu đại lộ, x = 89 → 99)
+      [RZ0, RZ1].forEach(zc => { for (let k = 0; k < 9; k++) slab(89, 99, zc - 4 + k - 0.275, zc - 4 + k + 0.275, 0.077, 0.05, whiteMat); });
+
+      // ---------- cột đèn đường Giáng sinh, cây xanh, cây thông ----------
+      const lampPts = [], greenPts = [], xmasPts = [];
+      const portals = [[101, RZ0], [101, RZ1], [179.5, RZ0], [179.5, RZ1]];
+      const kioskXs = [122, 148, 174];
+      const edgeRow = (fixed, along, axis, side, k0, k1) => {   // axis 'x': đại lộ chạy dọc x, 'z': dọc z
+        const row = [];
+        for (let i = 0, p = k0; p <= k1; i++, p += 4.5) {
+          const x = axis === "x" ? p : fixed + side * 4.1, z = axis === "x" ? fixed + side * 4.1 : p;
+          if (axis === "x" && portals.some(([px, pz]) => pz === fixed && Math.abs(px - p) < 2.4)) continue;
+          if (i % 2 === 0) { lampPts.push([x, z]); row.push([x, z]); }
+          else if (axis === "x" && kioskXs.some(kx => Math.abs(kx - p) < 3.4) && ((fixed === RZ0 && side < 0) || (fixed === RZ1 && side > 0))) continue;
+          else if (i % 4 === 1) greenPts.push([x, z]);
+          else xmasPts.push([x, z]);
+        }
+        return row;
+      };
+      const lampRows = [];
+      [[RZ0, "x"], [RZ1, "x"]].forEach(([zc, ax]) => [-1, 1].forEach(sd => lampRows.push({ axis: ax, fixed: zc, side: sd, pts: edgeRow(zc, 0, ax, sd, 114, 180) })));
+      [[RX0, "z"], [RX1, "z"]].forEach(([xc, ax]) => [-1, 1].forEach(sd => lampRows.push({ axis: ax, fixed: xc, side: sd, pts: edgeRow(xc, 0, ax, sd, RZ0 + 5.5, RZ1 - 5.5) })));
+      [64, 73, 82].forEach(x => [-1, 1].forEach(sd => lampPts.push([x, RZ1 + sd * 4.1])));   // đoạn B gần Bitexco
+      // dây đèn nối các cột đèn + dây ngang qua đại lộ có đèn ngôi sao
+      lampRows.forEach(r => {
+        for (let i = 0; i + 1 < r.pts.length; i++) {
+          const a = r.pts[i], b = r.pts[i + 1];
+          addSwag(a[0], 4.35, a[1], b[0], 4.35, b[1], 9, 0.7, i);
+        }
+        if (r.side < 0) r.pts.forEach((a, i) => {
+          if (i % 2) return;
+          const x1 = r.axis === "x" ? a[0] : a[0] + 8.2, z1 = r.axis === "x" ? a[1] + 8.2 : a[1];
+          addSwag(a[0], 4.55, a[1], x1, 4.55, z1, 8, 0.8, i + 2);
+          starSpots.push([(a[0] + x1) / 2, 3.55, (a[1] + z1) / 2]);
+        });
+      });
+      // cột đèn
+      const lampBulbMat = M("#fef08a", 0.4, { emissive: "#f59e0b", emissiveIntensity: 0.25 });
+      makeIM(new THREE.CylinderGeometry(0.07, 0.1, 4.4, 8), M("#1e293b", 0.4, { metalness: 0.6 }), lampPts.map(([x, z]) => [x, 2.2, z]));
+      makeIM(new THREE.SphereGeometry(0.26, 10, 8), lampBulbMat, lampPts.map(([x, z]) => [x, 4.5, z]));
+      makeIM(new THREE.ConeGeometry(0.36, 0.3, 8), M("#7f1d1d", 0.6), lampPts.map(([x, z]) => [x, 4.86, z]));
+      makeIM(new THREE.TorusGeometry(0.4, 0.07, 6, 16), M("#15803d", 0.8), lampPts.map(([x, z]) => [x, 3.4, z, rnd() * 3.14]));
+      makeIM(new THREE.SphereGeometry(0.11, 6, 6), M("#dc2626", 0.5), lampPts.map(([x, z]) => [x, 3.0, z]));
+      streetLamps.push({ bulbMat: lampBulbMat, light: { intensity: 0, distance: 0 } });   // bật/tắt theo ngày đêm cùng các cột đèn cũ
+      const haloCanvas = document.createElement("canvas");
+      haloCanvas.width = haloCanvas.height = 64;
+      { const hx = haloCanvas.getContext("2d"), gr = hx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        gr.addColorStop(0, "rgba(255,230,160,1)"); gr.addColorStop(0.35, "rgba(255,200,90,0.45)"); gr.addColorStop(1, "rgba(255,180,60,0)");
+        hx.fillStyle = gr; hx.fillRect(0, 0, 64, 64); }
+      const haloGeo = new THREE.BufferGeometry();
+      haloGeo.setAttribute("position", new THREE.Float32BufferAttribute(lampPts.flatMap(([x, z]) => [x, 4.5, z]), 3));
+      const haloMat = new THREE.PointsMaterial({ map: new THREE.CanvasTexture(haloCanvas), size: 4.2, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+      const halo = new THREE.Points(haloGeo, haloMat);
+      halo.frustumCulled = false;
+      G.add(halo);
+
+      // cây xanh (instanced) có đèn nhấp nháy trên tán
+      const greenTrunks = [], greenCrowns = [];
+      const addGreenTree = (x, z, sc = 1) => {
+        greenTrunks.push([x, 1.4 * sc, z, 0, sc, 2.8 * sc, sc]);
+        greenCrowns.push([x, 4.0 * sc, z, rnd() * 6, 1.6 * sc, 1.45 * sc, 1.6 * sc]);
+        greenCrowns.push([x + 0.5 * sc, 5.1 * sc, z - 0.3 * sc, rnd() * 6, 1.1 * sc, 1.0 * sc, 1.1 * sc]);
+        for (let i = 0; i < 9; i++) { const a = i * 2.4 + rnd(), h = (3.0 + rnd() * 2.2) * sc; addBulb(x + Math.cos(a) * 1.55 * sc, h, z + Math.sin(a) * 1.55 * sc, i); }
+        registerCircleCollider(x, z, 0.5 * sc);
+      };
+      greenPts.forEach(([x, z]) => addGreenTree(x, z, 0.95 + rnd() * 0.25));
+      // cây thông Noel (instanced)
+      const xmasTiers = [], xmasTrunks = [], xmasStars = [], giftBoxes = [];
+      const addXmasTree = (x, z, sc = 1) => {
+        xmasTrunks.push([x, 0.6 * sc, z, 0, sc, sc, sc]);
+        [[2.1, 2.4, 2.1], [1.6, 2.2, 3.5], [1.15, 2.0, 4.8], [0.75, 1.6, 5.9]].forEach(([r, h, y]) => xmasTiers.push([x, y * sc, z, 0, r * sc, h * sc, r * sc]));
+        xmasStars.push([x, 7.0 * sc, z, 0, 0.5 * sc, 0.5 * sc, 0.5 * sc]);
+        for (let i = 0; i < 15; i++) { const k = i / 15, a = i * 2.4, r = (1.95 - k * 1.55) * sc; addBulb(x + Math.cos(a) * r, (1.3 + k * 4.4) * sc, z + Math.sin(a) * r, i); }
+        giftBoxes.push([x + 1.5 * sc, 0.3, z + 0.6 * sc, rnd() * 3, 0.6, 0.6, 0.6], [x - 1.2 * sc, 0.25, z - 1.2 * sc, rnd() * 3, 0.5, 0.5, 0.5]);
+        registerCircleCollider(x, z, 0.9 * sc);
+      };
+      xmasPts.forEach(([x, z]) => addXmasTree(x, z, 1.05));
+      // trang trí Giáng sinh quanh Bưu điện & Bitexco
+      addXmasTree(52, -56.5, 1.5); addXmasTree(84, -56.5, 1.5);
+      addXmasTree(34, 46, 1.4); addXmasTree(34, 52, 1.2); addXmasTree(62.5, 45.5, 1.3);
+      const poPoles = [50, 59, 68, 77, 86].map(px => [px, -61.2]);
+      poPoles.forEach(([x, z]) => registerCircleCollider(x, z, 0.16));
+      for (let i = 0; i + 1 < poPoles.length; i++) {
+        addSwag(poPoles[i][0], 5.4, poPoles[i][1], poPoles[i + 1][0], 5.4, poPoles[i + 1][1], 10, 0.8, i);
+        starSpots.push([(poPoles[i][0] + poPoles[i + 1][0]) / 2, 4.2, poPoles[i][1]]);
+      }
+      const btxPoles = [[36, 41], [56, 41]];
+      btxPoles.forEach(([x, z]) => registerCircleCollider(x, z, 0.16));
+      addSwag(36, 5.4, 41, 56, 5.4, 41, 22, 1.4, 1);
+      [41, 46, 51].forEach(x => starSpots.push([x, 3.9, 41]));
+      for (let k = 0; k < 2; k++) for (let i = 0; i < 52; i++) {   // vòng đèn quanh chân tháp Bitexco (chừa lối vào)
+        const a = (i / 52) * Math.PI * 2, x = 46 + Math.cos(a) * 8.6, z = 58 + Math.sin(a) * 8.6;
+        if (Math.abs(x - 46) < 3.6 && z < 58) continue;
+        addBulb(x, k ? 3.8 : 0.8, z, i + k * 3);
+      }
+      // cột trước Bưu điện + Bitexco (instanced)
+      const swagPoles = poPoles.concat(btxPoles);
+      makeIM(new THREE.CylinderGeometry(0.07, 0.1, 5.5, 8), M("#7f1d1d", 0.5), swagPoles.map(([x, z]) => [x, 2.75, z]));
+
+      // ---------- hoàn thiện mesh instanced cho cây ----------
+      const greenPal = ["#15803d", "#166534", "#22a34e", "#1b8a3f"];
+      makeIM(new THREE.CylinderGeometry(0.2, 0.3, 1, 8), M("#5c3a21", 0.85), greenTrunks);
+      makeIM(new THREE.IcosahedronGeometry(1, 1), M("#ffffff", 0.75, { flatShading: true }), greenCrowns, i => greenPal[i % 4]);
+      makeIM(new THREE.CylinderGeometry(0.32, 0.42, 1.4, 10), M("#5c3a21", 0.85), xmasTrunks);
+      makeIM(new THREE.ConeGeometry(1, 1, 14), M("#14532d", 0.7), xmasTiers);
+      const xmasStarMat = M("#fde047", 0.4, { emissive: "#facc15", emissiveIntensity: 1.4 });
+      makeIM(new THREE.OctahedronGeometry(1, 0), xmasStarMat, xmasStars);
+      christmasOrnaments.push({ mat: xmasStarMat, phase: 0 });
+      const giftPal = ["#ef4444", "#0284c7", "#f59e0b", "#a855f7"];
+      makeIM(new THREE.BoxGeometry(1, 1, 1), M("#ffffff", 0.5), giftBoxes, i => giftPal[i % 4]);
+
+      // ---------- chậu hoa trạng nguyên giữa đại lộ + ghế đá ----------
+      const planters = [];
+      for (let p = 126; p <= 171; p += 18) { planters.push([p, RZ0 + 0.0, 0]); planters.push([p, RZ1, 0]); }
+      for (let p = RZ0 + 14; p <= RZ1 - 14; p += 18) { planters.push([RX0, p, 1]); planters.push([RX1, p, 1]); }
+      makeIM(new THREE.BoxGeometry(1, 0.55, 1), M("#e2e8f0", 0.5), planters.map(([x, z, v]) => [x, 0.33, z, 0, v ? 1.0 : 2.3, 1, v ? 2.3 : 1.0]));
+      const blobs = [];
+      planters.forEach(([x, z, v], i) => [-0.7, 0, 0.7].forEach((o, j) => blobs.push([x + (v ? 0 : o), 0.78, z + (v ? o : 0), 0, 0.42, 0.34, 0.42])));
+      makeIM(new THREE.SphereGeometry(1, 8, 6), M("#ffffff", 0.7), blobs, i => ["#dc2626", "#16a34a", "#ef4444"][i % 3]);
+      planters.forEach(([x, z, v]) => registerBoxCollider(x, z, v ? 0.6 : 1.2, v ? 1.2 : 0.6));
+      [132, 159].forEach(bx => { addParkBench(bx, RZ0 - 2.9, 0, "Ghế Đại Lộ Giáng Sinh", "Christmas Boulevard Bench"); addParkBench(bx, RZ0 + 2.9, Math.PI, "Ghế Đại Lộ Giáng Sinh", "Christmas Boulevard Bench");
+                           addParkBench(bx, RZ1 - 2.9, 0, "Ghế Đại Lộ Giáng Sinh", "Christmas Boulevard Bench"); addParkBench(bx, RZ1 + 2.9, Math.PI, "Ghế Đại Lộ Giáng Sinh", "Christmas Boulevard Bench"); });
+      [-36, -18, 8].forEach(bz => { [RX0, RX1].forEach(xc => { addParkBench(xc - 2.9, bz, Math.PI / 2, "Ghế Đại Lộ Giáng Sinh", "Christmas Boulevard Bench"); addParkBench(xc + 2.9, bz, -Math.PI / 2, "Ghế Đại Lộ Giáng Sinh", "Christmas Boulevard Bench"); }); });
+
+      // ---------- cổng chào Giáng sinh ----------
+      const portalSegs = [];
+      portals.forEach(([cx, cz], pi) => {
+        [-1, 1].forEach(sd => {
+          const pz = cz + sd * 4.95;
+          for (let k = 0; k < 8; k++) portalSegs.push([cx, 0.4 + k * 0.8, pz, 0, 1, 1, 1]);
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.7, 8), M("#475569", 0.4, { metalness: 0.6 }));
+          pole.position.set(cx, 7.75, pz); G.add(pole);
+          addWavingFlag(G, cx + 0.04, 8.6, pz, 1.8, 1.2, 0, pi * 1.3 + sd);
+        });
+        addBlock(G, 0.7, 0.8, 10.9, M("#7f1d1d", 0.5), cx, 6.8, cz);
+        [Math.PI / 2, -Math.PI / 2].forEach(ry => addSign(G, "MERRY CHRISTMAS", "Giáng Sinh An Lành • Saigon Chill", 6.4, 1.5, cx + (ry > 0 ? 0.42 : -0.42), 8.0, cz, ry, "#14532d", "#fef08a", "#dc2626"));
+        for (let i = 0; i <= 26; i++) { const a = Math.PI * i / 26; addBulb(cx, 7.25 + Math.sin(a) * 2.3, cz + Math.cos(a) * 4.95, i + pi); }
+        starSpots.push([cx, 10.4, cz]);
+        registerCircleCollider(cx, cz - 4.95, 0.4); registerCircleCollider(cx, cz + 4.95, 0.4);
+      });
+      makeIM(new THREE.CylinderGeometry(0.34, 0.34, 0.8, 10), M("#ffffff", 0.55), portalSegs, i => i % 2 ? "#dc2626" : "#f8fafc");
+      // đèn lồng ngôi sao treo (instanced, sáng nhấp nháy)
+      const hangStarMat = M("#fde047", 0.4, { emissive: "#facc15", emissiveIntensity: 1.5 });
+      makeIM(new THREE.OctahedronGeometry(0.42, 0), hangStarMat, starSpots.map(([x, y, z], i) => [x, y, z, i, 1, 1.3, 1]));
+      christmasOrnaments.push({ mat: hangStarMat, phase: 2.0 });
+
+      // ---------- quán ăn uống dọc đại lộ ----------
+      const KIOSKS = [
+        [122, -71.2, 0, "CÀ PHÊ NOEL", "Cà phê • Cacao nóng • Bánh quy", "#7f1d1d", "#fde68a"],
+        [148, -71.2, 0, "TRÀ SỮA GIÁNG SINH", "Trà sữa • Nước ép • Kem", "#9d174d", "#fbcfe8"],
+        [174, -71.2, 0, "BÁNH MÌ NÓNG SÀI GÒN", "Bánh mì • Xúc xích • Pate", "#c2410c", "#fed7aa"],
+        [122, 51.5, Math.PI, "KEM & CHÈ ĐẠI LỘ", "Chè • Kem • Sinh tố", "#0369a1", "#bae6fd"],
+        [148, 51.5, Math.PI, "BẮP XÀO • XIÊN NƯỚNG", "Ăn vặt vỉa hè Sài Gòn", "#b45309", "#fde68a"],
+        [174, 51.5, Math.PI, "BÁNH KẸO NOEL", "Kẹo gậy • Bánh gừng • Quà tặng", "#b91c1c", "#fef08a"]
+      ];
+      const kCfg = i => { const f = i % 2 === 1; return { name: "", gender: f ? "female" : "male", bodyType: "normal", hairStyle: f ? "shoulder_female" : "short_male", hairColor: "#1e293b", skinColor: "#fed7aa", eyeStyle: "smile", topStyle: f ? "blouse_bow" : "polo_tee", bottomStyle: f ? "pleated_skirt" : "cargo_pants", shoeStyle: "sneakers", outfitColor: ["#dc2626", "#16a34a", "#dc2626", "#16a34a", "#dc2626", "#16a34a"][i], bottomColor: "#1e293b", shoeColor: "#ffffff", hatType: "none", capColor: "#374151" }; };
+      KIOSKS.forEach(([kx, kz, rot, title, sub, c1, c2], i) => {
+        const g = new THREE.Group();
+        g.position.set(kx, 0, kz); g.rotation.y = rot;
+        const wood = M("#92400e", 0.7), white = M("#ffffff", 0.55);
+        addBlock(g, 5.8, 1.1, 1.5, white, 0, 0.55, 0.1);
+        addBlock(g, 6.0, 0.1, 1.7, M(c1, 0.5), 0, 1.15, 0.1);
+        addBlock(g, 5.8, 3.0, 0.18, M(c1, 0.6), 0, 1.5, -1.0);
+        [-2.9, 2.9].forEach(px => [-1.0, 1.2].forEach(pz => addPart(g, new THREE.CylinderGeometry(0.06, 0.06, 3.1, 8), M("#475569", 0.4, { metalness: 0.6 }), px, 1.55, pz)));
+        for (let s = 0; s < 10; s++) { const a = addBlock(g, 0.62, 0.1, 2.6, M(s % 2 ? "#ffffff" : "#dc2626", 0.6), -2.8 + s * 0.62, 3.2 - 0.12, 0.45); a.rotation.x = -0.12; }
+        addBlock(g, 6.4, 0.32, 0.12, M("#ffffff", 0.7), 0, 3.52, -1.0);      // tuyết trên mái
+        addSign(g, title, sub, 5.2, 1.05, 0, 4.1, -0.9, 0, c1, "#ffffff", c2);
+        for (let k = 0; k < 5; k++) addBlock(g, 0.5, 0.3, 0.4, M(["#ef4444", "#facc15", "#22c55e", "#38bdf8", "#f472b6"][k], 0.5), -2.0 + k * 1.0, 1.35, 0.1);
+        const tbl = [[-3.3, 3.6], [3.3, 3.6], [0, 5.9]];
+        tbl.forEach(([tx, tz], ti) => {
+          addPart(g, new THREE.CylinderGeometry(0.06, 0.06, 0.78, 8), M("#475569", 0.4, { metalness: 0.6 }), tx, 0.39, tz);
+          addPart(g, new THREE.CylinderGeometry(0.62, 0.62, 0.07, 18), M("#ffffff", 0.5), tx, 0.8, tz);
+          addPart(g, new THREE.CylinderGeometry(0.04, 0.04, 2.5, 8), M("#475569", 0.4, { metalness: 0.6 }), tx, 1.3, tz);
+          addPart(g, new THREE.ConeGeometry(1.8, 0.55, 12), M((ti + i) % 2 ? "#dc2626" : "#15803d", 0.6), tx, 2.7, tz);
+          for (let s = 0; s < 3; s++) { const a = s * 2.1 + ti; addPart(g, new THREE.CylinderGeometry(0.24, 0.24, 0.45, 10), M(c1, 0.6), tx + Math.cos(a) * 0.95, 0.225, tz + Math.sin(a) * 0.95); }
+        });
+        G.add(g);
+        const W = (lx, lz) => [kx + lx * Math.cos(rot) + lz * Math.sin(rot), kz - lx * Math.sin(rot) + lz * Math.cos(rot)];
+        registerBoxCollider(kx, kz, 3.1, 1.0);
+        tbl.forEach(([tx, tz]) => { const [wx, wz] = W(tx, tz); registerCircleCollider(wx, wz, 1.05); });
+        const rig = buildChibiCharacter(kCfg(i), { showName: false });
+        const [vx, vz] = W(0, -0.1);
+        rig.root.position.set(vx, 0, vz); rig.root.rotation.y = rot;
+        G.add(rig.root); vendorRigs.push(rig);
+        const [zx, zz] = W(0, 2.4);
+        interactiveZones.push({ id: "boulevard_shop_" + i, x: zx, z: zz, radius: 4.6, labelVi: "☕ Quán Đại Lộ Giáng Sinh", labelEn: "☕ Christmas Boulevard Stand", action: () => window.openFoodCafeModal(title) });
+      });
+
+      // =====================================================================
+      // ===== SÂN KHẤU CA NHẠC NGOÀI TRỜI (giữa Bitexco • Bưu điện • Landmark) =====
+      // =====================================================================
+      const SX = 168, SZ = -10, SROT = -Math.PI / 2;      // sân khấu quay mặt về phía tây (-x), khán giả đứng ở x < 142
+      const S = new THREE.Group();
+      S.position.set(SX, 0, SZ); S.rotation.y = SROT;
+      G.add(S);
+      const toW = (lx, ly, lz) => [SX - lz, ly, SZ + lx];
+      const darkM = M("#111827", 0.5, { metalness: 0.5 }), steelM = M("#64748b", 0.4, { metalness: 0.7 }), blackM = M("#0b0f19", 0.6);
+      const floorM = M("#0b1220", 0.25, { metalness: 0.6 });
+      const ledMats = [];
+      const ledMat = () => { const m = new THREE.MeshStandardMaterial({ color: "#000000", emissive: "#ff2255", emissiveIntensity: 1.6 }); ledMats.push(m); return m; };
+
+      // sàn sân khấu + đường catwalk nhô ra khán giả
+      addBlock(S, 36, 1.6, 18, M("#1e293b", 0.6), 0, 0.8, 0);
+      addBlock(S, 35.6, 0.08, 17.6, floorM, 0, 1.64, 0);
+      for (let i = 0; i < 12; i++) addBlock(S, 2.8, 0.3, 0.06, ledMat(), -16.5 + i * 3, 0.9, 9.04);
+      for (let k = 0; k < 5; k++) addBlock(S, 30, 0.04, 0.12, ledMat(), 0, 1.7, -6 + k * 3);
+      addBlock(S, 6, 1.6, 12, M("#1e293b", 0.6), 0, 0.8, 15);
+      addBlock(S, 5.6, 0.08, 11.6, floorM, 0, 1.64, 15);
+      addPart(S, new THREE.CylinderGeometry(3.4, 3.4, 1.6, 28), M("#1e293b", 0.6), 0, 0.8, 21);
+      addPart(S, new THREE.CylinderGeometry(3.2, 3.2, 0.08, 28), floorM, 0, 1.64, 21);
+      { const ring = new THREE.Mesh(new THREE.TorusGeometry(3.42, 0.07, 6, 44), ledMat()); ring.rotation.x = Math.PI / 2; ring.position.set(0, 1.25, 21); S.add(ring); }
+      [-2.95, 2.95].forEach(ex => addBlock(S, 0.1, 0.12, 11.6, ledMat(), ex, 1.66, 15));
+
+      // màn hình LED lớn phía sau (nội dung chạy động)
+      addBlock(S, 35, 11, 0.6, darkM, 0, 7.4, -8.6);
+      const ledCanvas = document.createElement("canvas");
+      ledCanvas.width = 768; ledCanvas.height = 226;
+      const ledCtx = ledCanvas.getContext("2d");
+      const ledTex = new THREE.CanvasTexture(ledCanvas);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(34, 10), new THREE.MeshBasicMaterial({ map: ledTex, toneMapped: false }));
+      screen.position.set(0, 7.4, -8.28);
+      S.add(screen);
+      const LED_TITLES = ["MERRY CHRISTMAS", "SÀI GÒN CHILL LIVE", "GIÁNG SINH AN LÀNH", "JINGLE BELLS"];
+      const drawLed = (t) => {
+        const W = 768, H = 226, x = ledCtx, hue = (t * 24) % 360;
+        const g = x.createLinearGradient(0, 0, W, H);
+        g.addColorStop(0, `hsl(${hue},80%,18%)`); g.addColorStop(0.5, `hsl(${(hue + 70) % 360},85%,28%)`); g.addColorStop(1, `hsl(${(hue + 150) % 360},80%,18%)`);
+        x.fillStyle = g; x.fillRect(0, 0, W, H);
+        for (let k = 0; k < 12; k++) {
+          x.save(); x.translate(W / 2, H + 10);
+          x.rotate((k - 5.5) * 0.26 + Math.sin(t * 0.8 + k) * 0.12);
+          x.fillStyle = `hsla(${(hue + k * 30) % 360},100%,65%,0.17)`;
+          x.beginPath(); x.moveTo(0, 0); x.lineTo(-26, -H * 1.7); x.lineTo(26, -H * 1.7); x.closePath(); x.fill(); x.restore();
+        }
+        x.fillStyle = "rgba(255,255,255,0.85)";
+        for (let i = 0; i < 46; i++) { const px = (i * 97 + t * 14 * (1 + (i % 3) * 0.4)) % W, py = (i * 53 + t * (30 + (i % 5) * 12)) % H; x.beginPath(); x.arc(px, py, 1.6 + (i % 3), 0, 7); x.fill(); }
+        const bars = 44;
+        for (let i = 0; i < bars; i++) { const bh = (0.2 + 0.8 * Math.abs(Math.sin(t * 4 + i * 0.7) * Math.cos(t * 1.7 + i * 0.31))) * 62; x.fillStyle = `hsl(${(hue + i * 6) % 360},100%,60%)`; x.fillRect(i * (W / bars) + 2, H - bh, W / bars - 4, bh); }
+        x.textAlign = "center"; x.textBaseline = "middle";
+        x.font = "900 70px sans-serif"; x.shadowColor = "#ffffff"; x.shadowBlur = 24; x.fillStyle = "#ffffff";
+        x.fillText(LED_TITLES[Math.floor(t / 5) % LED_TITLES.length], W / 2, H * 0.4);
+        x.shadowBlur = 0; x.font = "bold 26px sans-serif"; x.fillStyle = "#fde047";
+        x.fillText("★  SÀI GÒN CHILL • CHRISTMAS CONCERT  ★", W / 2, H * 0.68);
+        ledTex.needsUpdate = true;
+      };
+      drawLed(0);
+
+      // khung giàn truss thép, mái và biển hiệu
+      const trussBars = [];
+      const addBar = (a, b, r) => trussBars.push([a[0], a[1], a[2], b[0], b[1], b[2], r]);
+      const addTruss = (a, b, w = 0.7) => {
+        const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
+        const L = dir.length(); dir.normalize();
+        const up = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+        const u = new THREE.Vector3().crossVectors(dir, up).normalize().multiplyScalar(w / 2);
+        const v = new THREE.Vector3().crossVectors(dir, u).normalize().multiplyScalar(w / 2);
+        const cs = [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([s, t]) => u.clone().multiplyScalar(s).add(v.clone().multiplyScalar(t)));
+        cs.forEach(c => addBar([a[0] + c.x, a[1] + c.y, a[2] + c.z], [b[0] + c.x, b[1] + c.y, b[2] + c.z], 0.06));
+        const n = Math.max(1, Math.round(L / (w * 1.1)));
+        for (let k = 0; k < n; k++) {
+          const t0 = k / n, t1 = (k + 1) / n;
+          for (let f = 0; f < 4; f++) {
+            const c0 = cs[f], c1 = cs[(f + 1) % 4], p = k % 2 ? [c1, c0] : [c0, c1];
+            addBar([a[0] + (b[0] - a[0]) * t0 + p[0].x, a[1] + (b[1] - a[1]) * t0 + p[0].y, a[2] + (b[2] - a[2]) * t0 + p[0].z],
+                   [a[0] + (b[0] - a[0]) * t1 + p[1].x, a[1] + (b[1] - a[1]) * t1 + p[1].y, a[2] + (b[2] - a[2]) * t1 + p[1].z], 0.035);
+          }
+        }
+      };
+      [-18.6, 18.6].forEach(cx => [-8.8, 8.8].forEach(cz => addTruss([cx, 1.6, cz], [cx, 14, cz], 0.8)));
+      [-8.8, 8.8].forEach(cz => addTruss([-18.6, 14, cz], [18.6, 14, cz], 0.8));
+      [-18.6, 18.6].forEach(cx => addTruss([cx, 14, -8.8], [cx, 14, 8.8], 0.8));
+      [6, 0.5, -5].forEach(z => addTruss([-18.6, 12, z], [18.6, 12, z], 0.6));
+      [-18.6, 18.6].forEach(cx => [6, 0.5, -5].forEach(z => addBar([cx, 12.3, z], [cx, 13.7, z], 0.06)));
+      [-1, 1].forEach(sd => { addBar([sd * 18.6, 14, 3.5], [sd * 20.8, 14, 3.5], 0.07); addBar([sd * 20.8, 14, 3.5], [sd * 20.8, 13.3, 3.5], 0.05); });
+      const roof = addBlock(S, 39, 0.3, 19.6, M("#0f172a", 0.5, { metalness: 0.4 }), 0, 14.45, 0);
+      roof.rotation.x = 0.05;
+      addSign(S, "SÀI GÒN CHILL LIVE", "Christmas Concert • Giáng Sinh Rực Rỡ", 18, 2.6, 0, 16.3, 6.5, 0, "#0f172a", "#fde047", "#dc2626");
+      [-7, 7].forEach(px => addBlock(S, 0.3, 1.6, 0.3, darkM, px, 15.1, 6.5));
+      [-18.6, 18.6].forEach((cx, i) => {
+        addPart(S, new THREE.CylinderGeometry(0.05, 0.05, 2.8, 8), steelM, cx, 15.4, -8.8);
+        addWavingFlag(S, cx + 0.04, 16.2, -8.8, 2.1, 1.4, Math.PI / 2, 0.8 + i * 1.9);
+      });
+      for (let i = 0; i <= 40; i++) { const [wx, wy, wz] = toW(-19 + i * 0.95, 14.25, 9.8); addBulb(wx, wy, wz, i); }
+      for (let i = 0; i <= 18; i++) { const [wx, wy, wz] = toW(-17 + i * 2, 13.4, 9.8); addBulb(wx, wy, wz, i + 2); }
+      const barIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 5), steelM, trussBars.length);
+      { const q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), d = new THREE.Vector3(), p = new THREE.Vector3(), sc = new THREE.Vector3(), m = new THREE.Matrix4();
+        trussBars.forEach((b, i) => { d.set(b[3] - b[0], b[4] - b[1], b[5] - b[2]); const len = d.length(); d.normalize(); q.setFromUnitVectors(up, d); p.set((b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2); sc.set(b[6], len, b[6]); m.compose(p, q, sc); barIM.setMatrixAt(i, m); }); }
+      barIM.frustumCulled = false; S.add(barIM);
+
+      // loa line-array treo hai bên, loa sub, loa monitor
+      const spk = [];
+      [-1, 1].forEach(sd => { for (let k = 0; k < 8; k++) spk.push([sd * 20.8, 12.6 - k * 0.95, 3.5, 0, 1.4, 0.85, 1.1, k * 0.045]); });
+      makeIMIn(S, new THREE.BoxGeometry(1, 1, 1), M("#0f172a", 0.55, { metalness: 0.3 }), spk);
+      const subs = [], subFaces = [];
+      [-1, 1].forEach(sd => { for (let j = 0; j < 4; j++) { const sx = sd * (5.5 + j * 2.2); subs.push([sx, 0.6, 10.6, 0, 1.9, 1.2, 1.4]); subFaces.push([sx, 0.6, 11.32]); } });
+      makeIMIn(S, new THREE.BoxGeometry(1, 1, 1), M("#111827", 0.5, { metalness: 0.3 }), subs);
+      makeIMIn(S, new THREE.CircleGeometry(0.48, 16), new THREE.MeshBasicMaterial({ color: "#020617" }), subFaces);
+      makeIMIn(S, new THREE.BoxGeometry(1, 1, 1), M("#111827", 0.5), [-12, -8, -4, 4, 8, 12].map(x => [x, 1.86, 8.1, 0, 1.0, 0.4, 0.7, 0.5]));
+
+      // đèn moving-head + chùm tia sáng quét khán giả
+      const heads = [];
+      const beamGeo = new THREE.CylinderGeometry(0.06, 2.1, 24, 14, 1, true); beamGeo.translate(0, -12, 0);
+      const headMat = M("#0b0f19", 0.4, { metalness: 0.6 });
+      const mkHead = (hx, hy, hz, withBeam) => {
+        addBlock(S, 0.55, 0.5, 0.55, headMat, hx, hy - 0.3, hz);
+        const lensM = new THREE.MeshBasicMaterial({ color: "#ff3366" });
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.2, 12), lensM);
+        lens.rotation.x = Math.PI / 2; lens.position.set(hx, hy - 0.56, hz); S.add(lens);
+        const h = { lensM, pivot: null, mat: null };
+        if (withBeam) {
+          h.pivot = new THREE.Group(); h.pivot.position.set(hx, hy - 0.58, hz);
+          h.mat = new THREE.MeshBasicMaterial({ color: "#ff3366", transparent: true, opacity: 0.1, blending: THREE.AdditiveBlending, depthWrite: false });
+          h.pivot.add(new THREE.Mesh(beamGeo, h.mat)); S.add(h.pivot);
+        }
+        heads.push(h);
+      };
+      [-15, -10, -5, 0, 5, 10, 15].forEach(x => mkHead(x, 12, 6, true));
+      [-12, -6, 0, 6, 12].forEach(x => mkHead(x, 12, 0.5, true));
+      [-15, -5, 5, 15].forEach(x => mkHead(x, 12, -5, false));
+      const skyGeo = new THREE.CylinderGeometry(0.05, 1.7, 90, 12, 1, true); skyGeo.translate(0, 45, 0);
+      const skyBeams = [[-19, 14.7, 9], [19, 14.7, 9], [-19, 14.7, -9], [19, 14.7, -9]].map(([x, y, z]) => {
+        const pv = new THREE.Group(); pv.position.set(x, y, z);
+        const mat = new THREE.MeshBasicMaterial({ color: "#7dd3fc", transparent: true, opacity: 0.05, blending: THREE.AdditiveBlending, depthWrite: false });
+        pv.add(new THREE.Mesh(skyGeo, mat)); S.add(pv); return { pv, mat };
+      });
+      const lightA = new THREE.PointLight("#ff4477", 0, 60); lightA.position.set(-12, 11, 7);
+      const lightB = new THREE.PointLight("#44aaff", 0, 60); lightB.position.set(12, 11, 7);
+      S.add(lightA, lightB);
+
+      // bộ trống, đàn phím, micro
+      const dk = new THREE.Group(); dk.position.set(0, 1.64, -4.8); S.add(dk);
+      const shellM = M("#b91c1c", 0.35, { metalness: 0.3 }), goldM = M("#fbbf24", 0.25, { metalness: 0.9 });
+      { const bd = addPart(dk, new THREE.CylinderGeometry(0.5, 0.5, 0.55, 18), shellM, 0, 0.55, 0.3); bd.rotation.x = Math.PI / 2; }
+      addPart(dk, new THREE.CylinderGeometry(0.3, 0.3, 0.3, 14), shellM, -0.4, 1.15, 0.3);
+      addPart(dk, new THREE.CylinderGeometry(0.3, 0.3, 0.3, 14), shellM, 0.4, 1.15, 0.3);
+      addPart(dk, new THREE.CylinderGeometry(0.38, 0.38, 0.5, 14), shellM, 1.0, 0.6, 0.5);
+      addPart(dk, new THREE.CylinderGeometry(0.3, 0.3, 0.2, 14), M("#f8fafc", 0.4), -0.6, 0.8, 0.9);
+      const cym1 = addPart(dk, new THREE.CylinderGeometry(0.45, 0.45, 0.025, 18), goldM, -1.0, 1.65, 0.2);
+      const cym2 = addPart(dk, new THREE.CylinderGeometry(0.5, 0.5, 0.025, 18), goldM, 1.25, 1.75, 0.0);
+      [[-1.0, 0.2], [1.25, 0.0]].forEach(([cx, cz]) => addPart(dk, new THREE.CylinderGeometry(0.02, 0.02, 1.7, 6), steelM, cx, 0.85, cz));
+      addPart(dk, new THREE.CylinderGeometry(0.25, 0.25, 0.1, 12), M("#1f2937", 0.6), 0, 0.45, -0.9);
+      addPart(dk, new THREE.CylinderGeometry(0.03, 0.03, 0.45, 6), steelM, 0, 0.22, -0.9);
+      addBlock(S, 2.2, 0.12, 0.7, blackM, -9, 2.6, -1.5);
+      addBlock(S, 2.0, 0.03, 0.4, M("#f8fafc", 0.5), -9, 2.68, -1.4);
+      [-0.9, 0.9].forEach(o => addBlock(S, 0.08, 0.96, 0.08, steelM, -9 + o, 2.12, -1.5));
+      const micStand = new THREE.Group(); micStand.position.set(0, 1.64, 7.3); S.add(micStand);
+      addPart(micStand, new THREE.CylinderGeometry(0.22, 0.25, 0.05, 12), blackM, 0, 0.03, 0);
+      addPart(micStand, new THREE.CylinderGeometry(0.015, 0.015, 1.5, 6), steelM, 0, 0.78, 0);
+      addPart(micStand, new THREE.SphereGeometry(0.06, 8, 8), M("#94a3b8", 0.3, { metalness: 0.8 }), 0, 1.56, 0.08);
+
+      // ---------- ca sĩ, vũ công, ban nhạc ----------
+      const performers = [];
+      const pCfg = (o) => Object.assign({ name: "", gender: "female", bodyType: "slim", hairStyle: "long_female", hairColor: "#1e293b", skinColor: "#ffedd5", eyeStyle: "smile", topStyle: "blouse_bow", bottomStyle: "pleated_skirt", shoeStyle: "sneakers", outfitColor: "#dc2626", bottomColor: "#16a34a", shoeColor: "#ffffff", hatType: "none", capColor: "#374151" }, o);
+      const mkPerf = (role, lx, lz, cfg, posture, ry, y = 1.64) => {
+        const rig = buildChibiCharacter(cfg, { showName: false });
+        const [wx, wy, wz] = toW(lx, y, lz);
+        rig.root.position.set(wx, wy, wz);
+        rig.root.rotation.y = SROT + ry;
+        G.add(rig.root);
+        const p = { rig, role, posture, lx, lz, base: wy, ph: performers.length * 1.7 };
+        performers.push(p);
+        return p;
+      };
+      const singer = mkPerf("singer", 0, 6.2, pCfg({ hairColor: "#7f1d1d", outfitColor: "#dc2626", bottomColor: "#ffffff" }), "stand", 0);
+      { const mic = new THREE.Group();
+        mic.add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 8), blackM));
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), M("#cbd5e1", 0.3, { metalness: 0.8 })); head.position.y = 0.11; mic.add(head);
+        mic.position.set(0, -0.55, 0.02); singer.rig.rightArmPivot.add(mic); }
+      mkPerf("dancer", -6, 4, pCfg({ hairStyle: "twintails_girl", hairColor: "#b45309", outfitColor: "#16a34a", bottomColor: "#dc2626", bottomStyle: "shorts", topStyle: "sport" }), "stand", 0);
+      mkPerf("dancer", 6, 4, pCfg({ hairStyle: "short_female", hairColor: "#312e81", outfitColor: "#dc2626", bottomColor: "#16a34a", bottomStyle: "shorts", topStyle: "sport" }), "stand", 0);
+      const guitarist = mkPerf("guitar", -11, 1.5, pCfg({ gender: "male", bodyType: "normal", hairStyle: "spiky_male", skinColor: "#fed7aa", topStyle: "long_sleeve", bottomStyle: "cargo_pants", outfitColor: "#1e3a8a", bottomColor: "#1e293b" }), "stand", 0.25);
+      const bassist = mkPerf("guitar", 11, 1.5, pCfg({ gender: "male", bodyType: "normal", hairStyle: "undercut_male", skinColor: "#fed7aa", topStyle: "polo_tee", bottomStyle: "ripped_jeans", outfitColor: "#991b1b", bottomColor: "#1e293b" }), "stand", -0.25);
+      [guitarist, bassist].forEach((p, i) => {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.SphereGeometry(0.24, 10, 8), M(i ? "#16a34a" : "#dc2626", 0.35, { metalness: 0.2 })); body.scale.set(1, 1.15, 0.35);
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.8, 0.05), M("#78350f", 0.6)); neck.position.set(0, 0.62, 0);
+        g.add(body, neck); g.position.set(0.08, 0.92, 0.3); g.rotation.z = 0.95;
+        p.rig.root.add(g);
+      });
+      mkPerf("drum", 0, -5.7, pCfg({ gender: "male", bodyType: "normal", hairStyle: "short_male", skinColor: "#fed7aa", topStyle: "tank", bottomStyle: "shorts", outfitColor: "#facc15", bottomColor: "#1e293b" }), "sit", 0, 1.64 + 0.5 - SIT_BUTT);
+      mkPerf("keys", -9, -2.4, pCfg({ hairStyle: "shoulder_female", hairColor: "#312e81", outfitColor: "#0ea5e9", bottomColor: "#1e293b", bottomStyle: "maxi_skirt" }), "stand", 0);
+      const updatePerformers = (t) => {
+        performers.forEach(p => {
+          const r = p.rig, tt = t + p.ph, L = r.leftArmPivot, R = r.rightArmPivot;
+          r.animate(tt, 0, false, p.posture);
+          if (p.role === "singer") {
+            const lx = Math.sin(t * 0.22) * 4.5, lz = 6.2 + Math.sin(t * 0.13) * 1.2;
+            const [wx, , wz] = toW(lx, 0, lz); r.root.position.x = wx; r.root.position.z = wz;
+            r.root.position.y = p.base + Math.abs(Math.sin(t * 3.4)) * 0.05;
+            r.root.rotation.z = Math.sin(t * 1.7) * 0.05;
+            R.rotation.x = -1.95 + Math.sin(t * 2.5) * 0.08; R.rotation.z = 0.15;
+            L.rotation.x = -2.6 + Math.sin(t * 4.2) * 0.45; L.rotation.z = -0.35;
+          } else if (p.role === "dancer") {
+            r.root.position.y = p.base + Math.abs(Math.sin(tt * 4.6)) * 0.14;
+            r.root.rotation.y = SROT + Math.sin(tt * 2.3) * 0.5;
+            L.rotation.x = -2.3 + Math.sin(tt * 4.6) * 0.5; L.rotation.z = -0.4;
+            R.rotation.x = -2.3 - Math.sin(tt * 4.6) * 0.5; R.rotation.z = 0.4;
+          } else if (p.role === "guitar") {
+            r.root.position.y = p.base + Math.abs(Math.sin(tt * 3.4)) * 0.06;
+            r.root.rotation.z = Math.sin(tt * 1.7) * 0.07;
+            L.rotation.x = -1.15; L.rotation.z = -0.25; R.rotation.x = -0.95 + Math.sin(tt * 9) * 0.18; R.rotation.z = 0.2;
+          } else if (p.role === "drum") {
+            const a = Math.sin(tt * 9), b = Math.sin(tt * 9 + Math.PI);
+            L.rotation.x = -1.2 - Math.max(0, a) * 0.55; L.rotation.z = -0.3;
+            R.rotation.x = -1.2 - Math.max(0, b) * 0.55; R.rotation.z = 0.3;
+          } else if (p.role === "keys") {
+            r.root.rotation.z = Math.sin(tt * 1.5) * 0.05;
+            L.rotation.x = -1.25 + Math.sin(tt * 6) * 0.1; R.rotation.x = -1.25 + Math.sin(tt * 6 + 1.7) * 0.1;
+            L.rotation.z = -0.1; R.rotation.z = 0.1;
+          }
+        });
+        cym1.rotation.z = Math.sin(t * 9.3) * 0.05; cym2.rotation.z = Math.sin(t * 8.1 + 1) * 0.05;
+      };
+
+      // ---------- khán giả (instanced): đứng nghe, nhảy, giơ tay, que phát sáng, nón ông già Noel ----------
+      const crowdPts = [];
+      for (let r = 0; r < 9; r++) for (let c = 0; c < 15; c++) {
+        const x = 139 - r * 3.0 + (rnd() - 0.5) * 1.4;
+        const z = -31 + c * 2.75 + (r % 2 ? 1.3 : 0) + (rnd() - 0.5) * 1.1;
+        if (z > 11 || z < -31.5) continue;
+        if (Math.abs(z + 10) < 2.6 && x > 128) continue;
+        const stick = rnd() < 0.5;
+        crowdPts.push({ x, z, yaw: Math.atan2(SX - x, SZ - z), ph: rnd() * 6.28, mode: stick ? [0, 3][Math.floor(rnd() * 2)] : Math.floor(rnd() * 4), tempo: 0.9 + rnd() * 0.25, hat: rnd() < 0.35, stick });
+      }
+      const CN = crowdPts.length;
+      const mkC = (geo, mat, n = CN) => { const im = new THREE.InstancedMesh(geo, mat, Math.max(1, n)); im.frustumCulled = false; im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); G.add(im); return im; };
+      const white = M("#ffffff", 0.65);
+      const cLeg = mkC(new THREE.CylinderGeometry(0.25, 0.21, 0.72, 8), white);
+      const cTorso = mkC(new THREE.CylinderGeometry(0.28, 0.33, 0.62, 8), white);
+      const cHead = mkC(new THREE.SphereGeometry(0.27, 10, 8), white);
+      const cHair = mkC(new THREE.SphereGeometry(0.29, 10, 8), white);
+      const armGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.55, 6); armGeo.translate(0, -0.275, 0);
+      const cArmL = mkC(armGeo, white), cArmR = mkC(armGeo, white);
+      const hatIdx = [], stickIdx = [];
+      crowdPts.forEach((p, i) => { if (p.hat) hatIdx.push(i); if (p.stick) stickIdx.push(i); });
+      const cHat = mkC(new THREE.ConeGeometry(0.22, 0.5, 8), M("#dc2626", 0.6), hatIdx.length);
+      const cPom = mkC(new THREE.SphereGeometry(0.07, 6, 6), M("#ffffff", 0.7), hatIdx.length);
+      const cStick = mkC(new THREE.CylinderGeometry(0.035, 0.035, 0.5, 6), new THREE.MeshBasicMaterial({ color: "#ffffff" }), stickIdx.length);
+      { const shirt = ["#dc2626", "#16a34a", "#f8fafc", "#0ea5e9", "#facc15", "#a855f7", "#f97316", "#ec4899"], pants = ["#1e293b", "#374151", "#1e3a8a", "#3f3f46"],
+          skin = ["#fed7aa", "#fde0c8", "#f5c9a0", "#e7b48a"], hair = ["#0f172a", "#1e293b", "#78350f", "#b45309", "#0f172a", "#f472b6"], glow = ["#22d3ee", "#f472b6", "#a3e635", "#facc15", "#fb7185"];
+        crowdPts.forEach((p, i) => {
+          cLeg.setColorAt(i, _c.set(pants[i % 4])); cTorso.setColorAt(i, _c.set(shirt[(i * 3) % 8]));
+          const sk = skin[(i * 7) % 4]; cHead.setColorAt(i, _c.set(sk)); cArmL.setColorAt(i, _c.set(sk)); cArmR.setColorAt(i, _c.set(sk));
+          cHair.setColorAt(i, _c.set(hair[(i * 5) % 6]));
+        });
+        stickIdx.forEach((pi, k) => cStick.setColorAt(k, _c.set(glow[k % 5])));
+        [cLeg, cTorso, cHead, cArmL, cArmR, cHair, cStick].forEach(im => { if (im.instanceColor) im.instanceColor.needsUpdate = true; }); }
+      const _pm = new THREE.Matrix4(), _lm = new THREE.Matrix4(), _tm = new THREE.Matrix4(), _am = new THREE.Matrix4();
+      const _po = new THREE.Object3D(), _ao = new THREE.Object3D();
+      const putPart = (im, idx, x, y, z) => { _lm.makeTranslation(x, y, z); _tm.multiplyMatrices(_pm, _lm); im.setMatrixAt(idx, _tm); };
+      const updateCrowd = (t) => {
+        let hk = 0, sk = 0;
+        for (let i = 0; i < CN; i++) {
+          const p = crowdPts[i];
+          const beat = Math.sin(t * 5.4 * p.tempo + p.ph);
+          _po.position.set(p.x, Math.abs(beat) * (p.mode === 2 ? 0.1 : 0.2), p.z);
+          _po.rotation.set(0, p.yaw + Math.sin(t * 1.1 + p.ph) * 0.25, Math.sin(t * 2.7 * p.tempo + p.ph) * 0.07);
+          _po.scale.setScalar(0.92);
+          _po.updateMatrix(); _pm.copy(_po.matrix);
+          putPart(cLeg, i, 0, 0.36, 0); putPart(cTorso, i, 0, 1.0, 0); putPart(cHead, i, 0, 1.52, 0); putPart(cHair, i, 0, 1.6, -0.03);
+          let axl, azl, axr, azr;
+          switch (p.mode) {
+            case 0: axl = -2.9 + beat * 0.35; axr = -2.9 - beat * 0.35; azl = -0.3; azr = 0.3; break;
+            case 1: axl = -2.9 + beat * 0.4; axr = -0.2 + beat * 0.2; azl = -0.3; azr = 0.15; break;
+            case 2: axl = -1.3 + beat * 0.25; axr = -1.3 - beat * 0.25; azl = -0.15; azr = 0.15; break;
+            default: axl = -2.5; axr = -2.5; azl = -0.5 - beat * 0.35; azr = 0.5 + beat * 0.35;
+          }
+          _ao.position.set(-0.34, 1.11, 0); _ao.rotation.set(axl, 0, azl); _ao.scale.set(1, 1, 1); _ao.updateMatrix(); _am.multiplyMatrices(_pm, _ao.matrix); cArmL.setMatrixAt(i, _am);
+          _ao.position.set(0.34, 1.11, 0); _ao.rotation.set(axr, 0, azr); _ao.updateMatrix(); _am.multiplyMatrices(_pm, _ao.matrix); cArmR.setMatrixAt(i, _am);
+          if (p.stick) { _lm.makeTranslation(0, -0.72, 0); _tm.multiplyMatrices(_am, _lm); cStick.setMatrixAt(sk++, _tm); }
+          if (p.hat) {
+            _ao.position.set(0.06, 1.93, 0); _ao.rotation.set(0, 0, 0.35); _ao.updateMatrix(); _am.multiplyMatrices(_pm, _ao.matrix); cHat.setMatrixAt(hk, _am);
+            putPart(cPom, hk, -0.025, 2.165, 0); hk++;
+          }
+        }
+        [cLeg, cTorso, cHead, cHair, cArmL, cArmR, cHat, cPom, cStick].forEach(im => { im.instanceMatrix.needsUpdate = true; });
+      };
+      updateCrowd(0);
+
+      // hàng rào chắn sân khấu, bàn mixer (FOH), va chạm
+      slab(141.9, 142.1, -30.3, 10.3, 1.0, 0.08, darkM); slab(141.9, 142.1, -30.3, 10.3, 0.55, 0.08, darkM);
+      for (let k = 0; k <= 20; k++) addBlock(G, 0.12, 1.1, 0.12, darkM, 142, 0.55, -30.3 + k * 2.03);
+      registerBoxCollider(142, -10, 0.35, 20.5);
+      registerBoxCollider(SX, SZ, 11.8, 22.5);
+      registerBoxCollider(150.5, SZ, 6.3, 3.2);
+      { const foh = new THREE.Group(); foh.position.set(121, 0, -10); G.add(foh);
+        [-2.6, 2.6].forEach(px => [-2.0, 2.0].forEach(pz => addPart(foh, new THREE.CylinderGeometry(0.06, 0.06, 3.2, 8), steelM, px, 1.6, pz)));
+        for (let s = 0; s < 7; s++) addBlock(foh, 0.82, 0.12, 4.8, M(s % 2 ? "#ffffff" : "#dc2626", 0.6), -2.46 + s * 0.82, 3.3, 0);
+        addBlock(foh, 1.0, 0.9, 2.6, blackM, 0.6, 0.45, 0);
+        addBlock(foh, 0.5, 0.04, 2.3, ledMat(), 0.6, 0.92, 0);
+        registerBoxCollider(121.6, -10, 0.8, 1.5);
+        [-0.7, 0.7].forEach((o, i) => { const rig = buildChibiCharacter(kCfg(i + 2), { showName: false }); rig.root.position.set(120.0, 0, -10 + o); rig.root.rotation.y = Math.PI / 2; G.add(rig.root); vendorRigs.push(rig); }); }
+      interactiveZones.push({ id: "xmas_concert", x: 132, z: -10, radius: 16, labelVi: "🎤 Xem Ca Nhạc Giáng Sinh", labelEn: "🎤 Watch the Christmas Concert", action: () => showToast(isEn() ? "Sing along and dance with the crowd! 🎄" : "Cùng hát và nhún nhảy với mọi người nào! 🎄", "🎤") });
+
+      // ---------- tuyết rơi, pháo hoa lạnh, nốt nhạc bay ----------
+      const SN = 480, snowPos = new Float32Array(SN * 3), snowSp = new Float32Array(SN);
+      for (let i = 0; i < SN; i++) { snowPos[i * 3] = 98 + rnd() * 94; snowPos[i * 3 + 1] = rnd() * 18; snowPos[i * 3 + 2] = -64 + rnd() * 110; snowSp[i] = 1.0 + rnd() * 1.4; }
+      const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute("position", new THREE.BufferAttribute(snowPos, 3));
+      const snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: "#ffffff", size: 0.22, transparent: true, opacity: 0.85, depthWrite: false }));
+      snow.frustumCulled = false; G.add(snow);
+      const SP = 90, spPos = new Float32Array(SP * 3).fill(-50), spVel = new Float32Array(SP * 3), spLife = new Float32Array(SP);
+      const spGeo = new THREE.BufferGeometry(); spGeo.setAttribute("position", new THREE.BufferAttribute(spPos, 3));
+      const sparks = new THREE.Points(spGeo, new THREE.PointsMaterial({ color: "#ffe08a", size: 0.38, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+      sparks.frustumCulled = false; G.add(sparks);
+      const emit = [toW(-14, 1.7, 9.6), toW(14, 1.7, 9.6)];
+      const noteTex = ["♪", "♫", "♬"].map(ch => { const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d"); x.font = "bold 50px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#ffffff"; x.shadowColor = "#f472b6"; x.shadowBlur = 10; x.fillText(ch, 32, 34); return new THREE.CanvasTexture(c); });
+      const notes = Array.from({ length: 7 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTex[i % 3], transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(1.1, 1.1, 1); G.add(sp); return sp; });
+
+      // ---------- cập nhật mỗi khung hình ----------
+      let ledAcc = 0, beamOp = 0.08;
+      eastStageUpdate = (t, dt) => {
+        if (!outdoorGroup.visible) return;
+        const night = gameState.isNight, cam = camera.position;
+        haloMat.opacity += ((night ? 0.9 : 0) - haloMat.opacity) * Math.min(1, dt * 3);
+        if (Math.hypot(cam.x - 140, cam.z + 10) > 230) return;
+        for (let i = 0; i < SN; i++) {
+          let y = snowPos[i * 3 + 1] - dt * snowSp[i];
+          if (y < 0.1) y = 18;
+          snowPos[i * 3 + 1] = y; snowPos[i * 3] += Math.sin(t * 0.8 + i) * dt * 0.35;
+        }
+        snowGeo.attributes.position.needsUpdate = true;
+        ledAcc += dt;
+        if (ledAcc > 0.1) { ledAcc = 0; drawLed(t); }
+        ledMats.forEach((m, i) => m.emissive.setHSL((t * 0.12 + i * 0.07) % 1, 1, 0.5));
+        beamOp += ((night ? 0.22 : 0.07) - beamOp) * Math.min(1, dt * 2);
+        heads.forEach((h, i) => {
+          const col = (t * 0.08 + i * 0.11) % 1;
+          h.lensM.color.setHSL(col, 1, 0.55);
+          if (h.pivot) {
+            h.mat.color.setHSL(col, 1, 0.55); h.mat.opacity = beamOp * (0.75 + 0.25 * Math.sin(t * 6 + i));
+            h.pivot.rotation.x = -(0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.8 + i * 0.9)));
+            h.pivot.rotation.z = Math.sin(t * 0.6 + i * 1.7) * 0.7;
+          }
+        });
+        skyBeams.forEach((b, i) => { b.mat.color.setHSL((t * 0.06 + i * 0.25) % 1, 1, 0.6); b.mat.opacity = night ? 0.16 : 0.02; b.pv.rotation.x = Math.sin(t * 0.5 + i * 1.6) * 0.45; b.pv.rotation.z = Math.cos(t * 0.43 + i * 2.1) * 0.45; });
+        lightA.color.setHSL((t * 0.1) % 1, 1, 0.6); lightB.color.setHSL((t * 0.1 + 0.5) % 1, 1, 0.6);
+        const pulse = 0.8 + 0.4 * Math.abs(Math.sin(t * 4.6));
+        lightA.intensity = (night ? 3.2 : 0.5) * pulse; lightB.intensity = (night ? 3.2 : 0.5) * (1.2 - 0.4 * pulse + 0.2);
+        updatePerformers(t);
+        updateCrowd(t);
+        const burst = (t % 9) < 3.5;
+        for (let i = 0; i < SP; i++) {
+          if (spLife[i] <= 0) {
+            if (burst) { const e = emit[i % 2]; spPos[i * 3] = e[0]; spPos[i * 3 + 1] = e[1]; spPos[i * 3 + 2] = e[2]; spVel[i * 3] = -(1 + rnd() * 3); spVel[i * 3 + 1] = 7 + rnd() * 5; spVel[i * 3 + 2] = (rnd() - 0.5) * 3; spLife[i] = 0.9 + rnd() * 0.7; }
+            else { spPos[i * 3 + 1] = -50; continue; }
+          } else {
+            spLife[i] -= dt; spVel[i * 3 + 1] -= 9 * dt;
+            spPos[i * 3] += spVel[i * 3] * dt; spPos[i * 3 + 1] += spVel[i * 3 + 1] * dt; spPos[i * 3 + 2] += spVel[i * 3 + 2] * dt;
+            if (spLife[i] <= 0) spPos[i * 3 + 1] = -50;
+          }
+        }
+        spGeo.attributes.position.needsUpdate = true;
+        const sp = singer.rig.root.position;
+        notes.forEach((n, i) => { const k = (t * 0.35 + i / 7) % 1; n.position.set(sp.x - 0.6 + Math.sin(k * 6 + i) * 1.3, sp.y + 2.3 + k * 5, sp.z + Math.cos(k * 5 + i) * 1.3); n.material.opacity = Math.sin(k * Math.PI) * 0.95; });
+      };
+
+      // ---------- hoàn thiện bóng đèn nhấp nháy + dây điện ----------
+      BULB_COLS.forEach((col, ci) => {
+        const mat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.9 });
+        makeIM(new THREE.SphereGeometry(0.1, 6, 5), mat, bulbLists[ci]);
+        christmasOrnaments.push({ mat, phase: ci * 1.1 });
+      });
+      { const wg = new THREE.BufferGeometry(); wg.setAttribute("position", new THREE.Float32BufferAttribute(wire, 3));
+        const wl = new THREE.LineSegments(wg, new THREE.LineBasicMaterial({ color: "#1f2937" })); wl.frustumCulled = false; G.add(wl); }
+    }
+
     function buildWorld() {
       const grassGround = new THREE.Mesh(
         new THREE.BoxGeometry(520, 0.2, 227.8),
@@ -5350,6 +6044,7 @@
       buildHueWalkingStreetAndWharf();
       buildStallsAndCafe();
       buildChristmasDecorations();
+      buildEastBoulevardAndStage();
       buildParksBenchesAndStoneTables();
       buildCathedralInterior();
       addBrickAprons();
@@ -6113,6 +6808,7 @@
       if (room === "btx_landmark") return ["Sảnh Landmark 81", "Landmark 81 Lobby"];
       if (String(room).startsWith("btx")) return ["Sảnh Bitexco", "Bitexco Lobby"];
       if (typeof x !== "number" || typeof z !== "number") return ["Sài Gòn", "Saigon"];
+      if (x > 99 && x < 192 && z > -76 && z < 56) return ["Đại lộ Giáng Sinh & Sân khấu", "Christmas Boulevard & Stage"];
       if (z > 138) return ["Thủ Đức", "Thu Duc"];
       if (x > 175) return (x >= PARK.x0 && x <= PARK.x1 && z >= PARK.z0 && z <= PARK.z1 && Math.hypot(x - LM.x, z - LM.z) > 31) ? ["Công viên Landmark", "Landmark Park"] : ["Khu Landmark 81", "Landmark 81 Area"];
       if (z > 72) return ["Bến Bạch Đằng", "Bach Dang Wharf"];
@@ -7431,6 +8127,8 @@
         { vi: "🏛️ Chợ Bến Thành (Quy Mô Lớn)", en: "🏛️ Grand Ben Thanh Market", x: -31, z: 52, inside: false },
         { vi: "🏙️ Landmark 81 (Quận Bình Thạnh)", en: "🏙️ Landmark 81 Tower", x: 224.4, z: -60, inside: false },
         { vi: "🌳 Công Viên Landmark (Câu Cá • Cà Phê)", en: "🌳 Landmark Park (Fishing • Cafés)", x: 268.5, z: -27.5, inside: false },
+        { vi: "🎤 Sân Khấu Ca Nhạc Giáng Sinh", en: "🎤 Christmas Concert Stage", x: 132, z: -10, inside: false },
+        { vi: "🎄 Đại Lộ Giáng Sinh (Bitexco • Bưu Điện → Landmark)", en: "🎄 Christmas Boulevard (Bitexco • Post Office → Landmark)", x: 135, z: 40, inside: false },
         { vi: "🌊 Bờ Kè Bến Bạch Đằng (Câu Cá)", en: "🌊 Bach Dang Embankment (Fishing)", x: 0, z: 84.5, inside: false },
         { vi: "🌉 Đầu Cầu Ba Son (Quận 1)", en: "🌉 Ba Son Bridge (D1 Entrance)", x: 68, z: 74, inside: false },
         { vi: "🏙️ Thành Phố Thủ Đức (Qua Cầu Ba Son)", en: "🏙️ Thu Duc City (Across Bridge)", x: 68, z: 152, inside: false }
@@ -8402,6 +9100,8 @@
           const base = gameState.isNight ? 1.8 : 0.45;
           o.mat.emissiveIntensity = base + Math.sin(elapsed * 4.5 + o.phase) * (gameState.isNight ? 0.95 : 0.2);
         });
+        if (outdoorGroup.visible) updateWavingFlags(elapsed);
+        if (eastStageUpdate) eastStageUpdate(elapsed, dt);
         vendorRigs.forEach((vRig, idx) => {
           vRig.animate(elapsed + idx * 0.7, 0, false, "stand");
         });
