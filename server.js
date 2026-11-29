@@ -48,7 +48,11 @@ const r2 = (n) => Math.round(n * 100) / 100;
 function newPlayer() {
   return {
     instanceId: null, x: 0, y: 0, z: 2, rotY: 0, speed: 0, riding: false, posture: "stand",
-    room: "out", bubble: "", cfg: null, cfgSig: "", lastUpdate: 0, lastChat: 0, dirty: false
+    room: "out", bubble: "", cfg: null, cfgSig: "", lastUpdate: 0, lastChat: 0, dirty: false,
+    petId: null,      // thú cưng đang dắt
+    held: "",         // đồ ăn / đồ uống đang cầm (coffee, tea, milktea, coke, skewer, banhmi)
+    fs: "",           // trạng thái câu cá: "", "waiting", "biting"
+    wy: 0             // độ chênh mặt nước so với chân nhân vật (để vẽ phao đúng độ cao)
   };
 }
 function fullView(id, p) {
@@ -56,7 +60,8 @@ function fullView(id, p) {
     id, clientInstanceId: p.instanceId, x: r2(p.x), y: r2(p.y), z: r2(p.z), rotY: r2(p.rotY),
     speedRatio: p.speed, isRiding: p.riding, posture: p.posture, room: p.room,
     inCathedral: p.room === "cath", inBitexco: p.room.startsWith("btx"),
-    bubbleText: p.bubble, charConfig: p.cfg
+    bubbleText: p.bubble, charConfig: p.cfg,
+    petId: p.petId, held: p.held, fs: p.fs, wy: p.wy
   };
 }
 function snapshot() {
@@ -101,6 +106,15 @@ io.on("connection", (socket) => {
       if (typeof data.room === "string") p.room = data.room.slice(0, 24);
       else p.room = data.inBitexco ? "btx" : data.inCathedral ? "cath" : "out";
       if (typeof data.bubbleText === "string") p.bubble = data.bubbleText.slice(0, 100);
+
+      // Thú cưng, đồ ăn/uống đang cầm, cần câu: trước đây server bỏ rơi các trường này nên người chơi khác không thấy
+      if (data.petId === null || typeof data.petId === "string") {
+        p.petId = data.petId ? data.petId.replace(/[^A-Za-z0-9_\-]/g, "").slice(0, 32) || null : null;
+      }
+      if (typeof data.held === "string") p.held = data.held.replace(/[^a-z_]/g, "").slice(0, 16);
+      if (typeof data.fs === "string") p.fs = (data.fs === "waiting" || data.fs === "biting") ? data.fs : "";
+      const wy = clampNum(data.wy, -20, 20);
+      if (wy !== null) p.wy = r2(wy);
 
       // Cùng một tab/trình duyệt kết nối lại (socket id mới) => bỏ bản cũ, KHÔNG xoá bản mới
       if (typeof data.clientInstanceId === "string") {
@@ -151,13 +165,14 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => removePlayer(socket.id));
 });
 
-// Gửi vị trí gộp ~15Hz, chỉ những ai có thay đổi, dạng gọn (không kèm ngoại hình)
+// Gửi vị trí gộp ~15Hz, chỉ những ai có thay đổi, dạng gọn (không kèm ngoại hình, có kèm pet / đồ cầm / cần câu)
 setInterval(() => {
   const moves = [];
   for (const [id, p] of players) {
     if (!p.dirty) continue;
     p.dirty = false;
-    moves.push([id, r2(p.x), r2(p.y), r2(p.z), r2(p.rotY), p.speed, p.riding ? 1 : 0, p.posture, p.room, p.bubble]);
+    moves.push([id, r2(p.x), r2(p.y), r2(p.z), r2(p.rotY), p.speed, p.riding ? 1 : 0, p.posture, p.room, p.bubble,
+      p.petId, p.held, p.fs, p.wy]);
   }
   if (moves.length) io.volatile.emit("moves", moves);
 }, TICK_MS);
