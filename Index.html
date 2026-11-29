@@ -65,21 +65,33 @@
     #community-panel > div:first-child { background: rgba(79,70,229,0.38); border-bottom: 1px solid rgba(255,255,255,0.2); }
     #community-panel #community-list { text-shadow: 0 1px 2px rgba(15,23,42,0.40); }
     #joystick-zone, #btn-sit { display: none; -webkit-touch-callout: none; touch-action: none; }
-    #joystick-zone { position: fixed; left: calc(50% - 56px); bottom: 66px; width: 112px; height: 112px; }
-    #joystick-knob { width: 48px; height: 48px; pointer-events: none; }
-    .joy-arrow { position: absolute; color: #0c4a6e; font-size: 13px; font-weight: 900; opacity: 0.8; pointer-events: none; }
+    #joystick-zone { position: fixed; left: calc(50% - 50px); bottom: 62px; width: 100px; height: 100px; border-radius: 50%; isolation: isolate;
+      background: linear-gradient(135deg, rgba(255,255,255,0.26), rgba(255,255,255,0.05) 48%, rgba(255,255,255,0.16)), rgba(15,23,42,0.10);
+      -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
+      border: 1px solid rgba(255,255,255,0.55);
+      box-shadow: 0 8px 22px rgba(15,23,42,0.22), inset 0 1px 1px rgba(255,255,255,0.85), inset 0 -1px 1px rgba(255,255,255,0.25), inset 0 0 18px rgba(255,255,255,0.10); }
+    #joystick-zone::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(120% 90% at 22% 0%, rgba(255,255,255,0.45), rgba(255,255,255,0) 55%); }
+    #joystick-knob { width: 44px; height: 44px; pointer-events: none; border-radius: 50%;
+      background: radial-gradient(circle at 32% 26%, rgba(255,255,255,0.95), rgba(255,255,255,0.38) 46%, rgba(125,211,252,0.32) 100%);
+      border: 1px solid rgba(255,255,255,0.9);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.28), inset 0 1px 2px rgba(255,255,255,0.95), inset 0 -3px 7px rgba(56,189,248,0.28); }
+    .joy-arrow { position: absolute; color: rgba(255,255,255,0.95); font-size: 9px; font-weight: 900; opacity: 0.85; pointer-events: none; text-shadow: 0 1px 3px rgba(15,23,42,0.55); }
     #btn-sit { position: fixed; right: 16px; bottom: 70px; width: 70px; height: 70px; }
     #btn-sit.active { background: #f59e0b; transform: scale(0.94); }
-    @media (max-width: 767px) { #joystick-zone { display: flex; } }
     body.is-touch #joystick-zone, body.is-touch #btn-sit { display: flex; }
     body.is-touch #action-dock { bottom: 190px; }
     @media (min-width: 700px) and (min-height: 600px) {
-      body.is-touch #joystick-zone { left: calc(50% - 82px); bottom: 96px; width: 164px; height: 164px; } /* iPad / máy tính bảng: cần điều khiển nằm giữa, dùng được cả tay trái và phải */
-      body.is-touch #joystick-knob { width: 70px; height: 70px; }
-      body.is-touch .joy-arrow { font-size: 18px; }
+      body.is-touch #joystick-zone { left: 26px; bottom: 64px; width: 140px; height: 140px; } /* iPad / máy tính bảng: cần điều khiển nằm bên trái */
+      body.is-touch #joystick-knob { width: 60px; height: 60px; }
+      body.is-touch .joy-arrow { font-size: 12px; }
       body.is-touch #btn-sit { right: 34px; bottom: 104px; width: 104px; height: 104px; font-size: 16px; }
       body.is-touch #action-dock { right: 30px; bottom: 224px; }
     }
+
+    body.q-low #joystick-zone, body.q-low #chat-panel-box, body.q-low #community-panel, body.q-low #joystick-knob { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15,23,42,0.28); }
+    body.q-med #chat-panel-box, body.q-med #community-panel { -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); }
 
     /* ===== iPad, máy tính bảng, laptop, MacBook: HUD to và rõ hơn ===== */
     @media (min-width: 768px) {
@@ -456,7 +468,7 @@
         enterBtn: "✨ Vào Quận 1 Ngay",
         dragHint: "Kéo ngang để xoay 360°",
         questTitle: "📋 Nhiệm Vụ",
-        chatPlaceholder: "Nhập tin nhắn hiện trên đầu...",
+        chatPlaceholder: "Gõ để gửi tin nhắn",
         sendBtn: "Gửi",
         bikeOn: "🚲 Xuống Xe",
         bikeOff: "🚲 Xe Đạp",
@@ -512,7 +524,7 @@
         enterBtn: "✨ Enter District 1",
         dragHint: "Drag horizontally to rotate 360°",
         questTitle: "📋 Quests",
-        chatPlaceholder: "Type message to show overhead...",
+        chatPlaceholder: "Type to chat",
         sendBtn: "Send",
         bikeOn: "🚲 Hop Off",
         bikeOff: "🚲 Bicycle",
@@ -1005,7 +1017,7 @@
             👥<span id="community-btn-label">Cộng đồng</span>
             <span id="community-badge" class="hidden absolute top-0 right-0 min-w-[14px] h-[14px] px-0.5 rounded-full bg-rose-500 text-[8px] leading-[14px] text-center"></span>
           </button>
-          <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." />
+          <input id="chat-input" type="text" maxlength="90" placeholder="Gõ để gửi tin nhắn" />
           <button type="submit" id="btn-chat-send">Gửi</button>
         </form>
         <div id="community-panel" class="hidden pointer-events-auto">
@@ -1034,6 +1046,7 @@
         <button id="btn-hud-map" type="button" class="pt-btn px-2 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-extrabold leading-none">🗺️ Địa Điểm</button>
         <button id="btn-hud-bag" type="button" class="pt-btn px-2 py-1 rounded-lg bg-indigo-500 text-white text-[10px] font-extrabold leading-none">🎒 Túi Đồ</button>
         <button id="btn-hud-hymn" type="button" class="pt-btn px-2 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-extrabold leading-none">🎵 Nhạc (15)</button>
+        <button id="btn-hud-quality" type="button" class="pt-btn px-2 py-1 rounded-lg bg-cyan-600 text-white text-[10px] font-extrabold leading-none">🖥️ Độ Phân Giải</button>
         <button id="btn-hud-profile" type="button" class="pt-btn px-2 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-extrabold leading-none">👤 Nhân Vật</button>
       </div>
     </div>
@@ -1057,10 +1070,10 @@
       </button>
     </div>
 
-    <div id="joystick-zone" class="rounded-full bg-white/40 backdrop-blur-sm border-2 border-white/90 shadow-xl pointer-events-auto items-center justify-center">
-      <span class="joy-arrow" style="top:6px">▲</span><span class="joy-arrow" style="bottom:6px">▼</span>
-      <span class="joy-arrow" style="left:9px">◀</span><span class="joy-arrow" style="right:9px">▶</span>
-      <div id="joystick-knob" class="rounded-full bg-sky-500 border-2 border-white shadow-md"></div>
+    <div id="joystick-zone" class="pointer-events-auto items-center justify-center">
+      <span class="joy-arrow" style="top:5px">▲</span><span class="joy-arrow" style="bottom:5px">▼</span>
+      <span class="joy-arrow" style="left:7px">◀</span><span class="joy-arrow" style="right:7px">▶</span>
+      <div id="joystick-knob"></div>
     </div>
     <button id="btn-sit" type="button" class="rounded-full bg-sky-600/90 text-white font-black text-xs border-2 border-white shadow-xl pointer-events-auto items-center justify-center">Ngồi</button>
   </div>
@@ -2291,14 +2304,34 @@
 
   <!-- 5. THẾ GIỚI 3D MỞ RỘNG: BITEXCO & LANDMARK 81 KÍNH TRẮNG SÁNG, NHÀ THỜ ĐỨC BÀ GẠCH THẬT + DÂY NEON, SÔNG SÀI GÒN & THỦ ĐỨC -->
   <script>
+    // ===== ĐỘ PHÂN GIẢI / CHẤT LƯỢNG ĐỒ HỌA: Cao • Trung bình • Thấp (lưu lại trên máy) =====
+    const QUALITY_ORDER = ["high", "medium", "low"];
+    const QUALITY_LABELS = { vi: { high: "Cao", medium: "Trung bình", low: "Thấp" }, en: { high: "High", medium: "Medium", low: "Low" } };
+    const QUALITY_PRESETS = {
+      high:   { pr: d => Math.min(d, 2),          shadows: true,  shadowSize: 2048, shadowEvery: 2, lampLights: 1,   treeLights: true,  stageLights: true,  beams: true,  ledInterval: 0.1, audEvery: 1, flagEvery: 1, flagDist: 220, aniso: 8, audShown: 15 },
+      medium: { pr: d => Math.min(d, 1.5) * 0.85, shadows: true,  shadowSize: 1024, shadowEvery: 3, lampLights: 0.5, treeLights: true,  stageLights: false, beams: true,  ledInterval: 0.2, audEvery: 2, flagEvery: 2, flagDist: 150, aniso: 4, audShown: 10 },
+      low:    { pr: () => 0.6,                    shadows: false, shadowSize: 512,  shadowEvery: 6, lampLights: 0,   treeLights: false, stageLights: false, beams: false, ledInterval: 0.5, audEvery: 3, flagEvery: 3, flagDist: 90,  aniso: 1, audShown: 6 }
+    };
+    const QUALITY = { level: "high", p: QUALITY_PRESETS.high, manual: false, autoDrops: 0 };
+    (function () {
+      let saved = null;
+      try { saved = localStorage.getItem("sgc_quality"); } catch (_) {}
+      if (!QUALITY_PRESETS[saved]) saved = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "medium" : "high";
+      QUALITY.level = saved; QUALITY.p = QUALITY_PRESETS[saved];
+    })();
+    const qPixelRatio = () => QUALITY.p.pr(window.devicePixelRatio || 1);
+    let __frame = 0, __fpsAcc = 0, __fpsN = 0, __lowStreak = 0;
+
     const canvas = document.getElementById("game-canvas");
     let renderer = null;
     try {
-      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: QUALITY.level !== "low" && (window.devicePixelRatio || 1) < 2, powerPreference: "high-performance" });
+      renderer.setPixelRatio(qPixelRatio());
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.shadowMap.autoUpdate = false;   // bóng đổ chỉ vẽ lại vài khung hình một lần (nhẹ hơn nhiều)
+      renderer.shadowMap.needsUpdate = true;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.05;
     } catch (_) {
@@ -2306,7 +2339,7 @@
     }
 
     // lọc dị hướng cho mọi texture: mặt gạch, mặt tiền tòa nhà nhìn xiên từ trên cao không còn nhấp nháy
-    try { if (renderer) THREE.Texture.DEFAULT_ANISOTROPY = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (_) {}
+    try { if (renderer) THREE.Texture.DEFAULT_ANISOTROPY = Math.min(QUALITY.p.aniso, renderer.capabilities.getMaxAnisotropy()); } catch (_) {}
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#87ceeb");
@@ -2319,8 +2352,8 @@
 
     const dirLight = new THREE.DirectionalLight("#fffbeb", 1.25);
     dirLight.position.set(65, 95, 70);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
+    dirLight.castShadow = QUALITY.p.shadows;
+    dirLight.shadow.mapSize.set(QUALITY.p.shadowSize, QUALITY.p.shadowSize);
     const d = 175;
     dirLight.shadow.camera.left = -d;
     dirLight.shadow.camera.right = d;
@@ -5643,7 +5676,7 @@
       for (const f of waveFlags) {
         if (!f.wp) { f.mesh.updateWorldMatrix(true, false); f.wp = new THREE.Vector3(); f.mesh.getWorldPosition(f.wp); }
         const dx = f.wp.x - cam.x, dy = f.wp.y - cam.y, dz = f.wp.z - cam.z;
-        if (dx * dx + dy * dy + dz * dz > 260 * 260) continue;
+        const fd = QUALITY.p.flagDist; if (dx * dx + dy * dy + dz * dz > fd * fd) continue;
         const pos = f.geo.attributes.position, arr = pos.array, b = f.base;
         const gust = 1 + 0.3 * Math.sin(t * 0.7 + f.phase);
         for (let i = 0; i < arr.length; i += 3) {
@@ -6194,6 +6227,7 @@
       // mode 0: giơ hai tay nhảy • 1: một tay giơ lắc lư • 2: vỗ tay • 3: dang tay nhún theo nhịp
       const updateAudNpcs = (t) => {
         audNpcs.forEach(a => {
+          if (!a.rig.root.visible) return;
           const r = a.rig, tt = t + a.ph, L = r.leftArmPivot, R = r.rightArmPivot, beat = Math.sin(tt * 5.2);
           r.animate(tt, 0, false, "stand");
           r.root.rotation.y = a.yaw + Math.sin(tt * 0.9) * 0.18;
@@ -6234,6 +6268,13 @@
       const notes = Array.from({ length: 7 }, (_, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTex[i % 3], transparent: true, depthWrite: false, opacity: 0 })); sp.scale.set(1.1, 1.1, 1); G.add(sp); return sp; });
 
       // ---------- cập nhật mỗi khung hình ----------
+      window.__stageQuality = () => {
+        const P = QUALITY.p;
+        lightA.visible = lightB.visible = P.stageLights;
+        skyBeams.forEach(b => { b.pv.visible = P.beams; });
+        heads.forEach(h => { if (h.pivot) h.pivot.visible = P.beams; });
+        audNpcs.forEach((a, i) => { a.rig.root.visible = i < P.audShown; });
+      };
       let ledAcc = 0, beamOp = 0.08;
       eastStageUpdate = (t, dt) => {
         if (!outdoorGroup.visible) return;
@@ -6241,24 +6282,24 @@
         haloMat.opacity += ((night ? 0.9 : 0) - haloMat.opacity) * Math.min(1, dt * 3);
         if (Math.hypot(cam.x - 140, cam.z + 10) > 230) return;
         ledAcc += dt;
-        if (ledAcc > 0.1) { ledAcc = 0; drawLed(t); }
+        if (ledAcc > QUALITY.p.ledInterval) { ledAcc = 0; drawLed(t); }
         ledMats.forEach((m, i) => m.emissive.setHSL((t * 0.12 + i * 0.07) % 1, 1, 0.5));
         beamOp += ((night ? 0.22 : 0.07) - beamOp) * Math.min(1, dt * 2);
         heads.forEach((h, i) => {
           const col = (t * 0.08 + i * 0.11) % 1;
           h.lensM.color.setHSL(col, 1, 0.55);
-          if (h.pivot) {
+          if (h.pivot && QUALITY.p.beams) {
             h.mat.color.setHSL(col, 1, 0.55); h.mat.opacity = beamOp * (0.75 + 0.25 * Math.sin(t * 6 + i));
             h.pivot.rotation.x = -(0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 0.8 + i * 0.9)));
             h.pivot.rotation.z = Math.sin(t * 0.6 + i * 1.7) * 0.7;
           }
         });
-        skyBeams.forEach((b, i) => { b.mat.color.setHSL((t * 0.06 + i * 0.25) % 1, 1, 0.6); b.mat.opacity = night ? 0.16 : 0.02; b.pv.rotation.x = Math.sin(t * 0.5 + i * 1.6) * 0.45; b.pv.rotation.z = Math.cos(t * 0.43 + i * 2.1) * 0.45; });
+        if (QUALITY.p.beams) skyBeams.forEach((b, i) => { b.mat.color.setHSL((t * 0.06 + i * 0.25) % 1, 1, 0.6); b.mat.opacity = night ? 0.16 : 0.02; b.pv.rotation.x = Math.sin(t * 0.5 + i * 1.6) * 0.45; b.pv.rotation.z = Math.cos(t * 0.43 + i * 2.1) * 0.45; });
         lightA.color.setHSL((t * 0.1) % 1, 1, 0.6); lightB.color.setHSL((t * 0.1 + 0.5) % 1, 1, 0.6);
         const pulse = 0.8 + 0.4 * Math.abs(Math.sin(t * 4.6));
         lightA.intensity = (night ? 3.2 : 0.5) * pulse; lightB.intensity = (night ? 3.2 : 0.5) * (1.2 - 0.4 * pulse + 0.2);
         updatePerformers(t);
-        if (Math.hypot(cam.x - 130, cam.z + 10) < 80) updateAudNpcs(t);
+        if (__frame % QUALITY.p.audEvery === 0 && Math.hypot(cam.x - 130, cam.z + 10) < 80) updateAudNpcs(t);
         const burst = (t % 9) < 3.5;
         for (let i = 0; i < SP; i++) {
           if (spLife[i] <= 0) {
@@ -6395,6 +6436,69 @@
     }
 
     buildWorld();
+
+    // ===== ÁP DỤNG ĐỘ PHÂN GIẢI (Cao / Trung bình / Thấp) =====
+    function refreshLampLights() {
+      const p = QUALITY.p, night = gameState.isNight;
+      streetLamps.forEach((l, i) => {      // đèn chỉ tính vào shader khi trời tối & đủ mức chất lượng
+        if (!l.light || !("visible" in l.light)) return;
+        l.light.visible = night && (p.lampLights >= 1 || (p.lampLights > 0 && i % 2 === 0));
+      });
+      christmasLights.forEach(cl => { cl.visible = p.treeLights; });
+      if (window.__stageQuality) window.__stageQuality();
+    }
+    function applyQuality() {
+      const p = QUALITY.p;
+      if (renderer) {
+        renderer.setPixelRatio(qPixelRatio());
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        dirLight.castShadow = p.shadows;
+        if (dirLight.shadow.mapSize.x !== p.shadowSize) {
+          dirLight.shadow.mapSize.set(p.shadowSize, p.shadowSize);
+          if (dirLight.shadow.map) { dirLight.shadow.map.dispose(); dirLight.shadow.map = null; }
+        }
+        renderer.shadowMap.needsUpdate = true;
+      }
+      document.body.classList.toggle("q-low", QUALITY.level === "low");
+      document.body.classList.toggle("q-med", QUALITY.level === "medium");
+      refreshLampLights();
+    }
+    window.refreshQualityBtn = function () {
+      const btn = document.getElementById("btn-hud-quality");
+      if (!btn) return;
+      const en = gameState.lang === "en";
+      btn.textContent = `🖥️ ${en ? "Resolution" : "Độ Phân Giải"}: ${QUALITY_LABELS[en ? "en" : "vi"][QUALITY.level]}`;
+    };
+    window.setQualityLevel = function (level, opts = {}) {
+      if (!QUALITY_PRESETS[level]) return;
+      QUALITY.level = level; QUALITY.p = QUALITY_PRESETS[level];
+      if (!opts.auto) QUALITY.manual = true;
+      try { localStorage.setItem("sgc_quality", level); } catch (_) {}
+      applyQuality();
+      refreshQualityBtn();
+      const en = gameState.lang === "en", nm = QUALITY_LABELS[en ? "en" : "vi"][level];
+      if (opts.auto) showToast(en ? `Your device seems slow, resolution lowered to ${nm}.` : `Máy hơi chậm nên đã tự giảm độ phân giải xuống ${nm}.`, "🖥️");
+      else showToast(en ? `Resolution: ${nm}` : `Độ phân giải: ${nm}`, "🖥️");
+    };
+    window.setQualityFromModal = function (level) { setQualityLevel(level); closeModal(); };
+    document.getElementById("btn-hud-quality").onclick = () => {
+      const en = gameState.lang === "en";
+      const desc = {
+        high: en ? "Sharpest picture, full shadows and lights. For powerful devices." : "Hình nét nhất, đủ bóng đổ và ánh sáng. Hợp máy mạnh.",
+        medium: en ? "Balanced: softer picture, lighter shadows and effects. Good for most iPads and phones." : "Cân bằng: hình mềm hơn, bóng và hiệu ứng nhẹ hơn. Hợp đa số iPad, điện thoại.",
+        low: en ? "Smoothest: low resolution, no shadows, minimal effects. For slow devices." : "Mượt nhất: độ phân giải thấp, tắt bóng đổ, ít hiệu ứng. Hợp máy yếu."
+      };
+      openModal(en ? "🖥️ Resolution" : "🖥️ Độ Phân Giải", `
+        <div class="space-y-2">
+          ${QUALITY_ORDER.map(k => `
+            <button type="button" onclick="setQualityFromModal('${k}')" class="pt-btn w-full p-3 rounded-2xl text-left border font-extrabold text-xs text-slate-900 ${QUALITY.level === k ? "bg-emerald-100 border-emerald-400" : "bg-sky-50 hover:bg-sky-100 border-sky-200"}">
+              ${QUALITY.level === k ? "✅ " : ""}${QUALITY_LABELS[en ? "en" : "vi"][k]}
+              <div class="font-semibold text-[11px] text-slate-600 mt-0.5">${desc[k]}</div>
+            </button>`).join("")}
+        </div>`);
+    };
+    applyQuality();
+    refreshQualityBtn();
 
     const playerRig = buildChibiCharacter(gameState.charConfig, { showName: true });
     playerRig.root.position.set(0, 0, 2);
@@ -6926,10 +7030,13 @@
     }
 
     // nhận diện màn hình cảm ứng (iPad đời mới tự xưng là máy tính nên phải dò điểm chạm)
+    // chỉ điện thoại / iPad / máy tính bảng mới hiện phím di chuyển; laptop, MacBook, PC thì ẩn hẳn
     const markTouchDevice = () => document.body.classList.add("is-touch");
-    if ((navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window ||
-        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) markTouchDevice();
-    window.addEventListener("touchstart", markTouchDevice, { passive: true, once: true });
+    {
+      const mm = q => !!(window.matchMedia && window.matchMedia(q).matches), ua = navigator.userAgent || "";
+      const iPadOS = /Macintosh/.test(ua) && (navigator.maxTouchPoints || 0) > 1;   // iPad đời mới tự xưng là Mac
+      if (mm("(pointer: coarse)") || /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(ua) || iPadOS) markTouchDevice();
+    }
     document.addEventListener("gesturestart", e => e.preventDefault()); // Safari: không phóng to cả trang
     if (joyZone) joyZone.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
     const sitBtn = document.getElementById("btn-sit");
@@ -7270,7 +7377,7 @@
           ${card("bg-emerald-50 border-emerald-200", L("🚲 Phương tiện và di chuyển", "🚲 Vehicles and controls"), [
             L("Trong menu bên phải, bấm <b>🚲 Xe Đạp</b> hoặc <b>🛹 Ván Trượt</b> để đi nhanh hơn; bấm lần nữa để xuống.", "In the right-side menu, tap <b>🚲 Bike</b> or <b>🛹 Skateboard</b> to move faster; tap again to get off."),
             L("Khi vào nhà thờ, vào sảnh hoặc ngồi nghỉ, bạn tự động xuống xe.", "You get off automatically when you enter the cathedral or a lobby, or when you sit down."),
-            L("<b>iPad, điện thoại</b>: cần điều khiển tròn bên trái để đi, vuốt màn hình để xoay nhìn, chụm hai ngón để phóng to, thu nhỏ.", "<b>iPad and phone</b>: use the round joystick on the left to move, swipe the screen to look around, and pinch to zoom."),
+            L("<b>iPad, máy tính bảng</b>: cần điều khiển kính trong suốt ở góc trái để đi. <b>Điện thoại</b>: cần điều khiển ở giữa phía dưới. Vuốt màn hình để xoay nhìn, chụm hai ngón để phóng to, thu nhỏ. Máy tính dùng phím W A S D (không hiện cần điều khiển).", "<b>iPad and tablets</b>: use the glass joystick at the bottom-left to move. <b>Phones</b>: joystick at the bottom-center. Swipe to look around and pinch to zoom. On computers use W A S D (no joystick shown)."),
             L("<b>Máy tính</b>: phím W A S D để đi, phím mũi tên hoặc Q E để xoay, kéo chuột để nhìn, lăn chuột để zoom.", "<b>Computer</b>: W A S D to move, arrow keys or Q E to turn, drag to look, and scroll to zoom."),
             L("Gõ vào ô chat bên dưới rồi bấm <b>Gửi</b>. Bấm <b>👥 Cộng đồng</b> để xem tin nhắn của người chơi ở mọi khu vực.", "Type in the chat box and tap <b>Send</b>. Tap <b>👥 Community</b> to see messages from players in every area.")
           ])}
@@ -8528,6 +8635,7 @@
       christmasLights.forEach(cl => {
         cl.intensity = gameState.isNight ? 3.5 : 0.8;
       });
+      refreshLampLights();
       updateHud();
       sound.playPop();
     };
@@ -8927,6 +9035,7 @@
       document.getElementById("btn-hud-hymn").textContent = t("hymnBtn");
       document.getElementById("btn-hud-profile").textContent = t("profileBtn");
       document.getElementById("btn-hud-guide").textContent = t("guideBtn");
+      if (window.refreshQualityBtn) window.refreshQualityBtn();
       const chatInp = document.getElementById("chat-input");
       if (chatInp) chatInp.placeholder = t("chatPlaceholder");
       const chatSendBtn = document.getElementById("btn-chat-send");
@@ -9100,10 +9209,16 @@
     }
 
     let activeZone = null;
+    // chữ trên nút tương tác / huy hiệu khu vực chỉ ghi lại khi đổi nội dung (đỡ giật DOM mỗi khung hình)
+    { const d = Object.getOwnPropertyDescriptor(Node.prototype, "textContent");
+      ["btn-interact", "hud-area-badge"].forEach(id => { const el = document.getElementById(id); if (!el) return;
+        Object.defineProperty(el, "textContent", { configurable: true, get() { return d.get.call(this); }, set(v) { if (this.__tc !== v) { this.__tc = v; d.set.call(this, v); } } }); }); }
 
     // ===== TRONG NHÀ: tường tự mở khi camera lùi ra ngoài, nhân vật luôn hiện trên mọi vật =====
     let overlayLightsReady = false;
     function cutawayRoom(group, active, lim) {
+      if (!active && !group.userData.cutActive) return;   // phòng không dùng: không duyệt từng vật mỗi khung hình
+      group.userData.cutActive = active;
       group.children.forEach(o => {
         if (o.isLight) return;
         const c = camera.position, p = o.position;
@@ -9119,6 +9234,7 @@
       cutawayRoom(bitexcoLobbyGroup, gameState.inBitexco, { x: 11.2, zMin: -11.0, zMax: 11.0, y: 7.6 });
       cutawayRoom(cathedralInteriorGroup, gameState.inCathedral, { x: 15.4, zMin: -22.4, zMax: 23.8, y: 16.8 });
       if (!renderer) return;
+      if (QUALITY.p.shadows && __frame % QUALITY.p.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
       if (!(gameState.inBitexco || gameState.inCathedral || gameState.onRoof)) return;
 
@@ -9140,10 +9256,25 @@
 
     function animate(now) {
       requestAnimationFrame(animate);
+      __frame++;
       try {
-        const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+        const rawDt = (now - lastTime) / 1000;
+        const dt = Math.min(0.05, Math.max(0.001, rawDt));
         lastTime = now;
         const elapsed = now * 0.001;
+
+        // máy chạy chậm kéo dài → tự hạ độ phân giải một bậc (chỉ khi người chơi chưa tự chọn)
+        if (gameState.started && !gameState.introTourActive && !document.hidden && rawDt < 0.5) {
+          __fpsAcc += rawDt; __fpsN++;
+          if (__fpsAcc >= 3) {
+            const fps = __fpsN / __fpsAcc; __fpsAcc = 0; __fpsN = 0;
+            __lowStreak = fps < 22 ? __lowStreak + 1 : 0;
+            if (__lowStreak >= 2 && !QUALITY.manual && QUALITY.level !== "low" && QUALITY.autoDrops < 2) {
+              __lowStreak = 0; QUALITY.autoDrops++;
+              setQualityLevel(QUALITY_ORDER[QUALITY_ORDER.indexOf(QUALITY.level) + 1], { auto: true });
+            }
+          }
+        } else { __fpsAcc = 0; __fpsN = 0; }
 
         if (gameState.introTourActive) {
           const tourAngle = elapsed * 0.24;
@@ -9154,7 +9285,7 @@
           );
           camera.lookAt(8, 4, 18);
           updateSky(dt);
-          if (renderer) renderer.render(scene, camera);
+          if (renderer) { if (QUALITY.p.shadows && __frame % 4 === 0) renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); }
           return;
         }
 
@@ -9433,7 +9564,7 @@
           const base = gameState.isNight ? 1.8 : 0.45;
           o.mat.emissiveIntensity = base + Math.sin(elapsed * 4.5 + o.phase) * (gameState.isNight ? 0.95 : 0.2);
         });
-        if (outdoorGroup.visible) updateWavingFlags(elapsed);
+        if (outdoorGroup.visible && __frame % QUALITY.p.flagEvery === 0) updateWavingFlags(elapsed);
         if (eastStageUpdate) eastStageUpdate(elapsed, dt);
         if (pigeonUpdate && outdoorGroup.visible) pigeonUpdate(elapsed, dt);
         vendorRigs.forEach((vRig, idx) => {
@@ -9616,7 +9747,7 @@
           });
         }
 
-        // ===== CỬA TỰ ĐỘNG: đi xuyên qua cửa là tự vào / tự ra, không cần bấm nút =====
+        // ===== CỬA TỰ ĐỘNG (Bitexco, Landmark, thang máy). Nhà thờ Đức Bà: phải bấm nút "Vào" mới vào, không tự vào =====
         {
           const ap = playerRig.root.position;
           const fishingBusy = gameState.fishingState === "waiting" || gameState.fishingState === "biting";
@@ -9633,7 +9764,7 @@
             if (dp < 1.6 && Math.abs(ap.y - tw.roofY) < 3) go = () => bitexcoElevator(false);
             if (dp < 2.3) free = false;
           } else if (ap.y < 2.5) {
-            [[46, 49.4, 1.9, () => enterBitexcoLobby(true, "bitexco")], [234.8, -60, 1.9, () => enterBitexcoLobby(true, "landmark")], [0, -52.6, 2.0, () => enterCathedral(true)]].forEach(([dx, dz, dr, fn]) => {
+            [[46, 49.4, 1.9, () => enterBitexcoLobby(true, "bitexco")], [234.8, -60, 1.9, () => enterBitexcoLobby(true, "landmark")]].forEach(([dx, dz, dr, fn]) => {
               const d = Math.hypot(ap.x - dx, ap.z - dz);
               if (d < dr) go = fn;
               if (d < dr + 0.9) free = false;
@@ -9711,7 +9842,8 @@
           interactBtn.onclick = handleFishingAction;
         } else {
           for (const z of interactiveZones) {
-            if (playerRig.root.position.distanceTo(new THREE.Vector3(z.x, 0, z.z)) <= z.radius) {
+            const __pp = playerRig.root.position;
+            if (Math.hypot(__pp.x - z.x, __pp.y, __pp.z - z.z) <= z.radius) {
               activeZone = z;
               break;
             }
