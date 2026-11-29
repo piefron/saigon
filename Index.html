@@ -42,17 +42,42 @@
     #community-list { max-height: min(240px, 32vh); overscroll-behavior: contain; }
     #community-popups { display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
     @media (min-width: 700px) and (min-height: 600px) { body.is-touch #community-panel, body.is-touch #community-popups { bottom: 272px; } }
+
+    /* ===== khung chat: liquid glass ===== */
+    #chat-panel-box { position: absolute; left: 12px; bottom: 12px; width: min(292px, calc(100vw - 24px)); padding: 4px; border-radius: 24px; overflow: hidden; isolation: isolate;
+      background: linear-gradient(135deg, rgba(255,255,255,0.30), rgba(255,255,255,0.08) 48%, rgba(255,255,255,0.18)), rgba(15,23,42,0.20);
+      -webkit-backdrop-filter: blur(20px) saturate(185%); backdrop-filter: blur(20px) saturate(185%);
+      border: 1px solid rgba(255,255,255,0.45);
+      box-shadow: 0 10px 32px rgba(15,23,42,0.30), inset 0 1px 1px rgba(255,255,255,0.80), inset 0 -1px 1px rgba(255,255,255,0.20), inset 0 0 22px rgba(255,255,255,0.08); }
+    #chat-panel-box::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(120% 100% at 12% 0%, rgba(255,255,255,0.42), rgba(255,255,255,0) 58%); }
+    #chat-form { display: flex; align-items: center; gap: 4px; background: transparent; }
+    #btn-community { position: relative; flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 8px 11px; border-radius: 999px; font-size: 11px; font-weight: 900; line-height: 1; color: #fff; white-space: nowrap; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
+      background: linear-gradient(180deg, rgba(129,140,248,0.75), rgba(79,70,229,0.55)); border: 1px solid rgba(255,255,255,0.50); box-shadow: inset 0 1px 1px rgba(255,255,255,0.55), 0 2px 8px rgba(49,46,129,0.30); }
+    #chat-input { flex: 1; min-width: 0; padding: 8px 10px; border-radius: 999px; font-size: 12px; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
+      background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.32); box-shadow: inset 0 1px 3px rgba(15,23,42,0.18); outline: none; }
+    #chat-input::placeholder { color: rgba(255,255,255,0.80); }
+    #chat-input:focus { background: rgba(255,255,255,0.28); border-color: rgba(255,255,255,0.65); }
+    #btn-chat-send { flex: none; padding: 8px 14px; border-radius: 999px; font-size: 12px; font-weight: 900; line-height: 1; color: #fff; text-shadow: 0 1px 2px rgba(15,23,42,0.45);
+      background: linear-gradient(180deg, rgba(56,189,248,0.85), rgba(2,132,199,0.65)); border: 1px solid rgba(255,255,255,0.55); box-shadow: inset 0 1px 1px rgba(255,255,255,0.60), 0 2px 8px rgba(3,105,161,0.30); }
+    #btn-chat-send:active, #btn-community:active { transform: scale(0.96); }
+    #community-panel { background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.08)), rgba(15,23,42,0.30) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(185%); backdrop-filter: blur(20px) saturate(185%);
+      border: 1px solid rgba(255,255,255,0.45) !important; border-radius: 22px !important;
+      box-shadow: 0 10px 32px rgba(15,23,42,0.30), inset 0 1px 1px rgba(255,255,255,0.75) !important; }
+    #community-panel > div:first-child { background: rgba(79,70,229,0.40) !important; border-bottom: 1px solid rgba(255,255,255,0.25); }
+    #community-panel #community-list { text-shadow: 0 1px 2px rgba(15,23,42,0.40); }
     #joystick-zone, #btn-sit { display: none; -webkit-touch-callout: none; touch-action: none; }
-    #joystick-zone { position: fixed; left: 20px; bottom: 66px; width: 112px; height: 112px; }
+    #joystick-zone { position: fixed; left: calc(50% - 56px); bottom: 66px; width: 112px; height: 112px; }
     #joystick-knob { width: 48px; height: 48px; pointer-events: none; }
     .joy-arrow { position: absolute; color: #0c4a6e; font-size: 13px; font-weight: 900; opacity: 0.8; pointer-events: none; }
     #btn-sit { position: fixed; right: 16px; bottom: 70px; width: 70px; height: 70px; }
     #btn-sit.active { background: #f59e0b; transform: scale(0.94); }
     @media (max-width: 767px) { #joystick-zone { display: flex; } }
     body.is-touch #joystick-zone, body.is-touch #btn-sit { display: flex; }
-    body.is-touch #action-dock { bottom: 154px; }
+    body.is-touch #action-dock { bottom: 190px; }
     @media (min-width: 700px) and (min-height: 600px) {
-      body.is-touch #joystick-zone { left: 34px; bottom: 96px; width: 164px; height: 164px; }
+      body.is-touch #joystick-zone { left: calc(50% - 82px); bottom: 96px; width: 164px; height: 164px; }
       body.is-touch #joystick-knob { width: 70px; height: 70px; }
       body.is-touch .joy-arrow { font-size: 18px; }
       body.is-touch #btn-sit { right: 34px; bottom: 104px; width: 104px; height: 104px; font-size: 16px; }
@@ -405,7 +430,7 @@
         accessoryLabel: "Nón & Kính LED",
         enterBtn: "✨ Vào Quận 1 Ngay",
         dragHint: "Kéo ngang để xoay 360°",
-        questTitle: "📋 Nhiệm Vụ Quận 1 & Thủ Đức",
+        questTitle: "📋 Nhiệm Vụ",
         chatPlaceholder: "Nhập tin nhắn hiện trên đầu...",
         sendBtn: "Gửi",
         bikeOn: "🚲 Xuống Xe",
@@ -413,7 +438,7 @@
         skateOn: "🛹 Xuống Ván",
         skateOff: "🛹 Ván Trượt",
         timeDay: "☀️ Ban Ngày",
-        timeNight: "🎄 Đêm Giáng Sinh",
+        timeNight: "🌙 Ban Đêm",
         mapBtn: "🗺️ Địa Điểm",
         bagBtn: "🎒 Túi Đồ",
         hymnBtn: "🎵 Nhạc (15)",
@@ -424,7 +449,7 @@
         sitBtn: "🪑 Ngồi",
         standBtn: "🧍 Đứng",
         energyLabel: "Năng Lượng",
-        tiredWarn: "Mệt rồi! Mua đồ ăn/nước uống để nạp năng lượng!",
+        tiredWarn: "Mệt rồi! Hãy đến quán ăn hoặc quán cà phê để mua đồ ăn/nước uống nạp năng lượng!",
         hideBtn: "▾ Ẩn",
         showBtn: "▴ Mở",
         collapseBtn: "▾ Thu gọn",
@@ -461,7 +486,7 @@
         accessoryLabel: "Cap & LED Glasses",
         enterBtn: "✨ Enter District 1",
         dragHint: "Drag horizontally to rotate 360°",
-        questTitle: "📋 D1 & Thu Duc Quests",
+        questTitle: "📋 Quests",
         chatPlaceholder: "Type message to show overhead...",
         sendBtn: "Send",
         bikeOn: "🚲 Hop Off",
@@ -469,7 +494,7 @@
         skateOn: "🛹 Hop Off",
         skateOff: "🛹 Skateboard",
         timeDay: "☀️ Daytime",
-        timeNight: "🎄 Christmas Night",
+        timeNight: "🌙 Night",
         mapBtn: "🗺️ Landmarks",
         bagBtn: "🎒 Bag",
         hymnBtn: "🎵 Music (15)",
@@ -480,7 +505,7 @@
         sitBtn: "🪑 Sit",
         standBtn: "🧍 Stand",
         energyLabel: "Energy",
-        tiredWarn: "Tired! Buy snacks/drinks to restore energy!",
+        tiredWarn: "Tired! Go to a food stall or café to buy snacks/drinks and restore energy!",
         hideBtn: "▾ Hide",
         showBtn: "▴ Show",
         collapseBtn: "▾ Collapse",
@@ -650,8 +675,8 @@
         price: 150,
         maxUses: 20,
         rareBoost: 0.0,
-        viDesc: "Dùng được 20 lần. Dùng tốt cho người mới, thỉnh thoảng dính rác và lục bình.",
-        enDesc: "20 casts. Good for beginners; sometimes snags trash or hyacinth."
+        viDesc: "Dùng được 20 lần. Câu cá 5–50 Xu, thỉnh thoảng dính cá hiếm trên 50 Xu; đôi khi dính rác và lục bình.",
+        enDesc: "20 casts. Catches 5–50 Xu fish, occasionally a rare fish worth over 50 Xu; sometimes snags trash or hyacinth."
       },
       {
         id: "reel_pro",
@@ -668,8 +693,10 @@
     const FISH_SPECIES = [
       { id: "goby", kind: "fish", viName: "Cá Bống Sông Sài Gòn", enName: "Saigon River Goby", value: 5, weight: 28, emoji: "🐟", bodyColor: "#f97316", scaleX: 1.5, scaleY: 0.65, scaleZ: 0.55 },
       { id: "perch", kind: "fish", viName: "Cá Rô Đồng", enName: "Climbing Perch", value: 10, weight: 22, emoji: "🐠", bodyColor: "#38bdf8", scaleX: 1.45, scaleY: 0.82, scaleZ: 0.55 },
-      { id: "koi", kind: "fish", viName: "Cá Chép Koi Vàng Đỏ", enName: "Red-Gold Koi", value: 25, weight: 18, emoji: "🎏", bodyColor: "#ef4444", scaleX: 1.85, scaleY: 0.72, scaleZ: 0.65 },
-      { id: "catfish", kind: "fish", viName: "Cá Tra Bạch Đằng", enName: "Bach Dang Catfish", value: 45, weight: 14, emoji: "🦈", bodyColor: "#64748b", scaleX: 2.25, scaleY: 0.62, scaleZ: 0.72 },
+      { id: "snakehead", kind: "fish", viName: "Cá Lóc Đồng", enName: "Field Snakehead", value: 15, weight: 20, emoji: "🐟", bodyColor: "#4d7c0f", scaleX: 2.0, scaleY: 0.58, scaleZ: 0.5 },
+      { id: "koi", kind: "fish", viName: "Cá Chép Koi Vàng Đỏ", enName: "Red-Gold Koi", value: 20, weight: 18, emoji: "🎏", bodyColor: "#ef4444", scaleX: 1.85, scaleY: 0.72, scaleZ: 0.65 },
+      { id: "catfish", kind: "fish", viName: "Cá Tra Bạch Đằng", enName: "Bach Dang Catfish", value: 30, weight: 14, emoji: "🦈", bodyColor: "#64748b", scaleX: 2.25, scaleY: 0.62, scaleZ: 0.72 },
+      { id: "barramundi", kind: "fish", viName: "Cá Chẽm Sông Sài Gòn", enName: "Saigon River Barramundi", value: 50, weight: 11, emoji: "🐠", bodyColor: "#94a3b8", scaleX: 2.3, scaleY: 0.8, scaleZ: 0.62 },
       { id: "arowana", kind: "fish", viName: "Cá Rồng Kim Long", enName: "Golden Arowana", value: 60, weight: 9, emoji: "🐉", bodyColor: "#facc15", scaleX: 2.4, scaleY: 0.72, scaleZ: 0.52 },
       { id: "turtle", kind: "turtle", viName: "Rùa Sông Sài Gòn", enName: "Saigon River Turtle", value: 80, weight: 6, emoji: "🐢", bodyColor: "#15803d", scaleX: 1.35, scaleY: 0.72, scaleZ: 1.15 },
       { id: "crocodile", kind: "crocodile", viName: "Cá Sấu Hoa Cà (Siêu Hiếm)", enName: "Estuarine Crocodile (Ultra Rare)", value: 100, weight: 3, emoji: "🐊", bodyColor: "#365314", scaleX: 3.4, scaleY: 0.58, scaleZ: 0.95 }
@@ -932,7 +959,7 @@
 
       <div class="bg-white/90 backdrop-blur-md rounded-xl p-2 shadow-md border border-white">
         <div class="flex items-center justify-between mb-1">
-          <div id="hud-quest-title" class="text-[10px] font-black text-slate-800 truncate">📋 Nhiệm Vụ Quận 1 & Thủ Đức</div>
+          <div id="hud-quest-title" class="text-[10px] font-black text-slate-800 truncate">📋 Nhiệm Vụ</div>
           <button id="btn-toggle-quest-hide" type="button" class="px-1.5 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 text-[9px] font-black shrink-0">▾ Ẩn</button>
         </div>
         <ul id="hud-quest-list" class="space-y-0.5 text-[10px] font-semibold text-slate-700 leading-tight"></ul>
@@ -959,14 +986,14 @@
     </div>
 
     <!-- Ô CHAT BONG BÓNG TRÊN ĐẦU NHÂN VẬT -->
-    <div id="chat-panel-box" class="absolute bottom-3 left-3 w-[310px] max-w-[calc(100vw-24px)] bg-zinc-950/92 backdrop-blur-md rounded-2xl border border-zinc-700 overflow-hidden pointer-events-auto shadow-2xl">
-      <form id="chat-form" class="flex items-center bg-zinc-900">
-        <button id="btn-community" type="button" class="relative shrink-0 self-stretch px-2.5 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-black whitespace-nowrap">
+    <div id="chat-panel-box" class="pointer-events-auto">
+      <form id="chat-form">
+        <button id="btn-community" type="button">
           👥 <span id="community-btn-label">Cộng đồng</span>
           <span id="community-badge" class="hidden absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[9px] leading-4 text-center"></span>
         </button>
-        <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." class="flex-1 min-w-0 bg-transparent px-2.5 py-2.5 text-xs text-white outline-none placeholder-zinc-400" />
-        <button type="submit" id="btn-chat-send" class="px-3.5 py-2.5 bg-sky-600 hover:bg-sky-500 text-white font-black text-xs">Gửi</button>
+        <input id="chat-input" type="text" maxlength="90" placeholder="Nhập tin nhắn hiện trên đầu..." />
+        <button type="submit" id="btn-chat-send">Gửi</button>
       </form>
     </div>
 
@@ -2055,6 +2082,9 @@
       renderer = null;
     }
 
+    // lọc dị hướng cho mọi texture: mặt gạch, mặt tiền tòa nhà nhìn xiên từ trên cao không còn nhấp nháy
+    try { if (renderer) THREE.Texture.DEFAULT_ANISOTROPY = Math.min(8, renderer.capabilities.getMaxAnisotropy()); } catch (_) {}
+
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#87ceeb");
     scene.fog = new THREE.FogExp2("#bae6fd", 0.0014);
@@ -2075,6 +2105,8 @@
     dirLight.shadow.camera.bottom = -d;
     dirLight.shadow.camera.near = 5;
     dirLight.shadow.camera.far = 360;
+    dirLight.shadow.bias = -0.0004;      // chống răng cưa/chớp bóng đổ (shadow acne)
+    dirLight.shadow.normalBias = 0.035;
     scene.add(dirLight);
 
     // ===== BẦU TRỜI: MẶT TRỜI, TRĂNG KHUYẾT, MÂY BAY =====
@@ -3393,6 +3425,7 @@
         turtleLake.add(fishG);
         turtleLakeCritters.push({
           kind: "fish",
+          species: FISH_SPECIES.find(f => f.id === ["goby", "perch", "snakehead", "koi", "catfish", "barramundi", "goby", "perch", "koi", "snakehead", "goby", "perch", "catfish", "koi"][i % 14]),
           mesh: fishG,
           tail,
           orbitR: 5.5 + (i % 5) * 1.5,
@@ -3729,26 +3762,26 @@
       return new THREE.CanvasTexture(c);
     }
 
-    // ===== CÔNG VIÊN LANDMARK: HỒ CÂU CÁ, CÂY XANH, BÀN GHẾ, SÂN TẬP =====
-    const PARK = { x0: 182, x1: 334, z0: 10, z1: 80 };
-    const PARK_LAKE = { id: "park", cx: 258, cz: 47, r: 15, surf: 0.22, junkY: 0.16, critters: [] };
+    // ===== CÔNG VIÊN LANDMARK: nằm giữa tháp Landmark 81 và vòng chung cư — HỒ CÂU CÁ, CÂY XANH, BÀN GHẾ, SÂN TẬP =====
+    const PARK = { x0: 190, x1: 292, z0: -96, z1: -14 };
+    const PARK_LAKE = { id: "park", cx: 278, cz: -27.5, r: 8.5, surf: 0.22, junkY: 0.16, critters: [] };
     function buildLandmarkPark() {
       const std = (c, r = 0.7, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
       const O = outdoorGroup, { x0, x1, z0, z1 } = PARK, mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
-      addBlock(O, x1 - x0, 0.1, z1 - z0, std("#4ade80", 0.9), mx, 0.0, mz);
-      addWalkRect(x0, x1, z0, z1, 0.05);
-      // lối đi lát gạch
+      // nền cỏ (đẩy nhẹ lên trước nền gạch để không chớp hình)
+      addPart(O, new THREE.BoxGeometry(x1 - x0, 0.1, z1 - z0), std("#4ade80", 0.9, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }), mx, -0.015, mz);
+      addWalkRect(x0, x1, z0, z1, 0.035);
+      // lối đi lát gạch bao quanh khu vườn Landmark (các dải không chồng lên nhau)
       const pathMat = std("#e7d3b8", 0.75);
-      [[mx, z0 + 3, x1 - x0, 4], [mx, z1 - 3, x1 - x0, 4], [232, mz, 4, z1 - z0], [284, mz, 4, z1 - z0], [x0 + 3, mz, 4, z1 - z0]].forEach(([x, z, w, d], i) => {
-        const y = 0.06 + i * 0.002;
-        addBlock(O, w, 0.02, d, pathMat, x, y, z);
-        addWalkRect(x - w / 2, x + w / 2, z - d / 2, z + d / 2, y + 0.01);
+      [[190, 292, -95.6, -92.4], [190, 266, -29.1, -25.9], [195.2, 219, -62.1, -57.9], [192, 195.2, -92.4, -29.1], [286.4, 289.6, -92.4, -42]].forEach(([a, b, c, d]) => {
+        addBlock(O, b - a, 0.02, d - c, pathMat, (a + b) / 2, 0.045, (c + d) / 2);
+        addWalkRect(a, b, c, d, 0.055);
       });
-      // cổng công viên
-      [-6.5, 6.5].forEach(dx => { addBlock(O, 0.5, 4.6, 0.5, std("#78350f"), 232 + dx, 2.3, z0 + 0.6, true); registerCircleCollider(232 + dx, z0 + 0.6, 0.45); });
-      [Math.PI, 0].forEach(ry => addSign(O, "CÔNG VIÊN LANDMARK", "LANDMARK PARK • Hồ câu cá", 12.4, 1.6, 232, 5.0, z0 + 0.6 + (ry ? -0.04 : 0.04), ry, "#14532d", "#fef08a", "#86efac"));
+      // cổng công viên (phía tây, đối diện lối vào Landmark)
+      [-6.5, 6.5].forEach(dz => { addBlock(O, 0.5, 4.6, 0.5, std("#78350f"), x0 + 1.0, 2.3, -60 + dz, true); registerCircleCollider(x0 + 1.0, -60 + dz, 0.45); });
+      [Math.PI / 2, -Math.PI / 2].forEach(ry => addSign(O, "CÔNG VIÊN LANDMARK", "LANDMARK PARK • Hồ câu cá", 12.4, 1.6, x0 + 1.0 + (ry > 0 ? 0.04 : -0.04), 5.0, -60, ry, "#14532d", "#fef08a", "#86efac"));
 
-      // hồ câu cá
+      // hồ câu cá (góc đông nam)
       const L = PARK_LAKE, lake = new THREE.Group(); lake.position.set(L.cx, 0, L.cz); O.add(lake);
       addPart(lake, new THREE.CylinderGeometry(L.r + 3.4, L.r + 3.4, 0.02, 56), std("#d6d3d1", 0.65), 0, 0.075, 0);
       addWalkDisc(L.cx, L.cz, L.r + 3.4, 0.09);
@@ -3756,36 +3789,38 @@
       addPart(lake, new THREE.TorusGeometry(L.r + 0.15, 0.28, 10, 64), std("#a8a29e", 0.6), 0, 0.2, 0).rotation.x = Math.PI / 2;
       registerCircleCollider(L.cx, L.cz, L.r + 0.2);
       for (let i = 0; i < 7; i++) { // lá sen
-        const a = i * 2.4, rr = 3 + (i % 3) * 3.6;
+        const a = i * 2.4, rr = 1.8 + (i % 3) * 2.2;
         addPart(lake, new THREE.CylinderGeometry(0.55, 0.55, 0.03, 12), std("#15803d"), Math.cos(a) * rr, 0.135, Math.sin(a) * rr);
         if (i % 2 === 0) addPart(lake, new THREE.ConeGeometry(0.22, 0.3, 7), std("#f9a8d4"), Math.cos(a) * rr, 0.3, Math.sin(a) * rr);
       }
-      ["goby", "perch", "goby", "koi", "perch", "goby", "catfish", "perch", "koi", "goby", "perch", "arowana", "turtle", "goby", "perch", "catfish"].forEach((id, i) => {
+      ["goby", "perch", "snakehead", "goby", "koi", "perch", "catfish", "goby", "snakehead", "barramundi", "perch", "koi", "arowana", "turtle", "goby", "catfish"].forEach((id, i) => {
         const sp = FISH_SPECIES.find(f => f.id === id), g = new THREE.Group(), mat = std(sp.bodyColor, 0.35);
         const body = new THREE.Mesh(new THREE.SphereGeometry(0.26, 10, 8), mat);
         body.scale.set(sp.scaleX, sp.scaleY, sp.scaleZ);
         const tail = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.3, 4), mat);
         tail.rotation.z = Math.PI / 2; tail.position.set(-0.26 * sp.scaleX - 0.08, 0, 0);
         g.add(body, tail); lake.add(g);
-        L.critters.push({ kind: sp.kind, species: sp, mesh: g, tail, orbitR: 4.5 + (i * 3.7) % 9.2, speed: (i % 2 ? -1 : 1) * (0.18 + (i % 4) * 0.05), phase: i * Math.PI * 2 / 16 });
+        L.critters.push({ kind: sp.kind, species: sp, mesh: g, tail, orbitR: 2.3 + (i * 3.7) % 9.2 * 0.56, speed: (i % 2 ? -1 : 1) * (0.2 + (i % 4) * 0.06), phase: i * Math.PI * 2 / 16 });
       });
-      addSign(O, "HỒ CÂU CÁ", "Đứng trên bờ hồ bấm 🎣 để câu", 5.6, 1.2, L.cx, 2.1, L.cz - L.r - 4.6, Math.PI, "#0c4a6e", "#fef9c3", "#7dd3fc");
-      [-2.5, 2.5].forEach(dx => { addBlock(O, 0.18, 2.2, 0.18, std("#475569"), L.cx + dx, 1.1, L.cz - L.r - 4.55); registerCircleCollider(L.cx + dx, L.cz - L.r - 4.55, 0.25); });
+      addSign(O, "HỒ CÂU CÁ", "Đứng trên bờ hồ bấm 🎣 để câu", 5.6, 1.2, L.cx, 2.1, L.cz - L.r - 4.0, Math.PI, "#0c4a6e", "#fef9c3", "#7dd3fc");
+      [-2.5, 2.5].forEach(dx => { addBlock(O, 0.18, 2.2, 0.18, std("#475569"), L.cx + dx, 1.1, L.cz - L.r - 3.95); registerCircleCollider(L.cx + dx, L.cz - L.r - 3.95, 0.25); });
       // ghế đá quanh hồ, quay mặt ra hồ
-      [0.45, 1.15, 2.0, 2.7, 3.6, 4.3, 5.1, 5.8].forEach(a => {
-        const x = L.cx + Math.cos(a) * 21, z = L.cz + Math.sin(a) * 21;
-        addParkBench(x, z, Math.atan2(L.cx - x, L.cz - z), "Bờ Hồ Công Viên Landmark", "Landmark Park Lakeside");
-      });
+      [[289.4,-20.9],[286.5,-17.4],[271.4,-16.1],[267.9,-19.0],[265.6,-23.0],[284.6,-38.9],[288.1,-36.0]].forEach(([x, z]) => addParkBench(x, z, Math.atan2(L.cx - x, L.cz - z), "Bờ Hồ Công Viên Landmark", "Landmark Park Lakeside"));
+      // ghế dọc lối đi, quay mặt ra lối đi (N: hướng -z, S: +z, E: +x, W: -x)
+      const faceRot = { N: Math.PI, S: 0, E: Math.PI / 2, W: -Math.PI / 2 };
+      [[228,-90.8,"N"],[272,-90.8,"N"],[284,-90.8,"N"],[201,-31.3,"S"],[226,-31.3,"S"],[198.6,-45,"W"],[198.6,-52,"W"],[284.6,-60,"E"],[284.6,-80,"E"]].forEach(([x, z, f]) => addParkBench(x, z, faceRot[f], "Lối Đi Công Viên Landmark", "Landmark Park Walkway"));
       // bàn đá
-      [[222, 52], [222, 68], [196, 46], [208, 46], [222, 22], [296, 22], [296, 46], [322, 44], [308, 70], [326, 70], [294, 70], [244, 18]]
-        .forEach(([x, z], i) => addStoneTableSet(x, z, i + 7, "Công Viên Landmark", "Landmark Park"));
-      buildFitnessZone(204, 26, "park_fitness_landmark", "Công viên Landmark", "Landmark Park");
-      // cây xanh và bồn hoa
-      for (let x = x0 + 8; x <= x1 - 4; x += 11) { addTree(x, z1 - 0.4, 1.15, "tall"); if (Math.abs(x - 232) > 9 && Math.abs(x - 258) > 7) addTree(x, z0 - 0.2, 0.85, "short"); }
-      for (let z = z0 + 12; z <= z1 - 8; z += 12) addTree(x1 - 2, z, 1.2, "tall");
-      [[190, 39], [219, 39], [219, 13.8], [246, 74], [271, 73], [279, 15], [241, 29], [276, 30], [276, 66], [240, 66], [313, 13], [327, 24], [288, 33], [312, 38], [190, 73], [228, 40]]
-        .forEach(([x, z], i) => addTree(x, z, 0.9 + (i % 3) * 0.2, i % 2 ? "short" : "tall"));
-      [[250, 14], [266, 14], [226, 62], [290, 60]].forEach(([x, z]) => {
+      [[205,-52.5],[205,-67.5],[215,-51],[215,-66],[220,-21],[244,-21],[278,-86],[282,-70]].forEach(([x, z], i) => addStoneTableSet(x, z, i + 7, "Công Viên Landmark", "Landmark Park"));
+      buildFitnessZone(209.5, -80, "park_fitness_landmark", "Công viên Landmark", "Landmark Park");
+      // cây xanh (nhiều hơn công viên cũ) và bụi cây dọc lối đi
+      [[235.9,-30.4],[209.1,-68.8],[281.2,-75.7],[203.4,-32.9],[281.6,-84.9],[216.7,-24.0],[230.1,-88.9],[243.5,-17.2],[284.7,-83.1],[274.3,-83.3],[226.7,-87.9],[210.0,-49.3],[280.0,-46.8],[267.5,-90.5],[241.2,-24.2],[199.2,-21.9],[282.0,-88.9],[210.2,-53.3],[204.2,-40.1],[219.2,-31.1],[237.5,-90.9],[198.7,-65.7],[223.2,-90.8],[283.5,-50.3],[198.7,-17.2],[199.1,-55.2],[269.4,-86.6],[193.6,-19.4],[218.7,-15.8],[247.2,-17.0],[226.1,-33.9],[284.4,-43.3],[193.6,-15.6],[283.7,-54.1],[229.8,-33.7],[203.0,-48.4],[247.2,-24.2],[225.0,-37.7],[215.5,-45.7],[283.0,-63.9],[223.2,-24.3],[277.2,-78.3],[277.8,-90.1],[212.6,-56.4],[208.3,-46.1],[219.8,-47.6],[224.7,-84.4],[234.1,-89.9],[202.6,-56.6],[240.3,-20.3],[212.2,-30.6],[265.5,-16.5],[223.7,-18.9],[284.8,-77.2],[210.3,-65.0],[284.8,-67.2],[216.3,-55.2],[195.5,-23.7],[205.9,-36.7],[196.7,-41.0],[198.3,-48.9],[263.0,-90.9],[201.0,-68.5],[287.6,-38.9],[197.2,-90.6],[202.7,-90.9],[202.2,-44.3],[289.9,-15.6],[196.9,-34.1]].forEach(([x, z], i) => addTree(x, z, 0.95 + (i % 4) * 0.12, i % 3 === 0 ? "short" : "tall"));
+      const bushGeo = new THREE.SphereGeometry(0.62, 9, 7), bushMats = [std("#15803d", 0.9), std("#22c55e", 0.9), std("#4d7c0f", 0.9)];
+      [[199.7,-91.2],[205.7,-91.2],[217.8,-91.2],[229.9,-91.2],[235.5,-91.2],[241.9,-91.2],[260.9,-91.2],[199.3,-30.3],[200.2,-24.7],[205.3,-30.3],[217.3,-30.3],[224.2,-30.3],[229.6,-30.3],[200.6,-63.3],[200.3,-56.7],[205.2,-63.3],[206.2,-56.7],[211.1,-63.3],[190.8,-89.1],[190.8,-84.5],[190.8,-78.6],[190.8,-72.0],[196.4,-66.1],[196.4,-53.3],[190.8,-48.6],[196.4,-47.2],[190.8,-42.3],[196.4,-42.9],[190.8,-36.3],[196.4,-36.9],[290.8,-89.8],[285.2,-84.8],[290.8,-84.7],[290.8,-78.4],[285.2,-71.2],[290.8,-71.2],[285.2,-65.3],[290.8,-65.0],[290.8,-59.4],[290.8,-53.1],[285.2,-47.4],[290.8,-47.5]].forEach(([x, z], i) => {
+        const m = new THREE.Mesh(bushGeo, bushMats[i % 3]);
+        m.scale.set(1.15 + (i % 3) * 0.15, 0.75, 1.1); m.position.set(x, 0.42, z); m.castShadow = true; m.receiveShadow = true;
+        O.add(m); registerCircleCollider(x, z, 0.6);
+      });
+      [[200, -40], [200, -34.5], [211, -90.5]].forEach(([x, z]) => {
         addBlock(O, 3.2, 0.45, 1.4, std("#e2e8f0"), x, 0.27, z);
         addBlock(O, 2.9, 0.3, 1.1, std("#f43f5e", 0.8), x, 0.6, z);
         registerBoxCollider(x, z, 1.7, 0.8);
@@ -3846,10 +3881,10 @@
       return mat;
     }
 
-    function buildApartmentBlock(x, z, w, d, h, style, alongX) {
+    function buildApartmentBlock(x, z, w, d, h, style, alongX, opts = {}) {
       const [wall, trim] = style.colors;
       const G = new THREE.Group();
-      G.position.set(x, 0, z);
+      G.position.set(x, opts.y || 0, z);
       G.rotation.y = alongX ? 0 : Math.PI / 2;
       outdoorGroup.add(G);
       const std = (c, r = 0.7, m = 0.05) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -3873,12 +3908,13 @@
       });
       // ban công từng tầng ở hai mặt (vẽ gộp cho nhẹ máy)
       const cols = w > 13 ? [-0.34, -0.17, 0.17, 0.34] : [-0.28, 0.28];
-      const bw = Math.min(2.5, w * 0.15), count = floors * cols.length * 2;
+      const sides = [-1, 1].filter(sd => sd !== opts.noBalconySide); // mặt gắn bảng LED để phẳng, không ban công
+      const bw = Math.min(2.5, w * 0.15), count = floors * cols.length * sides.length;
       const slabs = new THREE.InstancedMesh(new THREE.BoxGeometry(bw, 0.16, 1.0), trimMat, count);
       const rails = new THREE.InstancedMesh(new THREE.BoxGeometry(bw, 0.85, 0.09), style.glassRail ? std("#7dd3fc", 0.1, 0.5) : std("#475569", 0.5, 0.5), count);
       const mtx = new THREE.Matrix4();
       let n = 0;
-      for (let f = 0; f < floors; f++) cols.forEach(c => [-1, 1].forEach(s => {
+      for (let f = 0; f < floors; f++) cols.forEach(c => sides.forEach(s => {
         const y = BASE + f * FLOOR + 0.35, px = c * w;
         mtx.makeTranslation(px, y, s * (d / 2 + 0.48)); slabs.setMatrixAt(n, mtx);
         mtx.makeTranslation(px, y + 0.5, s * (d / 2 + 0.95)); rails.setMatrixAt(n, mtx);
@@ -3899,19 +3935,20 @@
       registerBoxCollider(x, z, alongX ? hw : hd, alongX ? hd : hw);
     }
 
+    const APT_STYLES = [
+      { colors: ["#fde8c8", "#fff7ed", "#c2410c"], seed: 1 },
+      { colors: ["#f1f5f9", "#cbd5e1", "#0f766e"], seed: 2, glassRail: true },
+      { colors: ["#fbd5c5", "#fff1e6", "#9a3412"], seed: 3 },
+      { colors: ["#dbeafe", "#f8fafc", "#1d4ed8"], seed: 4, glassRail: true },
+      { colors: ["#e7e5e4", "#fafaf9", "#78350f"], seed: 5 }
+    ];
     function buildApartmentDistrict() {
-      const S = [
-        { colors: ["#fde8c8", "#fff7ed", "#c2410c"], seed: 1 },
-        { colors: ["#f1f5f9", "#cbd5e1", "#0f766e"], seed: 2, glassRail: true },
-        { colors: ["#fbd5c5", "#fff1e6", "#9a3412"], seed: 3 },
-        { colors: ["#dbeafe", "#f8fafc", "#1d4ed8"], seed: 4, glassRail: true },
-        { colors: ["#e7e5e4", "#fafaf9", "#78350f"], seed: 5 }
-      ];
-      // [x, z, dài, rộng, cao, kiểu, nằm ngang] — cao nhất 80m, thấp hơn một nửa Landmark (~83m)
+      const S = APT_STYLES;
+      // [x, z, dài, rộng, cao, kiểu, nằm ngang] — 5 toà thấp nhất (29, 33, 38, 42, 47m) đã nâng gấp đôi (58, 66, 76, 84, 94m) cho các toà cao gần bằng nhau
       [
-        [200, -104, 16, 9, 38, 0, true], [226, -112, 12, 10, 66, 1, true], [254, -108, 20, 9, 29, 2, true], [282, -104, 12, 10, 74, 3, true],
-        [305, -78, 17, 9, 47, 4, false], [306, -44, 12, 10, 80, 1, false], [300, -10, 18, 9, 33, 0, false],
-        [274, -6, 12, 9, 58, 2, true], [244, -2, 19, 9, 42, 3, true], [212, -4, 12, 10, 70, 4, true], [182, -94, 14, 9, 52, 2, false]
+        [200, -104, 16, 9, 76, 0, true], [226, -112, 12, 10, 66, 1, true], [254, -108, 20, 9, 58, 2, true], [282, -104, 12, 10, 74, 3, true],
+        [305, -78, 17, 9, 94, 4, false], [306, -44, 12, 10, 80, 1, false], [300, -10, 18, 9, 66, 0, false],
+        [274, -6, 12, 9, 58, 2, true], [244, -2, 19, 9, 84, 3, true], [212, -4, 12, 10, 70, 4, true], [182, -94, 14, 9, 52, 2, false]
       ].forEach(([x, z, w, d, h, k, alongX]) => buildApartmentBlock(x, z, w, d, h, S[k], alongX));
     }
 
@@ -4106,15 +4143,9 @@
         [86, 172, 16, 42, 12, "#1d4ed8", 6, "happy_holiday"],
         [114, 178, 14, 30, 12, "#0f766e", 8, null]
       ];
-      const tdBitexcoMat = createBitexcoSunlitWhiteGlassMaterial(3);
-      tdBuildings.forEach(([bx, bz, bw, bh, bd, glassHex, seed, ledKind]) => {
-        const tdGeo = new THREE.BoxGeometry(bw, bh, bd);
-        fitBoxUV(tdGeo, bw, bh, bd, 2.8);
-        const b = new THREE.Mesh(tdGeo, tdBitexcoMat);
-        b.position.set(bx, 0.04 + bh * 0.5, bz);
-        b.castShadow = true;
-        outdoorGroup.add(b);
-        registerBoxCollider(bx, bz, bw * 0.5 + 0.2, bd * 0.5 + 0.2);
+      tdBuildings.forEach(([bx, bz, bw, bh, bd, glassHex, seed, ledKind], tdIdx) => {
+        // cao ốc Thủ Đức cùng kiểu với chung cư khu Landmark: mặt tiền cửa sổ, ban công, sân thượng, đế cửa hàng
+        buildApartmentBlock(bx, bz, bw, bd, bh, APT_STYLES[(tdIdx * 2 + 1) % 5], true, { y: 0.04, noBalconySide: ledKind ? -1 : 0 });
 
         if (ledKind) {
           const ledMat = createLedBillboardMaterial(ledKind);
@@ -4178,8 +4209,7 @@
       outdoorGroup.add(baSonBridge);
 
       for (let i = 0; i < 28; i++) {
-        const mixId = ["goby", "perch", "goby", "koi", "perch", "goby", "arowana", "perch", "goby", "catfish", "goby", "perch", "turtle", "goby",
-          "perch", "koi", "goby", "perch", "goby", "catfish", "perch", "goby", "koi", "crocodile", "perch", "goby", "perch", "goby"][i];
+        const mixId = ["goby", "perch", "snakehead", "koi", "perch", "goby", "arowana", "perch", "goby", "catfish", "goby", "perch", "turtle", "goby", "snakehead", "koi", "goby", "perch", "barramundi", "catfish", "perch", "goby", "koi", "crocodile", "perch", "snakehead", "barramundi", "goby"][i];
         const sp = FISH_SPECIES.find(f => f.id === mixId);
         const fGroup = new THREE.Group();
         const fMat = new THREE.MeshStandardMaterial({ color: sp.bodyColor, roughness: 0.35 });
@@ -6039,21 +6069,29 @@
       return -0.04;
     }
 
-    let questHidden = false;
-    document.getElementById("btn-toggle-quest-hide").onclick = () => {
-      questHidden = !questHidden;
-      document.getElementById("hud-quest-list").classList.toggle("hidden", questHidden);
-      document.getElementById("btn-toggle-quest-hide").textContent = questHidden ? t("showBtn") : t("hideBtn");
-      sound.playPop();
-    };
+    // Bảng Nhiệm vụ và bảng Chức năng tự thu gọn sau 15 giây kể từ lúc mở ra
+    const AUTO_COLLAPSE_MS = 15000;
+    let questHidden = false, questAutoTimer = null;
+    function setQuestHidden(hide, silent) {
+      questHidden = hide;
+      clearTimeout(questAutoTimer);
+      document.getElementById("hud-quest-list").classList.toggle("hidden", hide);
+      document.getElementById("btn-toggle-quest-hide").textContent = hide ? t("showBtn") : t("hideBtn");
+      if (!hide) questAutoTimer = setTimeout(() => setQuestHidden(true, true), AUTO_COLLAPSE_MS);
+      if (!silent) sound.playPop();
+    }
+    document.getElementById("btn-toggle-quest-hide").onclick = () => setQuestHidden(!questHidden);
 
-    let topMenuHidden = false;
-    document.getElementById("btn-toggle-top-menu").onclick = () => {
-      topMenuHidden = !topMenuHidden;
-      document.getElementById("hud-top-menu-items").classList.toggle("hidden", topMenuHidden);
-      document.getElementById("btn-toggle-top-menu").textContent = topMenuHidden ? t("expandBtn") : t("collapseBtn");
-      sound.playPop();
-    };
+    let topMenuHidden = false, menuAutoTimer = null;
+    function setTopMenuHidden(hide, silent) {
+      topMenuHidden = hide;
+      clearTimeout(menuAutoTimer);
+      document.getElementById("hud-top-menu-items").classList.toggle("hidden", hide);
+      document.getElementById("btn-toggle-top-menu").textContent = hide ? t("expandBtn") : t("collapseBtn");
+      if (!hide) menuAutoTimer = setTimeout(() => setTopMenuHidden(true, true), AUTO_COLLAPSE_MS);
+      if (!silent) sound.playPop();
+    }
+    document.getElementById("btn-toggle-top-menu").onclick = () => setTopMenuHidden(!topMenuHidden);
 
     function showOverheadBubble(text, durationSec = 6.5) {
       const clean = String(text || "").trim();
@@ -6076,7 +6114,7 @@
       if (String(room).startsWith("btx")) return ["Sảnh Bitexco", "Bitexco Lobby"];
       if (typeof x !== "number" || typeof z !== "number") return ["Sài Gòn", "Saigon"];
       if (z > 138) return ["Thủ Đức", "Thu Duc"];
-      if (x > 175) return z > 8 ? ["Công viên Landmark", "Landmark Park"] : ["Khu Landmark 81", "Landmark 81 Area"];
+      if (x > 175) return (x >= PARK.x0 && x <= PARK.x1 && z >= PARK.z0 && z <= PARK.z1 && Math.hypot(x - LM.x, z - LM.z) > 31) ? ["Công viên Landmark", "Landmark Park"] : ["Khu Landmark 81", "Landmark 81 Area"];
       if (z > 72) return ["Bến Bạch Đằng", "Bach Dang Wharf"];
       if (Math.hypot(x + 58, z + 42) < 25) return ["Hồ Con Rùa", "Turtle Lake"];
       if (x < -45 && z > -6 && z < 20) return ["Công viên 30/4", "30/4 Park"];
@@ -6467,11 +6505,11 @@
       };
       cafe(56, 48, Math.PI, "THE BITEXCO CAFÉ", "Cà phê • Trà • Bánh ngọt", "#7c2d12", "#fde68a");
       cafe(215, -38, 0, "SKY81 COFFEE", "Landmark 81 • Cà phê tầng trệt", "#0f766e", "#fef08a");
-      cafe(208, 61, 0, "CÀ PHÊ BỜ HỒ", "Cà phê • Trà đá • Bánh mì", "#9a3412", "#fde68a");
-      cafe(310, 24, 0, "TRÀ SỮA CÔNG VIÊN", "Trà sữa • Nước ép • Kem", "#9d174d", "#fbcfe8");
-      cafe(311, 56, 0, "QUÁN ĂN VẶT 81", "Cá viên • Chè • Sinh tố", "#1d4ed8", "#bfdbfe");
-      [[208, 61, "Cà Phê Bờ Hồ"], [310, 24, "Trà Sữa Công Viên"], [311, 56, "Quán Ăn Vặt 81"]].forEach(([x, z, name]) =>
-        interactiveZones.push({ id: `park_cafe_${x}`, x, z: z - 0.6, radius: 2.4, labelVi: `☕ Mua Đồ Ăn Uống • ${name}`, labelEn: `☕ Order Food & Drinks • ${name}`, action: () => openFoodCafeModal(name) }));
+      cafe(256, -19, Math.PI, "CÀ PHÊ BỜ HỒ", "Cà phê • Trà đá • Bánh mì", "#9a3412", "#fde68a");
+      cafe(232, -19, Math.PI, "TRÀ SỮA CÔNG VIÊN", "Trà sữa • Nước ép • Kem", "#9d174d", "#fbcfe8");
+      cafe(208, -19, Math.PI, "QUÁN ĂN VẶT 81", "Cá viên • Chè • Sinh tố", "#1d4ed8", "#bfdbfe");
+      [[256, -19, "Cà Phê Bờ Hồ"], [232, -19, "Trà Sữa Công Viên"], [208, -19, "Quán Ăn Vặt 81"]].forEach(([x, z, name]) =>
+        interactiveZones.push({ id: `park_cafe_${x}`, x, z: z + 0.6, radius: 2.4, labelVi: `☕ Mua Đồ Ăn Uống • ${name}`, labelEn: `☕ Order Food & Drinks • ${name}`, action: () => openFoodCafeModal(name) }));
 
       // ---------- bãi đáp / sàn ngắm cảnh ----------
       const strut = (R, ax, ay, az, bx, by, bz, r = 0.18) => {
@@ -7106,7 +7144,7 @@
     let fishingBarDir = 1;
 
     // ===== CÂU CÁ: PHAO GẦN CON NÀO THÌ CON ĐÓ ĂN MỒI • TIẾNG TÍT, RUNG, KÉO DÂY =====
-    const FISH_HARD = { goby: 0, perch: 0.05, koi: 0.2, catfish: 0.35, arowana: 0.55, turtle: 0.65, crocodile: 0.8 };
+    const FISH_HARD = { goby: 0, perch: 0.05, snakehead: 0.12, koi: 0.2, catfish: 0.35, barramundi: 0.45, arowana: 0.55, turtle: 0.65, crocodile: 0.8 };
     const ROD_FEEL = { // cần máy: vùng xanh rộng hơn, vạch chậm hơn, ít dính rác
       bamboo:   { zone: 0.30, speed: 1.0, window: 7.0, hyacinth: 0.08, trash: 0.08, rare: 0.07 },
       reel_pro: { zone: 0.38, speed: 0.82, window: 8.5, hyacinth: 0.04, trash: 0.04, rare: 0.12 }
@@ -7222,7 +7260,7 @@
 
     function startBite() {
       const rod = ROD_FEEL[fishing.rodId], sp = gameState.hookedFishObj, d = sp ? FISH_HARD[sp.id] : 0.1;
-      fishingZoneHalf = rod.zone * (1 - 0.5 * d) / 2;
+      fishingZoneHalf = rod.zone * (2 / 3) * (1 - 0.5 * d) / 2; // vùng xanh chỉ còn 2/3 so với ban đầu: câu khó hơn
       fishingBarSpeed = rod.speed * (1 + 0.45 * d);
       gameState.fishingState = "biting";
       gameState.biteWindowTimer = rod.window;
@@ -7285,11 +7323,10 @@
     function handleFishingAction() {
       const isEn = gameState.lang === "en";
       if (gameState.fishingState === "idle") {
-        if (gameState.energy < FISH_COST) { openFoodCafeModal(); showToast(t("tiredWarn"), "⚡"); return; }
+        if (gameState.energy < FISH_COST) { showToast(t("tiredWarn"), "⚡"); return; } // đồ ăn/uống chỉ mua được tại quán
         const rodId = pickActiveRodId();
         if (!rodId) {
-          openShopAndCardsModal();
-          showToast(isEn ? "Earn Xu from good deeds & prayers to buy a rod!" : "Bạn chưa có cần câu! Hãy đọc kinh hoặc nhặt rác để đủ Xu mua cần câu nhé.", "🎣");
+          showToast(isEn ? "No fishing rod! Visit a Fishing Tackle Shop on Nguyen Hue Walking Street to buy one." : "Bạn chưa có cần câu! Hãy đến Tiệm Cần Câu ở phố đi bộ Nguyễn Huệ để mua nhé.", "🎣");
           return;
         }
         dismountVehicles();
@@ -7393,7 +7430,7 @@
         { vi: "🐾 Cửa Hàng Thú Cưng (Pet Shop)", en: "🐾 Saigon Pet Shop", x: -27, z: 24.5, inside: false },
         { vi: "🏛️ Chợ Bến Thành (Quy Mô Lớn)", en: "🏛️ Grand Ben Thanh Market", x: -31, z: 52, inside: false },
         { vi: "🏙️ Landmark 81 (Quận Bình Thạnh)", en: "🏙️ Landmark 81 Tower", x: 224.4, z: -60, inside: false },
-        { vi: "🌳 Công Viên Landmark (Câu Cá • Cà Phê)", en: "🌳 Landmark Park (Fishing • Cafés)", x: 232, z: 15, inside: false },
+        { vi: "🌳 Công Viên Landmark (Câu Cá • Cà Phê)", en: "🌳 Landmark Park (Fishing • Cafés)", x: 268.5, z: -27.5, inside: false },
         { vi: "🌊 Bờ Kè Bến Bạch Đằng (Câu Cá)", en: "🌊 Bach Dang Embankment (Fishing)", x: 0, z: 84.5, inside: false },
         { vi: "🌉 Đầu Cầu Ba Son (Quận 1)", en: "🌉 Ba Son Bridge (D1 Entrance)", x: 68, z: 74, inside: false },
         { vi: "🏙️ Thành Phố Thủ Đức (Qua Cầu Ba Son)", en: "🏙️ Thu Duc City (Across Bridge)", x: 68, z: 152, inside: false }
@@ -7845,6 +7882,7 @@
       gameState.started = true;
       document.getElementById("creator-screen").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
+      setQuestHidden(false, true); setTopMenuHidden(false, true); // bắt đầu đếm 15 giây
       updateHud();
       sound.playCoin();
       if (!gameState.guideSeen) openGuideModal();
@@ -8651,6 +8689,10 @@
           Math.cos(camYaw) * Math.cos(orbitPitch) * camDist
         );
         camera.position.lerp(targetPos.clone().add(camOffset), 0.14);
+        // Càng lên cao càng đẩy mặt phẳng cắt gần ra xa: độ chính xác bộ đệm sâu tăng,
+        // các lớp nền sát nhau (gạch, đường, cỏ) hết xung đột nên nhìn xuống từ bãi đáp không còn chớp/mất hình
+        const wantNear = THREE.MathUtils.clamp((camera.position.y - 6) * 0.045, 0.1, 4.5);
+        if (Math.abs(camera.near - wantNear) > 0.04) { camera.near = wantNear; camera.updateProjectionMatrix(); }
         camera.lookAt(targetPos.x, targetPos.y + lookUp, targetPos.z);
         updateSky(dt);
 
