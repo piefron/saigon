@@ -37,6 +37,23 @@
     #creator-screen, #creator-screen * { touch-action: pan-y; }
     #creator-screen { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scroll-behavior: smooth; }
     #creator-screen input { touch-action: manipulation; }
+    /* ===== phím điều khiển cảm ứng (điện thoại & iPad) ===== */
+    #joystick-zone, #btn-run { display: none; -webkit-touch-callout: none; touch-action: none; }
+    #joystick-zone { position: fixed; left: 20px; bottom: 66px; width: 112px; height: 112px; }
+    #joystick-knob { width: 48px; height: 48px; pointer-events: none; }
+    .joy-arrow { position: absolute; color: #0c4a6e; font-size: 13px; font-weight: 900; opacity: 0.8; pointer-events: none; }
+    #btn-run { position: fixed; right: 16px; bottom: 70px; width: 70px; height: 70px; }
+    #btn-run.active { background: #f59e0b; transform: scale(0.94); }
+    @media (max-width: 767px) { #joystick-zone { display: flex; } }
+    body.is-touch #joystick-zone, body.is-touch #btn-run { display: flex; }
+    body.is-touch #action-dock { bottom: 154px; }
+    @media (min-width: 700px) and (min-height: 600px) {
+      body.is-touch #joystick-zone { left: 34px; bottom: 96px; width: 164px; height: 164px; }
+      body.is-touch #joystick-knob { width: 70px; height: 70px; }
+      body.is-touch .joy-arrow { font-size: 18px; }
+      body.is-touch #btn-run { right: 34px; bottom: 104px; width: 104px; height: 104px; font-size: 16px; }
+      body.is-touch #action-dock { right: 30px; bottom: 224px; }
+    }
     .swatch-btn {
       width: 28px;
       height: 28px;
@@ -375,6 +392,8 @@
         petBtn: "🐾 Thú Cưng",
         friendsBtn: "🤝 Bạn Bè",
         profileBtn: "👤 Nhân Vật",
+        guideBtn: "📖 Hướng Dẫn",
+        runBtn: "🏃 Chạy",
         energyLabel: "Năng Lượng",
         tiredWarn: "Mệt rồi! Mua đồ ăn/nước uống để nạp năng lượng!",
         hideBtn: "▾ Ẩn",
@@ -428,6 +447,8 @@
         petBtn: "🐾 Pets",
         friendsBtn: "🤝 Friends",
         profileBtn: "👤 Avatar",
+        guideBtn: "📖 Guide",
+        runBtn: "🏃 Run",
         energyLabel: "Energy",
         tiredWarn: "Tired! Buy snacks/drinks to restore energy!",
         hideBtn: "▾ Hide",
@@ -894,6 +915,7 @@
     <div class="absolute top-3 right-3 flex flex-col items-end gap-1 max-w-[68vw] sm:max-w-md pointer-events-auto">
       <button id="btn-toggle-top-menu" type="button" class="pt-btn px-2 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-black border border-white/20">▾ Thu gọn</button>
       <div id="hud-top-menu-items" class="flex flex-col items-end gap-1">
+        <button id="btn-hud-guide" type="button" class="pt-btn px-2 py-1 rounded-lg bg-teal-500 text-white text-[10px] font-extrabold leading-none">📖 Hướng Dẫn</button>
         <button id="btn-hud-lang" type="button" class="pt-btn px-2 py-1 rounded-lg bg-white/95 text-slate-800 text-[10px] font-extrabold leading-none">🌐 VI/EN</button>
         <button id="btn-hud-time" type="button" class="pt-btn px-2 py-1 rounded-lg bg-amber-300 text-slate-900 text-[10px] font-extrabold leading-none">☀️ Ban Ngày</button>
         <button id="btn-hud-bike" type="button" class="pt-btn px-2 py-1 rounded-lg bg-emerald-500 text-white text-[10px] font-extrabold leading-none">🚲 Xe Đạp</button>
@@ -915,7 +937,7 @@
       </form>
     </div>
 
-    <div class="absolute bottom-16 right-3 flex flex-col items-end gap-2 pointer-events-auto">
+    <div id="action-dock" class="absolute bottom-16 right-3 flex flex-col items-end gap-2 pointer-events-auto">
       <button id="btn-interact" type="button" class="hidden pt-btn px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm border-2 border-white shadow-xl">
         ✨ Tương Tác
       </button>
@@ -933,9 +955,12 @@
       </button>
     </div>
 
-    <div id="joystick-zone" class="fixed bottom-16 left-5 w-24 h-24 rounded-full bg-white/35 backdrop-blur-sm border-2 border-white/80 pointer-events-auto flex items-center justify-center md:hidden">
-      <div id="joystick-knob" class="w-10 h-10 rounded-full bg-sky-500 border-2 border-white shadow-md"></div>
+    <div id="joystick-zone" class="rounded-full bg-white/40 backdrop-blur-sm border-2 border-white/90 shadow-xl pointer-events-auto items-center justify-center">
+      <span class="joy-arrow" style="top:6px">▲</span><span class="joy-arrow" style="bottom:6px">▼</span>
+      <span class="joy-arrow" style="left:9px">◀</span><span class="joy-arrow" style="right:9px">▶</span>
+      <div id="joystick-knob" class="rounded-full bg-sky-500 border-2 border-white shadow-md"></div>
     </div>
+    <button id="btn-run" type="button" class="rounded-full bg-sky-600/90 text-white font-black text-xs border-2 border-white shadow-xl pointer-events-auto items-center justify-center">🏃 Chạy</button>
   </div>
 
   <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
@@ -1529,31 +1554,41 @@
         });
       }
 
+      // bảng tên: nền ôm sát chữ, tự nâng theo tư thế (đạp xe, ván trượt...) để đầu không che
+      const NAME_Y = 2.66;
+      let nameSprite = null;
       if (options.showName && cfg.name) {
         const nCanvas = document.createElement("canvas");
-        nCanvas.width = 320;
-        nCanvas.height = 68;
+        const measure = nCanvas.getContext("2d");
+        measure.font = "bold 24px sans-serif";
+        const textW = Math.min(300, Math.ceil(measure.measureText(cfg.name).width));
+        nCanvas.width = textW + 18;
+        nCanvas.height = 34;
         const nctx = nCanvas.getContext("2d");
         nctx.fillStyle = "rgba(15, 23, 42, 0.78)";
-        drawRoundedRectPath(nctx, 16, 10, 288, 46, 23);
+        drawRoundedRectPath(nctx, 0, 0, nCanvas.width, 34, 11);
         nctx.fill();
         nctx.fillStyle = "#ffffff";
         nctx.font = "bold 24px sans-serif";
         nctx.textAlign = "center";
         nctx.textBaseline = "middle";
-        nctx.fillText(cfg.name, 160, 33, 268);
+        nctx.fillText(cfg.name, nCanvas.width / 2, 18, textW);
         const nTex = new THREE.CanvasTexture(nCanvas);
-        const nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nTex, transparent: true }));
-        nameSprite.position.set(0, 2.38, 0);
-        nameSprite.scale.set(2.1, 0.45, 1);
+        nTex.minFilter = THREE.LinearFilter;
+        nTex.generateMipmaps = false;
+        nameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: nTex, transparent: true }));
+        nameSprite.position.set(0, NAME_Y, 0);
+        nameSprite.scale.set(nCanvas.width * 0.0066, 34 * 0.0066, 1);
         root.add(nameSprite);
       }
 
-      // Popup bong bóng chat phía trên đầu nhân vật (chữ 78px, chỉ tạo canvas khi cần nói)
+      // Popup bong bóng chat nằm hẳn phía trên bảng tên (chữ 39px, chỉ tạo canvas khi cần nói)
       const bubbleMat = new THREE.SpriteMaterial({ transparent: true, depthWrite: false, depthTest: false });
       const bubbleSprite = new THREE.Sprite(bubbleMat);
-      bubbleSprite.position.set(0, 4.45, 0);
+      bubbleSprite.position.set(0, NAME_Y, 0);
       bubbleSprite.scale.set(6.9, 3.45, 1);
+      // neo cùng điểm với bảng tên rồi đẩy lên theo màn hình: nhìn từ góc nào cũng không che tên
+      bubbleSprite.center.set(0.5, -0.058);
       bubbleSprite.renderOrder = 20;
       bubbleSprite.visible = false;
       root.add(bubbleSprite);
@@ -1579,26 +1614,26 @@
         if (clean !== currentBubbleMsg) {
           currentBubbleMsg = clean;
           bctx.clearRect(0, 0, 1024, 512);
-          bctx.font = "bold 78px sans-serif";
-          const lines = wrapSpeechBubbleLines(bctx, clean, 900, 4);
-          const lineH = 94;
-          const boxH = lines.length * lineH + 52;
-          const boxY = 454 - boxH;
-          const maxLineW = Math.max(...lines.map(l => bctx.measureText(l).width), 240);
-          const boxW = Math.min(1000, maxLineW + 90);
+          bctx.font = "bold 39px sans-serif";
+          const lines = wrapSpeechBubbleLines(bctx, clean, 450, 4);
+          const lineH = 47;
+          const boxH = lines.length * lineH + 28;
+          const boxY = 480 - boxH;
+          const maxLineW = Math.max(...lines.map(l => bctx.measureText(l).width), 110);
+          const boxW = Math.min(520, maxLineW + 48);
           const boxX = (1024 - boxW) * 0.5;
 
           bctx.fillStyle = "rgba(255, 255, 255, 0.96)";
-          drawRoundedRectPath(bctx, boxX, boxY, boxW, boxH, 54);
+          drawRoundedRectPath(bctx, boxX, boxY, boxW, boxH, 28);
           bctx.fill();
           bctx.strokeStyle = "#0284c7";
-          bctx.lineWidth = 10;
+          bctx.lineWidth = 5;
           bctx.stroke();
 
           // Đuôi tam giác hướng xuống đầu nhân vật
           bctx.beginPath();
-          bctx.moveTo(478, 450);
-          bctx.lineTo(546, 450);
+          bctx.moveTo(495, 478);
+          bctx.lineTo(529, 478);
           bctx.lineTo(512, 506);
           bctx.closePath();
           bctx.fill();
@@ -1606,7 +1641,7 @@
           bctx.fillStyle = "#0f172a";
           bctx.textAlign = "center";
           bctx.textBaseline = "middle";
-          lines.forEach((line, i) => bctx.fillText(line, 512, boxY + 26 + lineH * (i + 0.5), 960));
+          lines.forEach((line, i) => bctx.fillText(line, 512, boxY + 14 + lineH * (i + 0.5), 490));
           bubbleTex.needsUpdate = true;
         }
         bubbleSprite.visible = true;
@@ -1625,6 +1660,10 @@
         bubbleSprite,
         setSpeechBubble,
         animate(time, speedRatio, isRiding, posture = "stand") {
+          const lift = posture === "kneel" ? -0.2 : posture === "sit" ? -0.24 : isRiding ? 0.56
+            : posture === "skate" ? 0.16 : posture === "exercise" ? 0.18 : 0;
+          if (nameSprite) nameSprite.position.y = NAME_Y + lift;
+          bubbleSprite.position.y = NAME_Y + lift;
           if (ledMaterials.length > 0) {
             const blink = Math.sin(time * 14) > 0 ? 3.2 : 0.4;
             ledMaterials.forEach((m, idx) => {
@@ -2920,50 +2959,108 @@
       registerCircleCollider(x, z, 0.22);
     }
 
-    // ===== GƯƠNG MẶT TƯỢNG: khối đầu điêu khắc mượt (mũi, mắt, môi, cằm) =====
-    // dir = hướng đơn vị trên mặt cầu; trả về [x, y, z, độ sáng màu đá 0..1]
+    // ===== GƯƠNG MẶT TƯỢNG: khối đầu điêu khắc theo tỉ lệ người thật =====
+    // (nx, ny, nz) = hướng đơn vị trên mặt cầu; trả về [x, y, z, độ sáng màu đá 0..1]
     function sculptMaryHeadPoint(nx, ny, nz) {
       const g = (a, b) => Math.exp(-(a * a + b * b));
       const sm = (a, b, t) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+      const line = (dist, w) => Math.exp(-Math.pow(dist / w, 2));
+      const along = (pts, t) => { // nội suy mượt theo bảng [t, giá trị] tăng dần
+        if (t <= pts[0][0]) return pts[0][1];
+        for (let i = 1; i < pts.length; i++) {
+          if (t <= pts[i][0]) { const k = (t - pts[i - 1][0]) / (pts[i][0] - pts[i - 1][0]); return pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * k * k * (3 - 2 * k); }
+        }
+        return pts[pts.length - 1][1];
+      };
       const R = 0.34, u = nx, v = ny, au = Math.abs(u);
-      // dáng mặt trái xoan, cằm thon
       const low = Math.max(0, -v);
-      let x = nx * R * 0.87 * (1 - 0.30 * Math.pow(low, 2.1));
+      // dáng mặt trái xoan, hàm thon dần về cằm
+      let x = nx * R * 0.87 * (1 - 0.31 * Math.pow(low, 2.0));
       let y = ny * R * 1.15;
-      let z = nz * R * (nz > 0 ? 0.90 - 0.04 * low * low : 0.97);
+      let z = nz * R * (nz > 0 ? 0.91 - 0.05 * low * low : 0.97);
       let shade = 1;
-      const front = sm(0.25, 0.6, nz);
+      const front = sm(0.2, 0.55, nz);
       if (front > 0) {
         let d = 0;
-        d -= 0.040 * g((au - 0.31) / 0.15, (v - 0.06) / 0.10);              // hốc mắt
-        d += 0.024 * g((au - 0.30) / 0.10, (v - 0.035) / 0.055);            // mí mắt
-        d += 0.016 * g((au - 0.29) / 0.21, (v - 0.21) / 0.06);              // cung mày
-        const bridge = sm(-0.27, -0.17, v) * (1 - sm(0.02, 0.24, v));
-        d += bridge * (0.022 + 0.036 * Math.max(0, Math.min(1, (0.12 - v) / 0.32))) * Math.exp(-Math.pow(u / (0.062 + 0.02 * low), 2)); // sống mũi
-        d += 0.011 * g((au - 0.078) / 0.05, (v + 0.20) / 0.04);             // cánh mũi
-        d += 0.022 * g(u / 0.14, (v + 0.385) / 0.032);                      // môi trên
-        d += 0.024 * g(u / 0.11, (v + 0.475) / 0.036);                      // môi dưới
-        d -= 0.014 * g(u / 0.17, (v + 0.43) / 0.014);                       // khe môi
-        d += 0.020 * g(u / 0.17, (v + 0.70) / 0.11);                        // cằm
-        d += 0.010 * g((au - 0.45) / 0.2, (v + 0.18) / 0.2);                // gò má
+        d += 0.010 * g(u / 0.45, (v - 0.34) / 0.22);                                  // trán
+        d += 0.014 * g((au - 0.50) / 0.17, (v + 0.17) / 0.15);                        // gò má
+        // ---- lông mày & hốc mắt ----
+        const bd = au - 0.30, browV = 0.135 + 0.038 * (1 - Math.pow(bd / 0.22, 2));
+        const browFade = bd < 0 ? 1 - sm(0.07, 0.24, -bd) : 1 - sm(0.17, 0.25, bd);
+        d += 0.013 * line(v - browV, 0.055) * browFade;
+        d -= 0.027 * g((au - 0.31) / 0.18, (v - 0.025) / 0.100);
+        // ---- mắt: nhãn cầu, hai mí, tròng mắt ----
+        const ed = (au - 0.30) / 0.148, inEye = Math.max(0, 1 - ed * ed);
+        const upV = -0.018 + 0.055 * Math.pow(inEye, 0.8) + 0.006 * ed;
+        const loV = -0.018 - 0.028 * Math.pow(inEye, 0.9) + 0.006 * ed;
+        d += 0.027 * g((au - 0.295) / 0.115, (v + 0.008) / 0.062);                    // khối nhãn cầu
+        const eyeFade = 1 - sm(0.92, 1.18, Math.abs(ed));
+        d += 0.0095 * line(v - (upV + 0.016), 0.017) * eyeFade;                       // bờ mí trên
+        d += 0.0050 * line(v - (loV - 0.013), 0.013) * eyeFade;                       // bờ mí dưới
+        d -= 0.0035 * line(v - (upV + 0.047), 0.011) * eyeFade;                       // nếp mí
+        const open = Math.abs(ed) < 1 ? sm(-0.008, 0.008, v - loV) * sm(-0.008, 0.008, upV - v) : 0;
+        d -= 0.0070 * open;
+        // ---- mũi thẳng, đầu mũi nhỏ, hai cánh mũi ----
+        const ridge = along([[-0.385, 0], [-0.345, 0.030], [-0.285, 0.074], [-0.235, 0.064], [-0.12, 0.043], [0.02, 0.020], [0.12, 0.006], [0.22, 0]], v);
+        const ridgeW = along([[-0.35, 0.088], [-0.27, 0.074], [-0.12, 0.056], [0.1, 0.075]], v);
+        d += ridge * Math.exp(-Math.pow(u / ridgeW, 2));
+        d += 0.026 * g((au - 0.098) / 0.047, (v + 0.296) / 0.042);                    // cánh mũi
+        d -= 0.006 * g((au - 0.158) / 0.028, (v + 0.288) / 0.055);                    // rãnh cánh mũi
+        d -= 0.012 * g((au - 0.058) / 0.030, (v + 0.348) / 0.016);                    // lỗ mũi
+        // ---- nhân trung & đôi môi ----
+        d += 0.018 * g(u / 0.27, (v + 0.50) / 0.14);                                  // khối quanh miệng
+        d += 0.0022 * g((au - 0.040) / 0.022, (v + 0.425) / 0.040) - 0.0018 * g(u / 0.024, (v + 0.425) / 0.040);
+        const MW = 0.215, mt = au / MW, inM = Math.max(0, 1 - mt * mt);
+        const mid = -0.515 + 0.021 * Math.pow(Math.min(1, mt), 2.4) - 0.006 * line(u, 0.045);           // khe môi, khóe hơi cong lên
+        const top = mid + 0.055 * Math.pow(inM, 0.75) - 0.011 * line(u, 0.040) * inM + 0.003 * line(au - 0.05, 0.036); // viền chữ M
+        const bot = mid - 0.064 * Math.pow(inM, 0.65);
+        
+        if (mt < 1) {
+          if (v >= mid && v <= top) { const k = (v - mid) / Math.max(0.001, top - mid); d += 0.014 * Math.max(0, Math.sin(Math.PI * Math.pow(k, 1.7))) * Math.sqrt(inM); }
+          else if (v < mid && v >= bot) { const k = (mid - v) / Math.max(0.001, mid - bot); d += 0.017 * Math.max(0, Math.sin(Math.PI * Math.pow(k, 0.85))) * Math.sqrt(inM); }
+        }
+        const slit = line(v - mid, 0.013) * (1 - sm(0.92, 1.12, mt));
+        d -= 0.0025 * slit;
+        d -= 0.007 * g((au - 0.235) / 0.026, (v + 0.498) / 0.022);                    // lúm khóe miệng
+        // ---- cằm ----
+        d -= 0.011 * g(u / 0.15, (v + 0.630) / 0.034);
+        d += 0.027 * g(u / 0.16, (v + 0.745) / 0.085);
         z += d * front;
 
-        // nét chạm trên đá: chân mày, đường mí, tròng mắt, môi
-        const line = (dist, w) => Math.exp(-Math.pow(dist / w, 2));
-        const du = au - 0.30;
-        if (Math.abs(du) < 0.2) shade -= 0.18 * line(v - (0.205 - 1.3 * du * du), 0.017) * (1 - sm(0.13, 0.2, Math.abs(du)));
-        if (Math.abs(du) < 0.14) {
-          const fade = 1 - sm(0.10, 0.14, Math.abs(du));
-          shade -= 0.48 * line(v - (0.072 - 2.6 * du * du), 0.013) * fade;   // mí trên
-          shade -= 0.22 * line(v - (0.002 + 1.4 * du * du), 0.011) * fade;   // mí dưới
-          shade -= 0.34 * g((au - 0.29) / 0.036, (v - 0.045) / 0.026);        // tròng mắt nhìn lên
-        }
-        shade -= 0.34 * line(v - (-0.428 + 0.35 * u * u), 0.012) * (1 - sm(0.13, 0.19, au)); // đường môi
-        shade -= 0.10 * (g(u / 0.13, (v + 0.39) / 0.03) + g(u / 0.1, (v + 0.475) / 0.032));
-        shade -= 0.18 * g((au - 0.075) / 0.028, (v + 0.235) / 0.016);        // lỗ mũi
+        // ---- sắc đá: bóng đổ chạm khắc ----
+        shade -= 0.16 * line(v - browV - 0.004, 0.015) * browFade;                    // chân mày
+        shade -= 0.10 * g((au - 0.25) / 0.13, (v - 0.075) / 0.040);                   // bóng dưới cung mày
+        shade -= 0.50 * line(v - upV, 0.010) * eyeFade;                              // viền mi trên
+        shade -= 0.26 * line(v - loV, 0.009) * eyeFade;                              // viền mi dưới
+        shade -= 0.13 * line(v - (upV + 0.047), 0.008) * eyeFade;                     // nếp mí
+        shade -= 0.05 * open;
+        const ir = Math.hypot((au - 0.287) / 0.047, (v - 0.006) / 0.036);
+        shade -= open * (0.30 * (1 - sm(0.8, 1.05, ir)) + 0.22 * (1 - sm(0.3, 0.5, ir)));   // tròng & con ngươi nhìn lên
+        shade += open * 0.30 * g((au - 0.272) / 0.011, (v - 0.019) / 0.009);          // điểm sáng
+        shade -= 0.035 * g((au - 0.11) / 0.055, (v + 0.05) / 0.09);                   // bóng hai bên sống mũi
+        shade -= 0.12 * line(Math.hypot((au - 0.098) / 1.15, v + 0.296) - 0.052, 0.010) * sm(0.075, 0.12, au); // viền cánh mũi
+        shade -= 0.38 * g((au - 0.057) / 0.026, (v + 0.345) / 0.012);                 // lỗ mũi
+        shade -= 0.08 * g(u / 0.09, (v + 0.378) / 0.018);                             // bóng dưới mũi
+        const lip = (1 - sm(0.88, 1.04, mt)) * sm(bot - 0.012, bot + 0.012, v) * (1 - sm(top - 0.012, top + 0.012, v));
+        shade -= 0.17 * lip;
+        shade -= 0.10 * lip * sm(mid - 0.006, mid + 0.006, v);                      // môi trên đậm hơn                                                          // môi đậm hơn da đá
+        shade -= 0.36 * slit;
+        shade -= 0.12 * g(u / 0.12, (v + 0.605) / 0.022);                             // bóng dưới môi
+        shade -= 0.06 * g(u / 0.30, (v + 0.93) / 0.07);                               // bóng dưới cằm
         shade = 1 - (1 - shade) * front;
       }
-      return [x, y, z, Math.max(0.35, Math.min(1, shade))];
+      return [x, y, z, Math.max(0.34, Math.min(1, shade))];
+    }
+
+    // lưới đầu: dồn điểm lưới về phía khuôn mặt để đường nét sắc sảo
+    function sculptMarySphereGrid(fn) {
+      return (a, b) => {
+        let s = (a - 0.25) * Math.PI * 2;
+        if (s > Math.PI) s -= Math.PI * 2;
+        const ph = Math.PI / 2 + s - 0.62 * Math.sin(s);
+        const th = b * Math.PI + 0.09 * Math.sin(b * Math.PI * 2);
+        return fn(-Math.cos(ph) * Math.sin(th), Math.cos(th), Math.sin(ph) * Math.sin(th));
+      };
     }
 
     // tóc rẽ ngôi giữa: lớp vỏ quanh đầu, chừa khuôn mặt hình trái xoan
@@ -2972,7 +3069,7 @@
       const part = 0.05 * Math.exp(-Math.pow(nx / 0.07, 2));
       const oval = Math.pow(nx / 0.70, 2) + Math.pow((ny + 0.16 + part * 0.4) / (0.76 + part * 0.5), 2);
       let outside = nz > 0 ? Math.max(0, Math.min(1, (oval - 0.94) / 0.16)) : 1;
-      outside *= Math.max(0, Math.min(1, (ny + 0.62) / 0.35)); // không có tóc dưới cằm
+      outside *= Math.max(0, Math.min(1, (ny + 0.80) / 0.62)); // không có tóc dưới cằm
       const wave = Math.sin(Math.abs(nx) * 34 + ny * 9) * 0.5 + 0.5;
       const k = 0.955 + outside * (0.095 + 0.022 * wave - part * 0.5);
       return [p[0] * k, p[1] * k, p[2] * k, 0.74 + 0.16 * wave];
@@ -3063,14 +3160,15 @@
         const pos = geo.attributes.position;
         for (let i = 0; i < pos.count; i++) {
           const vx = pos.getX(i), vy = pos.getY(i), vz = pos.getZ(i);
-          const f = 1 + folds * Math.sin(Math.atan2(vx, vz) * 13) * Math.max(0, 1 - vy / 4.2);
+          const ang = Math.atan2(vx, vz);
+          const f = 1 + folds * (0.72 * Math.sin(ang * 13) + 0.42 * Math.sin(ang * 7 + vy * 1.9)) * Math.max(0, 1 - vy / 4.2);
           pos.setX(i, vx * f);
           pos.setZ(i, vz * f * 0.78);
         }
         geo.computeVertexNormals();
         return geo;
       };
-      addPart(fig, lathe([[0.02, 0.1], [1.12, 0.18], [0.96, 0.7], [0.76, 1.7], [0.6, 2.7], [0.5, 3.15], [0.58, 3.7], [0.66, 4.15], [0.45, 4.5], [0.18, 4.68]], 52, 0, Math.PI * 2, 0.09), marble, 0, 0, 0, true);
+      addPart(fig, lathe([[0.02, 0.1], [1.12, 0.18], [0.96, 0.7], [0.76, 1.7], [0.6, 2.7], [0.5, 3.15], [0.58, 3.7], [0.66, 4.15], [0.45, 4.5], [0.18, 4.68]], 104, 0, Math.PI * 2, 0.09), marble, 0, 0, 0, true);
       // áo choàng và khăn che đầu phủ phía sau
       addPart(fig, lathe([[1.12, 0.55], [1.02, 1.6], [0.92, 2.8], [0.9, 3.7], [0.76, 4.3], [0.5, 4.55]], 40, Math.PI * 0.34, Math.PI * 1.32, 0.05), marbleShade, 0, 0, -0.03, true);
       // viền áo dọc phía trước
@@ -3090,7 +3188,23 @@
       [-1, 1].forEach(s => {
         limb(fig, [s * 0.52, 4.25, 0], [s * 0.7, 3.38, 0.28], 0.2, 0.24, marble);
         limb(fig, [s * 0.7, 3.38, 0.28], [s * 0.3, 3.75, 0.74], 0.26, 0.13, marble);
-        addPart(fig, new THREE.SphereGeometry(0.13, 12, 10), marble, s * 0.25, 3.8, 0.8).scale.set(0.85, 1.25, 1);
+        const onGlobe = (d, r = 0.322) => { const k = r / Math.hypot(d[0], d[1], d[2]); return [d[0] * k, 3.95 + d[1] * k, 0.86 + d[2] * k]; };
+        const palmDir = [s * 0.84, -0.52, -0.14];
+        const palm = onGlobe(palmDir, 0.34);
+        limb(fig, [s * 0.34, 3.72, 0.7], palm, 0.085, 0.07, marble);
+        addPart(fig, new THREE.SphereGeometry(0.088, 14, 10), marble, palm[0], palm[1], palm[2], true).scale.set(0.8, 1.05, 1);
+        [[0.62, -0.1, 0.78], [0.5, -0.42, 0.76], [0.42, -0.7, 0.58], [0.34, -0.9, 0.28], [0.8, 0.46, 0.36]].forEach((tip, f) => {
+          const tipDir = [s * tip[0], tip[1], tip[2]];
+          let prev = palm;
+          for (let k = 1; k <= 3; k++) {
+            const u = k / 3 * (f === 4 ? 0.82 : 1);
+            const next = onGlobe([0, 1, 2].map(n => palmDir[n] * (1 - u) + tipDir[n] * u));
+            const r0 = 0.036 - (k - 1) * 0.007, r1 = 0.036 - k * 0.007;
+            limb(fig, prev, next, r0, r1, marble);
+            addPart(fig, new THREE.SphereGeometry(r1, 8, 6), marble, next[0], next[1], next[2]);
+            prev = next;
+          }
+        });
       });
       // quả địa cầu có thánh giá trên tay
       addPart(fig, new THREE.SphereGeometry(0.3, 22, 18), marble, 0, 3.95, 0.86, true);
@@ -3103,14 +3217,10 @@
       const head = new THREE.Group();
       head.position.set(0, 5.22, 0.09);
       head.rotation.x = -0.1; // hơi ngước mắt nhìn lên
-      head.scale.setScalar(1.08);
+      head.scale.setScalar(1.15);
       fig.add(head);
-      const onSphere = fn => (a, b) => {
-        const ph = a * Math.PI * 2, th = b * Math.PI;
-        return fn(-Math.cos(ph) * Math.sin(th), Math.cos(th), Math.sin(ph) * Math.sin(th));
-      };
-      head.add(buildSculptMesh(160, 120, onSphere(sculptMaryHeadPoint), sculptMat(0.06)));
-      head.add(buildSculptMesh(120, 90, onSphere(sculptMaryHairPoint), sculptMat(0.04)));
+      head.add(buildSculptMesh(220, 200, sculptMarySphereGrid(sculptMaryHeadPoint), sculptMat(0.02)));
+      head.add(buildSculptMesh(150, 110, sculptMarySphereGrid(sculptMaryHairPoint), sculptMat(0.03)));
       head.add(buildSculptMesh(72, 48, sculptMaryVeilPoint, sculptMat(0.08)));
       [-1, 1].forEach(s => { // lọn tóc buông xuống vai
         limb(head, [s * 0.265, -0.02, 0.1], [s * 0.235, -0.36, 0.14], 0.06, 0.075, marbleShade);
@@ -3118,26 +3228,26 @@
       });
       // đôi chân
       // ===== chân Đức Mẹ đạp đầu con rắn =====
-      const snakeMat = stdMat("#3f6212", 0.5);
-      const snakeSpot = stdMat("#bef264", 0.55);
-      const snakeBelly = stdMat("#d9f99d", 0.6);
       addPart(fig, new THREE.SphereGeometry(0.62, 18, 12), marbleShade, 0.05, -0.02, 0.98).scale.set(1.75, 0.52, 1.15); // mây đỡ phía trước
       const snakePath = new THREE.CatmullRomCurve3([
         [-1.12, 0.3, -0.15], [-1.2, 0.34, 0.5], [-0.98, 0.37, 1.05], [-0.56, 0.4, 1.4],
         [-0.12, 0.41, 1.2], [0.1, 0.42, 1.42], [0.36, 0.42, 1.16]
       ].map(p => new THREE.Vector3(p[0], p[1], p[2])));
-      const snakePts = snakePath.getPoints(54);
-      snakePts.forEach((p, i) => { // thân rắn thon dần về đuôi, có đốm
+      // con rắn tạc cùng một khối đá trắng với tượng
+      const snakePts = snakePath.getPoints(130);
+      snakePts.forEach((p, i) => { // thân rắn thon dần về đuôi, có khía vảy chạm nổi
         const u = i / (snakePts.length - 1);
-        const r = 0.035 + 0.085 * Math.min(1, u * 2.2) * (1 - 0.15 * u);
-        const seg = addPart(fig, new THREE.SphereGeometry(r, 10, 8), i % 6 === 3 ? snakeSpot : snakeMat, p.x, p.y, p.z, true);
-        seg.scale.y = 0.85;
-        if (i % 3 === 0) addPart(fig, new THREE.SphereGeometry(r * 0.7, 8, 6), snakeBelly, p.x, p.y - r * 0.55, p.z);
+        const r = (0.035 + 0.09 * Math.min(1, u * 2.2) * (1 - 0.15 * u)) * (i % 4 === 0 ? 0.93 : 1);
+        addPart(fig, new THREE.SphereGeometry(r, 12, 10), marble, p.x, p.y, p.z, true).scale.y = 0.85;
+        if (i % 3 === 0) addPart(fig, new THREE.SphereGeometry(r * 0.72, 8, 6), marbleShade, p.x, p.y - r * 0.52, p.z);
       });
-      const snakeHead = addPart(fig, new THREE.SphereGeometry(0.13, 14, 10), snakeMat, 0.36, 0.45, 1.14, true); // đầu rắn bị đạp
-      snakeHead.scale.set(1.25, 0.6, 1.55);
-      [-1, 1].forEach(sx => addPart(fig, new THREE.SphereGeometry(0.02, 8, 6), stdMat("#111827", 0.3), 0.36 + sx * 0.08, 0.5, 1.26));
-      addBlock(fig, 0.012, 0.012, 0.16, stdMat("#dc2626", 0.5), 0.36, 0.44, 1.36); // lưỡi rắn
+      const snakeHead = addPart(fig, new THREE.SphereGeometry(0.13, 18, 14), marble, 0.36, 0.45, 1.14, true); // đầu rắn bị đạp
+      snakeHead.scale.set(1.25, 0.62, 1.6);
+      addPart(fig, new THREE.SphereGeometry(0.1, 14, 10), marbleShade, 0.36, 0.405, 1.17).scale.set(1.2, 0.4, 1.5); // hàm dưới
+      [-1, 1].forEach(sx => {
+        addPart(fig, new THREE.SphereGeometry(0.022, 10, 8), featureMat, 0.36 + sx * 0.085, 0.495, 1.27);
+        limb(fig, [0.36, 0.425, 1.35], [0.36 + sx * 0.045, 0.415, 1.45], 0.01, 0.003, marbleShade); // lưỡi chẻ đôi
+      });
       // chân phải đạp lên đầu rắn, chân trái đặt trên mây
       const mkFoot = (fx, fy, fz, tilt) => {
         const foot = new THREE.Group();
@@ -3657,11 +3767,8 @@
         roughness: 0.12
       });
       const helipadDeckMat = new THREE.MeshStandardMaterial({
-        color: "#f8fafc",
-        emissive: "#38bdf8",
-        emissiveIntensity: 0.35,
-        metalness: 0.45,
-        roughness: 0.22
+        color: "#bae6fd", roughness: 0.04, metalness: 0.25,
+        transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide
       });
 
       const bitexcoGroup = new THREE.Group();
@@ -4550,8 +4657,63 @@
       buildParkFitnessZone();
     }
 
+    // ===== CỬA GỖ VÒM LỐI RA NHÀ THỜ =====
+    const slidingDoors = []; // mọi cửa tự mở: nhà thờ, sảnh, thang máy
+    let cathedralExitLeaves = [];
+    function buildCathedralExitDoor(parent, z) {
+      const std = (c, r = 0.6, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
+      const box = (par, w, h, d, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); par.add(m); return m; };
+      const wall = std("#e7dcc8", 0.72), stone = std("#bfa888", 0.7), wood = std("#6b3f22", 0.55), woodDark = std("#4a2a15", 0.6), brass = std("#fbbf24", 0.3, { metalness: 0.7 });
+      // tường mặt tiền phía trong
+      [-1, 1].forEach(s => box(parent, 13.4, 18, 0.8, wall, s * 9.4, 9, z + 0.5));
+      box(parent, 5.4, 11.2, 0.8, wall, 0, 12.4, z + 0.5);
+
+      const G = new THREE.Group(); // mặt cửa quay vào trong lòng nhà thờ
+      G.position.set(0, 0, z);
+      G.rotation.y = Math.PI;
+      parent.add(G);
+      box(G, 5.4, 6.8, 0.1, wall, 0, 3.4, -0.3);
+      box(G, 4.4, 4.4, 0.06, std("#e0f2fe", 0.6, { emissive: "#bae6fd", emissiveIntensity: 0.7 }), 0, 2.2, -0.2); // trời sáng bên ngoài
+      const cols = ["#f43f5e", "#f59e0b", "#3b82f6", "#10b981", "#8b5cf6", "#f59e0b"];
+      cols.forEach((c, i) => { // kính màu vòm cửa
+        const pane = new THREE.Mesh(new THREE.CircleGeometry(2.2, 8, i * Math.PI / 6, Math.PI / 6), std(c, 0.3, { emissive: c, emissiveIntensity: 0.55 }));
+        pane.position.set(0, 4.4, -0.18);
+        G.add(pane);
+        const bar = box(G, 0.07, 2.2, 0.08, woodDark, Math.cos(i * Math.PI / 6) * 1.1, 4.4 + Math.sin(i * Math.PI / 6) * 1.1, -0.1);
+        bar.rotation.z = i * Math.PI / 6 - Math.PI / 2;
+      });
+      [2.38, 2.75].forEach((r, i) => {
+        const arch = new THREE.Mesh(new THREE.TorusGeometry(r, 0.18, 10, 40, Math.PI), i ? wall : stone);
+        arch.position.set(0, 4.4, 0.05);
+        G.add(arch);
+        [-1, 1].forEach(s => box(G, 0.36, 4.4, 0.4, i ? wall : stone, s * r, 2.2, 0.05));
+      });
+      box(G, 4.5, 0.18, 0.3, stone, 0, 4.42, 0.05);
+      cathedralExitLeaves = [-1, 1].map(side => {
+        const pivot = new THREE.Group();
+        pivot.position.set(side * 2.18, 0, 0.08);
+        G.add(pivot);
+        const cx = -side * 1.08;
+        box(pivot, 2.14, 4.3, 0.14, wood, cx, 2.17, 0);
+        [0.95, 2.25, 3.55].forEach(py => box(pivot, 1.6, 0.95, 0.06, woodDark, cx, py, 0.09));
+        [0.35, 3.95].forEach(py => box(pivot, 2.0, 0.09, 0.07, brass, cx, py, 0.1));
+        const knob = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 8, 18), brass);
+        knob.position.set(-side * 1.9, 1.65, 0.16);
+        pivot.add(knob);
+        return { pivot, side };
+      });
+      box(G, 5.0, 0.03, 1.5, std("#15803d", 0.85), 0, 0.04, 1.2);
+      addSign(G, "LỐI RA", "EXIT", 4.2, 1.2, 0, 8.0, 0.2, 0, "#15803d", "#ffffff", "#bbf7d0");
+      let open = 0;
+      slidingDoors.push({
+        G, w: 4.4, leaves: [], get open() { return open; },
+        set open(v) { open = v; cathedralExitLeaves.forEach(({ pivot, side }) => { pivot.rotation.y = side * 1.2 * v; }); },
+        active: () => gameState.inCathedral
+      });
+    }
+
     function buildCathedralInterior() {
-      addSign(cathedralInteriorGroup, "LỐI RA", "EXIT", 4.2, 1.3, 0, 5.4, 24.2, Math.PI, "#15803d", "#ffffff", "#bbf7d0");
+      buildCathedralExitDoor(cathedralInteriorGroup, 24.6);
       const wallCream = new THREE.MeshStandardMaterial({ color: "#e7dcc8", roughness: 0.72 });
       const lightGrayCurtain = new THREE.MeshStandardMaterial({ color: "#d1d5db", roughness: 0.72 });
       const goldTrimMat = new THREE.MeshStandardMaterial({ color: "#facc15", metalness: 0.65, roughness: 0.28 });
@@ -5393,6 +5555,29 @@
       window.__resetJoy = () => resetJoy(null);
     }
 
+    // nhận diện màn hình cảm ứng (iPad đời mới tự xưng là máy tính nên phải dò điểm chạm)
+    const markTouchDevice = () => document.body.classList.add("is-touch");
+    if ((navigator.maxTouchPoints || 0) > 0 || "ontouchstart" in window ||
+        (window.matchMedia && window.matchMedia("(pointer: coarse)").matches)) markTouchDevice();
+    window.addEventListener("touchstart", markTouchDevice, { passive: true, once: true });
+    document.addEventListener("gesturestart", e => e.preventDefault()); // Safari: không phóng to cả trang
+    if (joyZone) joyZone.addEventListener("touchstart", e => e.preventDefault(), { passive: false });
+    const runBtn = document.getElementById("btn-run");
+    if (runBtn) {
+      let runPointerId = null;
+      const stopRun = e => {
+        if (e && e.pointerId !== runPointerId) return;
+        runPointerId = null; keys["shift"] = false; runBtn.classList.remove("active");
+      };
+      runBtn.addEventListener("pointerdown", e => {
+        e.preventDefault(); e.stopPropagation();
+        runPointerId = e.pointerId; keys["shift"] = true; runBtn.classList.add("active");
+        try { runBtn.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+      ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => runBtn.addEventListener(n, stopRun));
+      window.addEventListener("blur", () => stopRun(null));
+    }
+
     let camYaw = 0, camPitch = 0.34, camDist = 11.5;
     const CAM_PITCH_MIN = -1.05; // kéo màn hình lên để ngước nhìn đỉnh tháp
     let orbitPointerId = null, lastPointerX = 0, lastPointerY = 0;
@@ -5538,6 +5723,7 @@
     const modalBody = document.getElementById("modal-body");
 
     function openModal(title, htmlContent) {
+      gameState.guideOpen = false;
       modalTitle.textContent = title;
       modalBody.innerHTML = htmlContent;
       modalOverlay.classList.remove("hidden");
@@ -5547,7 +5733,89 @@
     function closeModal() {
       modalOverlay.classList.add("hidden");
       sound.playPop();
+      if (gameState.guideOpen) {
+        gameState.guideOpen = false;
+        if (!gameState.guideSeen) {
+          gameState.guideSeen = true;
+          showToast(gameState.lang === "en" ? "Tap 📖 Guide in the menu to read it again." : "Cần xem lại, bấm 📖 Hướng Dẫn trong menu nhé.", "📖");
+        }
+      }
     }
+
+    // ===== BẢNG CHÀO MỪNG & HƯỚNG DẪN =====
+    window.openGuideModal = function () {
+      const en = gameState.lang === "en";
+      const L = (vi, e) => en ? e : vi;
+      const card = (cls, title, rows) => `
+        <div class="p-3 rounded-2xl border ${cls} space-y-1">
+          <div class="font-black text-xs text-slate-900">${title}</div>
+          <ul class="list-disc pl-4 space-y-1 text-xs leading-relaxed text-slate-800">${rows.map(r => `<li>${r}</li>`).join("")}</ul>
+        </div>`;
+      openModal(L("👋 Chào mừng đến Sai Gon Chill", "👋 Welcome to Sai Gon Chill"), `
+        <div class="space-y-3" style="user-select:none">
+          <div class="flex justify-end gap-1.5">
+            <button type="button" onclick="setGuideLang('vi')" class="pt-btn px-2.5 py-1 rounded-xl text-xs font-black ${!en ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700"}">🇻🇳 Tiếng Việt</button>
+            <button type="button" onclick="setGuideLang('en')" class="pt-btn px-2.5 py-1 rounded-xl text-xs font-black ${en ? "bg-sky-600 text-white" : "bg-slate-100 text-slate-700"}">🇺🇸 English</button>
+          </div>
+
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-amber-100 to-rose-100 border border-amber-200 text-xs sm:text-sm leading-relaxed text-slate-900 space-y-1.5">
+            <div class="font-black">${L("Chào bạn, mừng bạn trở về với Sài Gòn! 🌆", "Hello, and welcome back to Saigon! 🌆")}</div>
+            <p>${L("Đây là nơi để <b>gặp gỡ bên ly cà phê</b>, <b>thả cần câu cá</b>, <b>chia sẻ những câu chuyện</b> của nhau và dạo lại những góc phố thân quen.", "This is a place to <b>meet over coffee</b>, <b>go fishing</b>, <b>share your stories</b>, and stroll through familiar street corners.")}</p>
+            <p class="font-black text-rose-700">${L("Và để không quên Sài Gòn. ❤️", "And so that we never forget Saigon. ❤️")}</p>
+          </div>
+
+          ${card("bg-cyan-50 border-cyan-200", L("⚡ Thanh năng lượng", "⚡ Energy bar"), [
+            L("Thanh <b>⚡ Năng Lượng</b> ở góc trên bên trái giảm dần khi bạn di chuyển.", "The <b>⚡ Energy</b> bar at the top left goes down as you move."),
+            L("Còn từ <b>25% trở xuống</b> bạn bị mệt và đi chậm khoảng một nửa.", "At <b>25% or lower</b> you get tired and move at about half speed."),
+            L("Hồi lại: <b>uống cà phê, trà, ăn vặt</b> (+20% đến +45%) hoặc <b>ngồi ghế nghỉ</b> (+8%, rồi hồi dần khi đang ngồi).", "Recharge: <b>have coffee, tea, or a snack</b> (+20% to +45%) or <b>sit on a seat</b> (+8%, then it keeps filling while you sit)."),
+            L("Đủ năng lượng thì đi nhanh bình thường; <b>giữ Shift</b> (máy tính) hoặc nút <b>🏃 Chạy</b> (iPad, điện thoại) để đi nhanh hơn.", "With enough energy you move at normal speed; <b>hold Shift</b> (computer) or the <b>🏃 Run</b> button (iPad, phone) to go faster.")
+          ])}
+
+          ${card("bg-amber-50 border-amber-200", L("🪙 Cách kiếm Xu và tiêu Xu", "🪙 How to earn and spend Xu"), [
+            L("<b>Nhặt rác</b> trong công viên, trên phố: +15 Xu mỗi lần.", "<b>Pick up litter</b> in the parks and streets: +15 Xu each."),
+            L("<b>Lần chuỗi Mân Côi</b>: +4 Xu mỗi kinh, thưởng thêm +40 Xu khi trọn một Sự.", "<b>Pray the Rosary</b>: +4 Xu per prayer, plus a +40 Xu bonus for each completed decade."),
+            L("<b>Tập thể dục</b> ở Công viên 30/4: +5 Xu • <b>Dạo cầu Hồ Con Rùa</b>: +10 Xu • <b>Tham quan Thủ Đức</b>: +15 Xu.", "<b>Work out</b> at 30/4 Park: +5 Xu • <b>Walk the Turtle Lake skywalk</b>: +10 Xu • <b>Visit Thu Duc City</b>: +15 Xu."),
+            L("<b>Câu cá rồi bán</b> trong <b>🎒 Túi Đồ</b>. Cá càng hiếm bán càng được nhiều Xu.", "<b>Catch fish and sell them</b> in <b>🎒 Bag</b>. Rarer fish are worth more Xu."),
+            L("Dùng Xu để mua <b>cà phê, đồ ăn vặt</b> (12–22 Xu), <b>thú cưng</b> và <b>cần câu</b> tại các quán trên phố đi bộ.", "Spend Xu on <b>coffee and snacks</b> (12–22 Xu), <b>pets</b>, and <b>fishing rods</b> at the shops on the walking street.")
+          ])}
+
+          ${card("bg-indigo-50 border-indigo-200", L("🙏 Cầu nguyện", "🙏 Prayer"), [
+            L("Đến <b>Đài Đức Mẹ Hòa Bình</b> (trước Nhà thờ Đức Bà) rồi bấm nút vàng <b>🕊️ Đài Đức Mẹ</b>.", "Go to the <b>Our Lady of Peace statue</b> (in front of the Cathedral) and tap the yellow <b>🕊️ Our Lady Statue</b> button."),
+            L("Chọn tiếng Việt hoặc tiếng Anh, chọn <b>quỳ</b> hoặc <b>ngồi</b>, đọc Kinh Lạy Cha, Kính Mừng, Sáng Danh.", "Pick Vietnamese or English, choose to <b>kneel</b> or <b>sit</b>, and read the Our Father, Hail Mary, and Glory Be."),
+            L("Chọn <b>📿 Lần Chuỗi Mân Côi</b>, suy ngắm các Mầu Nhiệm; sau mỗi 10 giây bấm sang kinh kế tiếp.", "Choose <b>📿 Pray Full Rosary</b> and meditate on the Mysteries; move to the next prayer every 10 seconds.")
+          ])}
+
+          ${card("bg-sky-50 border-sky-200", L("🎣 Câu cá", "🎣 Fishing"), [
+            L("Mua cần ở <b>Tiệm Cần Câu</b> trên phố đi bộ (cần thường 180 Xu • cần máy 550 Xu).", "Buy a rod at the <b>Fishing Tackle Shop</b> on the walking street (standard 180 Xu • pro reel 550 Xu)."),
+            L("Đến <b>Bờ kè Bến Bạch Đằng</b> hoặc <b>cầu đi bộ Hồ Con Rùa</b>, bấm <b>🎣 Câu Cá</b> (cần ít nhất 8% năng lượng).", "Go to the <b>Bach Dang embankment</b> or the <b>Turtle Lake skywalk</b> and tap <b>🎣 Fish</b> (you need at least 8% energy)."),
+            L("Chờ cá cắn câu, thanh nhịp hiện ra: bấm <b>GIẬT CẦN</b> đúng lúc vạch vàng nằm trong <b>vùng xanh</b>.", "Wait for a bite. When the timing bar appears, tap <b>YANK ROD</b> while the yellow marker is in the <b>green zone</b>."),
+            L("Mở <b>🎒 Túi Đồ</b> để bán cá lấy Xu.", "Open <b>🎒 Bag</b> to sell your fish for Xu.")
+          ])}
+
+          ${card("bg-emerald-50 border-emerald-200", L("🚲 Phương tiện và di chuyển", "🚲 Vehicles and controls"), [
+            L("Trong menu bên phải, bấm <b>🚲 Xe Đạp</b> hoặc <b>🛹 Ván Trượt</b> để đi nhanh hơn; bấm lần nữa để xuống.", "In the right-side menu, tap <b>🚲 Bike</b> or <b>🛹 Skateboard</b> to move faster; tap again to get off."),
+            L("Khi vào nhà thờ, vào sảnh hoặc ngồi nghỉ, bạn tự động xuống xe.", "You get off automatically when you enter the cathedral or a lobby, or when you sit down."),
+            L("<b>iPad, điện thoại</b>: cần điều khiển tròn bên trái để đi, vuốt màn hình để xoay nhìn, chụm hai ngón để phóng to, thu nhỏ.", "<b>iPad and phone</b>: use the round joystick on the left to move, swipe the screen to look around, and pinch to zoom."),
+            L("<b>Máy tính</b>: phím W A S D để đi, phím mũi tên hoặc Q E để xoay, kéo chuột để nhìn, lăn chuột để zoom.", "<b>Computer</b>: W A S D to move, arrow keys or Q E to turn, drag to look, and scroll to zoom."),
+            L("Gõ vào ô chat bên dưới rồi bấm <b>Gửi</b> để trò chuyện với mọi người.", "Type in the chat box at the bottom and tap <b>Send</b> to talk with others.")
+          ])}
+
+          ${card("bg-purple-50 border-purple-200", L("🗺️ Dịch chuyển nhanh (teleport)", "🗺️ Teleport"), [
+            L("Bấm <b>🗺️ Địa Điểm</b> trong menu, chọn nơi muốn đến là bạn có mặt ngay: Nhà thờ, Đài Đức Mẹ, công viên, Bưu điện, phố đi bộ, Hồ Con Rùa, chợ Bến Thành, bờ kè, cầu Ba Son, Thủ Đức…", "Tap <b>🗺️ Places</b> in the menu and pick a spot to jump there right away: the Cathedral, Our Lady statue, the park, Post Office, walking street, Turtle Lake, Ben Thanh Market, the embankment, Ba Son Bridge, Thu Duc, and more.")
+          ])}
+
+          <div class="text-[11px] text-center font-bold text-slate-500">${L("Muốn xem lại, bấm <b>📖 Hướng Dẫn</b> trong menu.", "To read this again, tap <b>📖 Guide</b> in the menu.")}</div>
+          <button type="button" onclick="closeModal()" class="pt-btn w-full py-3 rounded-2xl bg-gradient-to-r from-sky-500 to-emerald-500 text-white font-black text-sm">${L("✨ Bắt đầu khám phá", "✨ Start exploring")}</button>
+        </div>
+      `);
+      modalBody.scrollTop = 0;
+      gameState.guideOpen = true;
+    };
+    window.setGuideLang = function (lang) {
+      if (gameState.lang !== lang) toggleLanguage();
+      openGuideModal();
+    };
+    document.getElementById("btn-hud-guide").onclick = () => openGuideModal();
 
     document.getElementById("btn-modal-close").onclick = closeModal;
     modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
@@ -5572,6 +5840,57 @@
     const btxCommuters = []; // người đi ra đi vào
     const btxDoors = [];    // cửa xoay
     let lobbyLed = null;
+
+    // ===== CỬA TRƯỢT (lối ra sảnh & thang máy) =====
+    function buildSlidingDoor(parent, x, y, z, rotY, o) { // mặt cửa quay về +z cục bộ
+      const G = new THREE.Group();
+      G.position.set(x, y, z);
+      G.rotation.y = rotY;
+      parent.add(G);
+      const std = (c, r = 0.4, m = 0, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, ...extra });
+      const box = (par, w, h, d, mat, px, py, pz) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(px, py, pz); par.add(m); return m; };
+      const frame = std("#334155", 0.3, 0.75), steel = std("#e2e8f0", 0.2, 0.8), gold = std("#fbbf24", 0.3, 0.7);
+      const w = o.w, h = o.h;
+      if (o.cabin) box(G, w + 0.56, h + 0.34, 0.8, std("#475569", 0.35, 0.6), 0, (h + 0.34) / 2, -0.42);
+      // khoảng sáng nhìn thấy khi cửa mở
+      box(G, w, h, 0.04, std(o.inner, 0.6, 0, { emissive: o.inner, emissiveIntensity: 0.65 }), 0, h / 2, 0.02);
+      if (o.metal) box(G, w * 0.8, 0.08, 0.08, gold, 0, 1.05, 0.08); // tay vịn trong buồng thang
+      const leafMat = o.metal ? std("#cbd5e1", 0.22, 0.85) : std("#7dd3fc", 0.05, 0.3, { transparent: true, opacity: 0.45, depthWrite: false });
+      const leaves = [-1, 1].map(side => {
+        const leaf = new THREE.Group();
+        leaf.position.set(side * w / 4, 0, 0.16);
+        G.add(leaf);
+        box(leaf, w / 2 - 0.03, h - 0.06, 0.07, leafMat, 0, h / 2, 0);
+        [0.09, h - 0.1].forEach(py => box(leaf, w / 2 - 0.03, 0.16, 0.1, steel, 0, py, 0));
+        [-1, 1].forEach(e => box(leaf, 0.07, h - 0.06, 0.1, frame, e * (w / 4 - 0.05), h / 2, 0));
+        box(leaf, 0.07, 1.2, 0.07, gold, -side * (w / 4 - 0.24), 1.45, 0.1); // tay nắm
+        return { leaf, side };
+      });
+      [-1, 1].forEach(side => box(G, 0.28, h + 0.34, 0.44, frame, side * (w / 2 + 0.14), (h + 0.34) / 2, 0.18));
+      box(G, w + 0.56, 0.34, 0.44, frame, 0, h + 0.17, 0.18);
+      const lampMat = std("#22c55e", 0.4, 0, { emissive: "#22c55e", emissiveIntensity: 1.1 });
+      box(G, w * 0.45, 0.09, 0.06, lampMat, 0, h + 0.17, 0.43);
+      box(G, 0.26, 0.5, 0.08, frame, w / 2 + 0.55, 1.35, 0.14); // bảng nút gọi
+      box(G, 0.1, 0.1, 0.05, lampMat, w / 2 + 0.55, 1.42, 0.2);
+      box(G, w + 0.5, 0.03, 1.3, std(o.matHex, 0.8), 0, 0.03, 1.05); // thảm trước cửa
+      [-1, 0, 1].forEach(k => box(G, 0.34, 0.012, 0.09, steel, k * 0.6, 0.052, 1.05));
+      addSign(G, o.title, o.sub, o.signW, o.signH, 0, h + 0.42 + o.signH / 2, 0.42, 0, o.bg || "#0f172a", o.fg || "#fde047", o.edge || "#38bdf8");
+      slidingDoors.push({ G, leaves, w, open: 0, active: o.active });
+      return G;
+    }
+    function updateSlidingDoors(dt) {
+      const pp = playerRig.root.position;
+      slidingDoors.forEach(d => {
+        const near = d.active() && Math.hypot(pp.x - d.G.position.x, pp.z - d.G.position.z) < 4.2;
+        d.open = Math.max(0, Math.min(1, d.open + (near ? dt : -dt) * 1.8));
+        // cánh cửa thu gọn dần vào hai bên khung
+        d.leaves.forEach(({ leaf, side }) => {
+          const k = 1 - 0.86 * d.open;
+          leaf.scale.x = k;
+          leaf.position.x = side * (d.w / 2 - d.w / 4 * k);
+        });
+      });
+    }
 
     (function buildBitexcoExtras() {
       const M = (c, r = 0.5, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m });
@@ -5702,21 +6021,20 @@
       const roof = (id, rad, railR, railN, doorPos) => {
         const t = BTX_TOWERS[id], R = new THREE.Group(); R.position.set(t.deck.x, t.roofY, t.deck.z); O.add(R);
         const clearGlass = new THREE.MeshStandardMaterial({ color: "#bae6fd", roughness: 0.04, metalness: 0.25, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide });
-        const isLm = id === "landmark";
-        add(R, new THREE.CylinderGeometry(rad, rad - 0.4, 0.5, 56), isLm ? clearGlass : M("#475569", 0.7), 0, -0.25, 0);
+        add(R, new THREE.CylinderGeometry(rad, rad - 0.4, 0.5, 56), clearGlass, 0, -0.25, 0);
         const ring = add(R, new THREE.RingGeometry(rad * 0.6, rad * 0.6 + 0.4, 56), M("#f8fafc", 0.5), 0, 0.03, 0); ring.rotation.x = -Math.PI / 2;
         const yel = M("#fde047", 0.4), hx = id === "bitexco" ? -1.0 : 0;
         [-1, 1].forEach(k => add(R, new THREE.BoxGeometry(0.5, 0.05, 3.2), yel, hx + k * 0.95 - (id === "bitexco" ? 0 : 0) , 0.05, id === "bitexco" ? 0.0 : -rad * 0.6 + 0.0));
         add(R, new THREE.BoxGeometry(2.4, 0.05, 0.5), yel, hx, 0.05, id === "bitexco" ? 0.0 : -rad * 0.6);
         const rail = add(R, new THREE.TorusGeometry(railR, 0.08, 8, 72), steel, 0, 1.15, 0); rail.rotation.x = Math.PI / 2;
         for (let i = 0; i < railN; i++) { const a = i / railN * Math.PI * 2; add(R, new THREE.CylinderGeometry(0.05, 0.05, 1.15, 6), steel, Math.cos(a) * railR, 0.58, Math.sin(a) * railR); }
-        add(O, new THREE.CylinderGeometry(1.7, 1.7, 0.06, 24), isLm ? clearGlass : glow("#22d3ee", 0.8), t.pad.x, t.roofY + 0.04, t.pad.z);
+        add(O, new THREE.CylinderGeometry(1.7, 1.7, 0.06, 24), clearGlass, t.pad.x, t.roofY + 0.04, t.pad.z);
         // cửa thang máy gắn trực tiếp vào thân tháp
-        const d = add(O, new THREE.BoxGeometry(0.35, 3.4, 2.6), M("#64748b", 0.3, 0.6), doorPos[0], t.roofY + 1.7, doorPos[1]);
-        add(O, new THREE.BoxGeometry(0.1, 3.0, 1.0), glass, doorPos[0] + (id === "bitexco" ? -0.2 : -0.2), t.roofY + 1.6, doorPos[1] - 0.55);
-        add(O, new THREE.BoxGeometry(0.1, 3.0, 1.0), glass, doorPos[0] - 0.2, t.roofY + 1.6, doorPos[1] + 0.55);
-        add(O, new THREE.BoxGeometry(0.15, 0.4, 2.0), glow("#22d3ee", 1.0), doorPos[0] - 0.22, t.roofY + 3.7, doorPos[1]);
-        addSign(O, "THANG MÁY", "ELEVATOR • XUỐNG SẢNH", 2.6, 0.9, doorPos[0] - 0.32, t.roofY + 4.45, doorPos[1], -Math.PI / 2);
+        buildSlidingDoor(O, doorPos[0] - 0.35, t.roofY, doorPos[1], -Math.PI / 2, {
+          w: 2.4, h: 3.0, metal: true, cabin: true, inner: "#fef3c7", matHex: "#0e7490",
+          title: "THANG MÁY", sub: "ELEVATOR • XUỐNG SẢNH", signW: 2.9, signH: 0.9,
+          active: () => gameState.onRoof && gameState.curTower === id
+        });
         return R;
       };
       roof("bitexco", 7.1, 6.7, 24, [42.1, 58]);
@@ -5790,12 +6108,17 @@
       add(new THREE.BoxGeometry(0.4, 8, 24), wall, -12, 4, 0);
       add(new THREE.BoxGeometry(0.4, 8, 24), wall, 12, 4, 0);
       add(new THREE.BoxGeometry(24, 8, 0.2), glass, 0, 4, 12);
-      add(new THREE.BoxGeometry(4.6, 5.6, 0.3), M("#64748b", 0.3, 0.6), 0, 2.8, -11.7);
-      [-1, 1].forEach(sx => add(new THREE.BoxGeometry(1.95, 5.2, 0.2), steel, sx * 1.0, 2.6, -11.5));
-      add(new THREE.BoxGeometry(2.6, 0.6, 0.2), new THREE.MeshStandardMaterial({ color: "#fde047", emissive: "#f59e0b", emissiveIntensity: 0.7 }), 0, 6.2, -11.6);
-      add(new THREE.BoxGeometry(4.2, 5.2, 0.3), glass, 0, 2.6, 11.8);
-      addSign(L, "LỐI RA • EXIT", "", 4.2, 0.85, 0, 6.2, 11.55, Math.PI, "#15803d", "#ffffff", "#bbf7d0");
-      addSign(L, "THANG MÁY", "ELEVATOR", 5.0, 1.15, 0, 7.2, -11.45, 0);
+      buildSlidingDoor(L, 0, 0, -11.76, 0, {
+        w: 3.6, h: 4.7, metal: true, inner: "#fef3c7", matHex: "#0e7490",
+        title: "THANG MÁY", sub: "ELEVATOR • LÊN TẦNG CAO", signW: 5.0, signH: 1.2,
+        active: () => gameState.inBitexco
+      });
+      buildSlidingDoor(L, 0, 0, 11.76, Math.PI, {
+        w: 4.6, h: 5.0, metal: false, inner: "#bae6fd", matHex: "#15803d",
+        title: "LỐI RA • EXIT", sub: "Ra khuôn viên • To the plaza", signW: 4.8, signH: 1.25,
+        bg: "#15803d", fg: "#ffffff", edge: "#bbf7d0",
+        active: () => gameState.inBitexco
+      });
       [-11, 11].forEach(x => [-6, 4].forEach(z => add(new THREE.CylinderGeometry(0.5, 0.5, 8, 20), M("#f1f5f9", 0.4), x, 4, z)));
       add(new THREE.BoxGeometry(3.4, 1.1, 1.3), M("#7c2d12", 0.45), -8.8, 0.55, -1.2);
       add(new THREE.BoxGeometry(3.6, 0.1, 1.5), M("#fef3c7", 0.3), -8.8, 1.15, -1.2);
@@ -6510,6 +6833,13 @@
 
     window.teleportTo = function (x, z, inside) {
       closeModal();
+      if (gameState.inBitexco || gameState.onRoof) {
+        gameState.inBitexco = false;
+        gameState.onRoof = false;
+        outdoorGroup.visible = true;
+        bitexcoLobbyGroup.visible = false;
+        velY = 0; isGrounded = true;
+      }
       if (gameState.inCathedral !== inside) enterCathedral(inside);
       const gy = getGroundHeightAt(x, z);
       playerRig.root.position.set(x, gy, z);
@@ -6939,6 +7269,7 @@
       document.getElementById("hud").classList.remove("hidden");
       updateHud();
       sound.playCoin();
+      if (!gameState.guideSeen) openGuideModal();
     };
 
     function updateHud() {
@@ -6970,6 +7301,8 @@
       document.getElementById("btn-hud-bag").textContent = t("bagBtn");
       document.getElementById("btn-hud-hymn").textContent = t("hymnBtn");
       document.getElementById("btn-hud-profile").textContent = t("profileBtn");
+      document.getElementById("btn-hud-guide").textContent = t("guideBtn");
+      document.getElementById("btn-run").textContent = t("runBtn");
       const chatInp = document.getElementById("chat-input");
       if (chatInp) chatInp.placeholder = t("chatPlaceholder");
       const chatSendBtn = document.getElementById("btn-chat-send");
@@ -7123,6 +7456,43 @@
     }
 
     let activeZone = null;
+
+    // ===== TRONG NHÀ: tường tự mở khi camera lùi ra ngoài, nhân vật luôn hiện trên mọi vật =====
+    let overlayLightsReady = false;
+    function cutawayRoom(group, active, lim) {
+      group.children.forEach(o => {
+        if (o.isLight) return;
+        const c = camera.position, p = o.position;
+        const hide = active && (
+          (c.x > lim.x && p.x >= lim.x - 0.4) || (c.x < -lim.x && p.x <= -lim.x + 0.4) ||
+          (c.z > lim.zMax && p.z >= lim.zMax - 0.6) || (c.z < lim.zMin && p.z <= lim.zMin + 0.6) ||
+          (c.y > lim.y && p.y >= lim.y));
+        if (hide && o.visible) { o.visible = false; o.userData.cutaway = true; }
+        else if (!hide && o.userData.cutaway) { o.visible = true; o.userData.cutaway = false; }
+      });
+    }
+    function renderWorldFrame() {
+      cutawayRoom(bitexcoLobbyGroup, gameState.inBitexco, { x: 11.2, zMin: -11.0, zMax: 11.0, y: 7.6 });
+      cutawayRoom(cathedralInteriorGroup, gameState.inCathedral, { x: 15.4, zMin: -22.4, zMax: 23.8, y: 16.8 });
+      if (!renderer) return;
+      renderer.render(scene, camera);
+      if (!(gameState.inBitexco || gameState.inCathedral || gameState.onRoof)) return;
+
+      // lượt vẽ thứ hai: xóa chiều sâu rồi vẽ riêng nhân vật của mình, nên cột, ghế, vách không che được
+      if (!overlayLightsReady) { scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); overlayLightsReady = true; }
+      playerRig.root.traverse(o => o.layers.enable(1));
+      const background = scene.background, autoClear = renderer.autoClear, shadowAuto = renderer.shadowMap.autoUpdate;
+      scene.background = null;
+      renderer.autoClear = false;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.clearDepth();
+      camera.layers.set(1);
+      renderer.render(scene, camera);
+      camera.layers.set(0);
+      scene.background = background;
+      renderer.autoClear = autoClear;
+      renderer.shadowMap.autoUpdate = shadowAuto;
+    }
 
     function animate(now) {
       requestAnimationFrame(animate);
@@ -7713,7 +8083,8 @@
         if (typeof window.syncMultiplayerFrame === "function") {
           window.syncMultiplayerFrame(elapsed, dt, inputMag);
         }
-        if (renderer) renderer.render(scene, camera);
+        updateSlidingDoors(dt);
+        renderWorldFrame();
       } catch (_) {}
     }
 
@@ -7757,6 +8128,8 @@
         const entry = remotePlayers.get(id);
         if (!entry) return;
         if (entry.rig && entry.rig.root && entry.rig.root.parent) entry.rig.root.parent.remove(entry.rig.root);
+        if (entry.bike) scene.remove(entry.bike.bike);
+        if (entry.skate) scene.remove(entry.skate.skate);
         remotePlayers.delete(id);
       }
       function clearAllRemotePlayers() {
@@ -7811,6 +8184,32 @@
         entry.bubbleText = t;
         if (t.trim()) { entry.rig.setSpeechBubble(t); entry.bubbleTimer = 6.5; }
         else { entry.rig.setSpeechBubble(""); entry.bubbleTimer = 0; }
+      }
+
+      // dựng xe đạp / ván trượt đi kèm nhân vật của người chơi khác
+      function syncRemoteVehicles(entry, dt, sameRoom) {
+        const onBike = entry.isRiding;
+        const onSkate = !onBike && entry.posture === "skate";
+        const root = entry.rig.root;
+        if (sameRoom && onBike && !entry.bike) { entry.bike = buildBicycleMesh(); scene.add(entry.bike.bike); }
+        if (sameRoom && onSkate && !entry.skate) { entry.skate = buildSkateboardMesh(); scene.add(entry.skate.skate); }
+        const roll = (entry.speedRatio > 0.05 ? 1 : 0) * dt;
+        if (entry.bike) {
+          const b = entry.bike;
+          b.bike.visible = sameRoom && onBike;
+          b.bike.position.copy(root.position);
+          b.bike.rotation.y = root.rotation.y;
+          b.frontWheel.rotation.x += roll * 31;
+          b.rearWheel.rotation.x += roll * 31;
+          b.crankPivot.rotation.x += roll * 40;
+        }
+        if (entry.skate) {
+          const k = entry.skate;
+          k.skate.visible = sameRoom && onSkate;
+          k.skate.position.copy(root.position);
+          k.skate.rotation.y = root.rotation.y;
+          k.wheels.forEach(w => { w.rotation.x += roll * 68; });
+        }
       }
 
       function applyMove(entry, x, y, z, rotY, speed, riding, posture, room, bubble) {
@@ -7914,7 +8313,7 @@
           }
           const sameRoom = entry.room === mine;
           entry.rig.root.visible = sameRoom;
-          if (!sameRoom) return;
+          if (!sameRoom) { syncRemoteVehicles(entry, dt, false); return; }
 
           const root = entry.rig.root;
           if (root.position.distanceTo(entry.targetPos) > 40) root.position.copy(entry.targetPos);
@@ -7924,6 +8323,7 @@
           while (diffRot < -Math.PI) diffRot += Math.PI * 2;
           root.rotation.y += diffRot * Math.min(1, dt * 12);
           entry.rig.animate(elapsed, entry.speedRatio, entry.isRiding, entry.posture);
+          syncRemoteVehicles(entry, dt, true);
         });
       };
     })();
