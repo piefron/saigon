@@ -784,13 +784,14 @@
         gender: "male",
         bodyType: "normal",
         hairStyle: "short_male",
+        bangs: "none",
         hairColor: "#1e293b",
         skinColor: "#fed7aa",
         eyeStyle: "anime",
         topStyle: "polo_tee",
         bottomStyle: "cargo_pants",
         shoeStyle: "sneakers",
-        outfitColor: "#1e3a8a",
+        outfitColor: "#1f2f56",
         bottomColor: "#1e3a8a",
         shoeColor: "#ffffff",
         hatType: "none",
@@ -869,6 +870,14 @@
     .intro-lang { padding:8px 16px; border-radius:999px; color:#fff; font-weight:800; font-size:12px; background:rgba(15,23,42,0.45); border:1px solid rgba(255,255,255,0.35); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 6px 20px rgba(0,0,0,0.25); transition:background .15s, transform .12s; }
     .intro-lang:hover { background:rgba(15,23,42,0.7); }
     .intro-lang:active { transform:scale(0.97); }
+    .intro-tools { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+    .intro-tools .intro-lang { white-space:nowrap; }
+    @media (max-width: 420px) { .intro-tools .intro-lang { font-size:11px; padding:7px 11px; } }
+    .intro-res { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
+    .intro-res:active { transform:none; }
+    .intro-res select { color:#fde047; background:transparent; border:0; outline:none; font:inherit; font-weight:900; cursor:pointer; padding:0 2px; }
+    .intro-res select:focus-visible { outline:2px solid #fde047; border-radius:6px; }
+    .intro-res option { color:#0f172a; background:#fff; }
     .intro-tag { display:inline-flex; align-items:center; justify-content:center; gap:10px; padding:8px 20px; border-radius:999px; color:#fef3c7; font-weight:800; font-size:11px; letter-spacing:0.38em; padding-left:calc(20px + 0.38em); text-transform:uppercase; background:rgba(15,23,42,0.42); border:1px solid rgba(253,230,138,0.55); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); box-shadow:0 8px 26px rgba(0,0,0,0.3); animation: introRise .9s .05s both ease-out; }
     .intro-tag::before { content:""; width:7px; height:7px; border-radius:50%; background:#fbbf24; box-shadow:0 0 12px 3px rgba(251,191,36,0.85); animation: introPulse 2.2s infinite ease-in-out; }
     .intro-logo { font-weight:900; line-height:0.9; text-transform:uppercase; margin:18px 0 6px; animation: introRise 1s .2s both ease-out; }
@@ -894,9 +903,14 @@
     @keyframes introShine { 0% { left:-60%; } 55%,100% { left:140%; } }
   </style>
   <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-between p-5 sm:p-8 pointer-events-none">
-    <div class="w-full flex items-center justify-between pointer-events-auto">
+    <div class="w-full flex items-start justify-between gap-2 pointer-events-auto">
       <div class="intro-brand"><i>🌆</i><span>Sai Gon Chill</span></div>
-      <button id="btn-intro-lang" type="button" class="intro-lang">🇻🇳 Tiếng Việt / 🇺🇸 English</button>
+      <div class="intro-tools">
+        <button id="btn-intro-lang" type="button" class="intro-lang">🌐 VI / EN</button>
+        <label class="intro-lang intro-res"><span aria-hidden="true">🖥️</span><span id="intro-res-label"></span>
+          <select id="intro-res" aria-label="Độ phân giải"><option value="auto" selected>Auto</option><option value="high">Cao</option><option value="medium">Vừa</option><option value="low">Thấp</option></select>
+        </label>
+      </div>
     </div>
 
     <div class="text-center px-2">
@@ -942,19 +956,30 @@
     .cr-enter { position:relative; overflow:hidden; width:100%; padding:14px; border-radius:18px; font-size:16px; font-weight:900; letter-spacing:0.04em; color:#fff; background:linear-gradient(135deg,#0ea5e9 0%,#06b6d4 50%,#10b981 100%); box-shadow:0 8px 0 rgba(3,105,161,0.35), 0 16px 30px rgba(14,165,233,0.35); }
     .cr-enter::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent); transform:skewX(-20deg); animation: introShine 3.4s 1s infinite; }
     .cr-enter:active { transform: translateY(3px); box-shadow:0 4px 0 rgba(3,105,161,0.35), 0 8px 18px rgba(14,165,233,0.3); }
+    /* ghim nhân vật: khung xem trước luôn đứng yên, chỉ bảng tùy chọn được cuộn */
+    #creator-screen { overflow: hidden; }
+    #creator-screen .cr-shell { display: flex; flex-direction: column; height: 100%; max-height: 100%; min-height: 0; }
+    #creator-screen .cr-stage { flex: 0 0 auto; height: 38vh; height: 38dvh; min-height: 180px; max-height: 380px; }
+    #preview-canvas { display: block; width: 100%; flex: 1 1 0%; min-height: 0; }
+    #creator-panel { flex: 1 1 0%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    @media (min-width: 768px), (orientation: landscape) and (max-height: 560px) {
+      #creator-screen .cr-shell { flex-direction: row; max-height: 780px; }
+      #creator-screen .cr-stage { width: 42%; height: auto; min-height: 0; max-height: none; }
+      #creator-panel { min-width: 0; }
+    }
   </style>
   <div id="creator-screen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 overflow-y-auto">
-    <div class="w-full max-w-4xl cr-shell rounded-3xl overflow-hidden grid grid-cols-1 md:grid-cols-12 my-auto">
-      <div class="md:col-span-5 sticky top-0 z-20 cr-stage flex flex-col items-center justify-between p-2 md:p-4 relative min-h-[150px] md:min-h-[250px]">
+    <div class="w-full max-w-4xl cr-shell rounded-3xl overflow-hidden my-auto">
+      <div class="cr-stage z-20 flex flex-col items-center justify-between p-2 md:p-4 relative">
         <div class="w-full flex items-center justify-between z-10">
           <span class="cr-brand">🌆 Sài Gòn Chill</span>
           <button id="btn-lang-creator" type="button" class="pt-btn cr-langbtn">🌐 VI / EN</button>
         </div>
-        <canvas id="preview-canvas" class="w-full h-32 md:h-64 cursor-grab active:cursor-grabbing" style="touch-action: pan-y;"></canvas>
+        <canvas id="preview-canvas" class="cursor-grab active:cursor-grabbing" style="touch-action: pan-y;"></canvas>
         <div id="creator-drag-hint" class="cr-hint">Kéo ngang để xoay 360°</div>
       </div>
 
-      <div class="md:col-span-7 p-3 md:p-5 space-y-3 md:max-h-[82vh] md:overflow-y-auto custom-scroll" style="touch-action: pan-y;">
+      <div id="creator-panel" class="p-3 md:p-5 space-y-3 custom-scroll" style="touch-action: pan-y;">
         <div>
           <h1 id="creator-title" class="cr-title text-xl md:text-2xl font-black">Tạo Nhân Vật Khám Phá Sài Gòn</h1>
           <p id="creator-sub" class="text-xs text-slate-500 font-semibold mt-0.5">Tùy chỉnh diện mạo, trang phục và bắt đầu hành trình khám phá Sài Gòn</p>
@@ -984,6 +1009,10 @@
           <div class="mb-3">
             <label id="label-hair-style" class="cr-lbl">Kiểu tóc</label>
             <div id="hair-style-options" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div id="bangs-block" class="mb-3 hidden">
+            <label id="label-bangs" class="cr-lbl">Mái tóc</label>
+            <div id="bangs-options" class="flex flex-wrap gap-1.5"></div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
@@ -1226,6 +1255,49 @@
       return lines.slice(0, maxLines);
     }
 
+    const shadeOf = (mat, k) => new THREE.MeshStandardMaterial({ color: mat.color.clone().multiplyScalar(k), roughness: 0.7 });
+    // quần jean bụi: ống đứng có mảng bạc màu, vài chỗ rách lộ da và sợi chỉ, gấu xắn
+    function addStreetJeansLeg(g, side, denim, skin) {
+      const std = c => new THREE.MeshStandardMaterial({ color: c, roughness: 0.85 });
+      const faded = new THREE.MeshStandardMaterial({ color: denim.color.clone().lerp(new THREE.Color("#dbeafe"), 0.32), roughness: 0.85 });
+      const thread = std("#f1f5f9");
+      // mảnh cong ôm mặt trước ống quần: góc giữa, độ rộng, độ cao, vị trí
+      const patch = (mat, r, mid, arc, h, y) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 14, 1, true, mid - arc / 2, arc), mat); m.position.set(0, y, 0); g.add(m); };
+      patch(faded, 0.0995, 0, 1.3, 0.17, side < 0 ? -0.22 : -0.26);
+      (side < 0 ? [[-0.25, 0.0, 1.7, 0.075], [-0.11, -0.45, 0.8, 0.03]] : [[-0.31, 0.15, 1.35, 0.055], [-0.16, 0.35, 0.95, 0.036]]).forEach(([y, mid, arc, h]) => {
+        patch(skin, 0.1015, mid, arc, h, y);
+        patch(thread, 0.103, mid + 0.06, arc * 1.08, 0.012, y + h / 2 + 0.003);   // mép tưa trên
+        patch(thread, 0.103, mid - 0.08, arc * 0.9, 0.011, y - h / 2 - 0.002);    // mép tưa dưới
+        [-0.2, 0.18].forEach((k, i) => patch(thread, 0.104, mid + (i ? 0.1 : -0.1), arc * 0.85, 0.005, y + k * h));
+      });
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.115, 0.06, 16), faded);
+      cuff.position.set(0, -0.4, 0); g.add(cuff);
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.34, 0.012), std("#d97706"));
+      seam.position.set(side * 0.099, -0.2, 0); g.add(seam);                       // đường chỉ cam bên hông
+    }
+    function addStreetJeansWaist(body) {
+      const std = (c, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: m });
+      const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.286, 0.289, 0.045, 18), std("#4a2c17")); belt.position.set(0, 0.625, 0);
+      const buckle = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.06, 0.025), std("#e5e7eb", 0.7)); buckle.position.set(0, 0.625, 0.29);
+      body.add(belt, buckle);
+      [-1, 1].forEach(k => { // đường chỉ túi trước
+        const s = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.012, 0.012), std("#d97706"));
+        s.position.set(k * 0.14, 0.565, 0.252); s.rotation.set(0, k * 0.5, k * 0.55); body.add(s);
+      });
+    }
+    // áo thun ngắn: cổ tròn bo viền, gấu áo và hình in trái tim nhỏ
+    function addCropTeeDetails(body, topMat, skinMat) {
+      const trim = shadeOf(topMat, 0.78);
+      const ring = (r, tube, mat, y, z = 0) => { const m = new THREE.Mesh(new THREE.TorusGeometry(r, tube, 8, 28), mat); m.rotation.x = Math.PI / 2; m.position.set(0, y, z); body.add(m); };
+      ring(0.288, 0.014, trim, 0.758);
+      ring(0.165, 0.026, trim, 1.172, 0.015);
+      ring(0.135, 0.022, skinMat, 1.182, 0.018);
+      const lum = topMat.color.r * 0.3 + topMat.color.g * 0.6 + topMat.color.b * 0.1;
+      const ink = new THREE.MeshStandardMaterial({ color: lum > 0.6 ? "#be123c" : "#fff7ed", roughness: 0.6 });
+      [-1, 1].forEach(k => { const s = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 8), ink); s.position.set(k * 0.022, 1.0, 0.262); s.scale.z = 0.4; body.add(s); });
+      const tip = new THREE.Mesh(new THREE.ConeGeometry(0.046, 0.065, 4), ink); tip.position.set(0, 0.966, 0.264); tip.rotation.set(Math.PI, 0, 0); tip.scale.z = 0.3; body.add(tip);
+    }
+
     function buildChibiCharacter(cfg = {}, options = {}) {
       const root = new THREE.Group();
       const bodyGroup = new THREE.Group();
@@ -1236,7 +1308,7 @@
       bodyGroup.scale.set(bodyScale, 1, bodyScale);
 
       const skinMat = new THREE.MeshStandardMaterial({ color: cfg.skinColor || "#fed7aa", roughness: 0.55 });
-      const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hairColor || "#1e293b", roughness: 0.52 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: cfg.hairColor === "#be123c" ? "#6e0b14" : (cfg.hairColor || "#1e293b"), roughness: 0.52 }); // đỏ hồng cũ -> đỏ đậm
       const topMat = new THREE.MeshStandardMaterial({ color: cfg.outfitColor || "#0284c7", roughness: 0.55 });
       const bottomMat = new THREE.MeshStandardMaterial({ color: cfg.bottomColor || "#1e3a8a", roughness: 0.62 });
       const shoeMat = new THREE.MeshStandardMaterial({ color: cfg.shoeColor || "#ffffff", roughness: 0.45 });
@@ -1246,7 +1318,8 @@
       const rightLegPivot = new THREE.Group();
       rightLegPivot.position.set(0.17, 0.56, 0);
 
-      const isSkirtMode = cfg.bottomStyle === "pleated_skirt" || cfg.bottomStyle === "maxi_skirt" || cfg.bottomStyle === "skirt";
+      const isSkirtMode = cfg.bottomStyle === "pleated_skirt" || cfg.bottomStyle === "skirt";
+      const isStreetJeans = cfg.bottomStyle === "maxi_skirt"; // chân váy dài cũ -> quần jean bụi
       const isShortsMode = cfg.bottomStyle === "shorts";
       const isRippedJeans = cfg.bottomStyle === "ripped_jeans";
 
@@ -1265,6 +1338,8 @@
           ripPatch.position.set(0, ripY, 0.092);
           g.add(ripPatch);
         }
+
+        if (isStreetJeans) addStreetJeansLeg(g, sideSign, bottomMat, skinMat);
 
         if (isShortsMode) {
           const shortCuff = new THREE.Mesh(new THREE.CylinderGeometry(0.125, 0.132, 0.22, 16), bottomMat);
@@ -1293,9 +1368,8 @@
       bodyGroup.add(leftLegPivot, rightLegPivot);
 
       if (isSkirtMode) {
-        const isMaxi = cfg.bottomStyle === "maxi_skirt";
-        const skirtH = isMaxi ? 0.52 : 0.32;
-        const skirtBotR = isMaxi ? 0.44 : 0.41;
+        const skirtH = 0.32;
+        const skirtBotR = 0.41;
         const skirtMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.27, skirtBotR, skirtH, 22), bottomMat);
         skirtMesh.position.set(0, 0.58 - skirtH * 0.42, 0);
         skirtMesh.castShadow = true;
@@ -1304,16 +1378,18 @@
         bodyGroup.add(skirtMesh, hemTrim);
       } else {
         const waistMat = isRippedJeans ? new THREE.MeshStandardMaterial({ color: "#172554", roughness: 0.75 }) : bottomMat;
-        const waistMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 0.2, 18), waistMat);
+        const waistMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.28, isStreetJeans ? 0.276 : 0.32, 0.2, 18), waistMat);
         waistMesh.position.set(0, 0.54, 0);
         waistMesh.castShadow = true;
         bodyGroup.add(waistMesh);
+        if (isStreetJeans) addStreetJeansWaist(bodyGroup);
       }
 
       const isBikiniHalter = cfg.topStyle === "camisole";
       const isShirt = cfg.topStyle === "shirt" || cfg.topStyle === "ao_yem"; // áo yếm cũ -> áo sơ mi
       const isSportTop = cfg.topStyle === "sport";
       const showBareMidriff = isBikiniHalter || isSportTop;
+      const isCropTee = cfg.topStyle === "blouse_bow"; // áo kiểu nơ cũ -> áo thun ngắn
 
       const torsoMesh = new THREE.Mesh(
         new THREE.CylinderGeometry(0.25, 0.3, showBareMidriff ? 0.36 : 0.58, 18),
@@ -1322,6 +1398,13 @@
       torsoMesh.position.set(0, showBareMidriff ? 0.78 : 0.88, 0);
       torsoMesh.castShadow = true;
       bodyGroup.add(torsoMesh);
+      if (isCropTee) { // thân áo ngắn lại, hở một khoảng eo nhỏ
+        torsoMesh.scale.y = 0.72;
+        torsoMesh.position.y = 0.961;
+        const waistSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.282, 0.17, 18), skinMat);
+        waistSkin.position.set(0, 0.675, 0);
+        bodyGroup.add(waistSkin);
+      }
 
       if (isBikiniHalter) {
         const trimWhiteMat = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.4 });
@@ -1376,6 +1459,8 @@
           strap.position.set(sx, 1.16, 0);
           bodyGroup.add(strap);
         });
+      } else if (isCropTee) {
+        addCropTeeDetails(bodyGroup, topMat, skinMat);
       } else {
         const collar = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.032, 10, 20), skinMat);
         collar.rotation.x = Math.PI / 2;
@@ -1426,6 +1511,13 @@
         sleeveMesh.rotation.z = sideSign * -0.14;
         sleeveMesh.castShadow = true;
         g.add(sleeveMesh);
+
+        if (isCropTee) { // viền tay áo thun
+          const band = new THREE.Mesh(new THREE.CylinderGeometry(0.087, 0.087, 0.032, 14), shadeOf(topMat, 0.78));
+          band.position.set(sideSign * 0.056, -sleeveLen + 0.012, 0);
+          band.rotation.z = sideSign * -0.14;
+          g.add(band);
+        }
 
         if (isLong) {
           const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.077, 0.077, 0.055, 14), topMat);
@@ -1603,8 +1695,11 @@
       const hairGroup = new THREE.Group();
       headPivot.add(hairGroup);
       const style = cfg.hairStyle || (isFemale ? "long_female" : "short_male");
+      const wearsHat = ["jeans_cap", "jeans_cap_led", "bucket_hat"].indexOf(cfg.hatType) >= 0;
 
-      {
+      if (wearsHat && !isFemale) {
+        // nam đội nón: không thấy tóc
+      } else {
         // ===== KIỂU TÓC =====
         // Mọi kiểu tóc đều có chỏm tóc phủ kín đỉnh đầu (bán kính lớn hơn đầu + lớp lót cùng màu) nên không lòi da đầu.
         const HR = 0.474;
@@ -1612,7 +1707,14 @@
         const shade = (k) => new THREE.MeshStandardMaterial({ color: hairMat.color.clone().multiplyScalar(k), roughness: 0.7 });
         const dirAt = (el, az) => new THREE.Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az));
 
+        let underHatDone = false;
         const crown = (thetaFrac, tilt) => {
+          if (wearsHat) { // nữ đội nón: chỉ còn phần tóc sau gáy và hai bên, nằm dưới vành nón
+            if (underHatDone) return;
+            underHatDone = true;
+            [HR, 0.459].forEach(r => hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 14, Math.PI - 0.12, Math.PI + 0.24, Math.PI * 0.37, Math.PI * 0.29), hairMat)));
+            return;
+          }
           const shell = new THREE.Mesh(new THREE.SphereGeometry(HR, 32, 22, 0, Math.PI * 2, 0, Math.PI * thetaFrac), hairMat);
           const liner = new THREE.Mesh(new THREE.SphereGeometry(0.459, 24, 16, 0, Math.PI * 2, 0, Math.PI * thetaFrac), hairMat);
           shell.rotation.x = tilt;
@@ -1655,6 +1757,13 @@
           strand(0.97, S * 0.38, 0.016, 0.36, 0.04, 0, HR + 0.004, shade(0.45)); // đường ngôi
         };
 
+        // mái của nữ: mặc định không mái (hai lọn mảnh ôm thái dương); mái rẽ ngôi là lựa chọn thêm
+        const femaleFringe = () => {
+          if (wearsHat) return;
+          if (cfg.bangs === "side") { sideFringe(1); return; }
+          [-1, 1].forEach(k => strand(0.16, k * 1.1, 0.1, 0.42, 0.075, -k * 0.1));
+        };
+
         if (style === "short_male") {
           // MÁI XÉO: hai bên cạo gọn, mái dày vuốt chéo từ ngôi xuống một bên trán, đuôi mái nhọn
           crown(0.46, -0.22);
@@ -1689,57 +1798,54 @@
             hairGroup.add(curl);
           }
         } else if (style === "spiky_male") {
-          // ĐẦU VUỐT NHỌN: hai bên cạo sát, trên đỉnh vuốt keo thành từng mũi gai dựng lên và hất ra trước
-          crown(0.45, -0.20);
-          box(0.52, 0.20, 0.07, 0, 0.14, -0.42);
-          strand(0.12, 1.5, 0.10, 0.30, 0.09, 0);
-          strand(0.12, -1.5, 0.10, 0.30, 0.09, 0);
-          strand(1.05, 0, 0.62, 0.22, 0.50, 0);                          // khối tóc nền dưới các mũi gai
-          [-0.9, -0.45, 0, 0.45, 0.9].forEach((az) => {                    // hàng trước: hất lên và hướng ra phía trước
-            const mid = az === 0;
-            cone(0.66 - Math.abs(az) * 0.10, az, az * 0.35, 0.80, 0.75, mid ? 0.36 : 0.27, mid ? 0.085 : 0.072);
-          });
-          [-1.1, -0.55, 0, 0.55, 1.1].forEach((az) => {                    // hàng giữa: dựng đứng, cao nhất ở giữa
-            const mid = az === 0;
-            cone(1.08 - Math.abs(az) * 0.08, az, az * 0.5, 1.0, 0.10, mid ? 0.50 : (Math.abs(az) < 0.6 ? 0.42 : 0.33), mid ? 0.095 : 0.08);
-          });
-          [-2.35, -1.75, Math.PI, 1.75, 2.35].forEach((az) => {            // hàng sau: vuốt chéo ra sau gáy
-            cone(0.80, az, Math.sin(az) * 0.4, 0.70, -0.55, 0.28, 0.075);
-          });
-          cone(0.50, 1.35, 0.75, 0.60, 0.05, 0.20, 0.06);                  // gai nhỏ hai bên
-          cone(0.50, -1.35, -0.75, 0.60, 0.05, 0.20, 0.06);
+          // TÓC VUỐT DỰNG ĐỨNG: hai bên cạo ngắn, cả mảng tóc trên vuốt keo thành nhiều cọng dựng thẳng
+          const fade = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.skinColor || "#fed7aa").lerp(hairMat.color, 0.62), roughness: 0.75 });
+          hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.458, 30, 18, 2.62, Math.PI * 2 - 2.14, 0, Math.PI * 0.60), fade));
+          const base = new THREE.Mesh(new THREE.SphereGeometry(0.478, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.32), hairMat);
+          base.rotation.x = -0.2;
+          hairGroup.add(base);
+          const N = 56, tipMat = shade(1.25);
+          for (let i = 0; i < N; i++) {
+            const polar = Math.sqrt((i + 0.5) / N) * 0.92, turn = i * 2.39996;   // rải đều trên đỉnh đầu
+            const nx = Math.sin(polar) * Math.cos(turn), ly = Math.cos(polar), lz = Math.sin(polar) * Math.sin(turn);
+            const ny = ly * Math.cos(0.2) + lz * Math.sin(0.2), nz = -ly * Math.sin(0.2) + lz * Math.cos(0.2);
+            const front = Math.max(0, nz);
+            const h = 0.19 + 0.14 * front + (i % 3) * 0.018 - polar * 0.03;
+            const d = new THREE.Vector3(nx * 0.38, 1, nz * 0.22 + 0.1).normalize();
+            const spike = new THREE.Mesh(new THREE.ConeGeometry(0.07, h, 6), i % 4 === 1 ? tipMat : hairMat);
+            spike.position.set(nx * 0.465, ny * 0.465, nz * 0.465).add(d.clone().multiplyScalar(h * 0.4));
+            spike.quaternion.setFromUnitVectors(Y_AXIS, d);
+            hairGroup.add(spike);
+          }
         } else if (style === "undercut_male") {
-          // UNDERCUT: hai bên và gáy cạo sát chuyển màu (fade), phần tóc trên dài vuốt phồng hất lên, đuôi tóc nhọn
-          const fadeLow = shade(0.50), fadeMid = shade(0.72);
-          const sidesLow = new THREE.Mesh(new THREE.SphereGeometry(0.462, 28, 18, 2.7, Math.PI * 2 - 2.4, 0, Math.PI * 0.60), fadeLow);
-          const sidesMid = new THREE.Mesh(new THREE.SphereGeometry(0.468, 28, 18, 2.7, Math.PI * 2 - 2.4, 0, Math.PI * 0.50), fadeMid);
-          hairGroup.add(sidesLow, sidesMid);
-          const liner = new THREE.Mesh(new THREE.SphereGeometry(0.459, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.46), hairMat);
-          liner.rotation.x = -0.16;
-          hairGroup.add(liner);
-          const top = new THREE.Mesh(new THREE.SphereGeometry(0.482, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.37), hairMat);
-          top.rotation.x = -0.16; top.scale.set(1.0, 1.12, 1.04);
+          // SHORT QUIFF: hai bên gọn, tóc trên ngắn, phần mái chải ngược dựng thành lọn sóng phía trước
+          const fade = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.skinColor || "#fed7aa").lerp(hairMat.color, 0.7), roughness: 0.75 });
+          hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.46, 30, 18, 2.62, Math.PI * 2 - 2.14, 0, Math.PI * 0.60), fade));
+          const topGeo = new THREE.SphereGeometry(0.478, 64, 36, 0, Math.PI * 2, 0, Math.PI * 0.34);
+          const P = topGeo.attributes.position.array;
+          for (let i = 0; i < P.length; i += 3) {
+            const nx = P[i] / 0.478, ny = P[i + 1] / 0.478, nz = P[i + 2] / 0.478;
+            const rise = Math.max(0, Math.min(1, (ny - 0.48) / 0.22));           // mép tóc giữ sát đầu
+            const wave = Math.exp(-Math.pow(nz - 0.66, 2) / 0.055) * Math.max(0, 1 - nx * nx * 1.5);
+            const comb = Math.sin(nx * 34) * 0.007 * rise;                       // vệt lược chải ra sau
+            const up = rise * (0.018 + 0.17 * wave) + comb;
+            P[i] += nx * comb; P[i + 1] += up; P[i + 2] += rise * wave * 0.035;
+          }
+          topGeo.computeVertexNormals();
+          const top = new THREE.Mesh(topGeo, hairMat);
+          top.rotation.x = -0.2;
           hairGroup.add(top);
-          const lock = (px, py, pz, sx, sy, sz, rx, ry, rz) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 14, 10), hairMat); m.scale.set(sx, sy, sz); m.position.set(px, py, pz); m.rotation.set(rx, ry, rz); hairGroup.add(m); };
-          lock(0.0, 0.5, 0.17, 0.5, 0.2, 0.46, -0.42, 0, 0);              // mái hất cao phía trước
-          lock(0.12, 0.46, 0.3, 0.34, 0.14, 0.3, -0.35, 0.4, -0.1);
-          lock(-0.14, 0.45, 0.27, 0.3, 0.13, 0.28, -0.3, -0.45, 0.1);
-          lock(0.0, 0.5, -0.12, 0.62, 0.22, 0.5, 0.2, 0, 0);              // khối tóc phồng vuốt ra sau
-          lock(0.0, 0.34, -0.34, 0.56, 0.2, 0.2, 0.5, 0, 0);
-          cone(0.78, 0.0, 0.0, 0.85, 0.65, 0.34, 0.12);                    // mũi mái hất lên
-          cone(0.76, 0.32, 0.30, 0.85, 0.55, 0.28, 0.10);
-          cone(0.74, -0.32, -0.30, 0.85, 0.55, 0.26, 0.095);
         } else if (style === "long_female") {
           // TÓC DÀI rẽ ngôi lệch, mái vuốt chéo, hai lọn dài ôm má
           crown(0.46, -0.22);
-          sideFringe(1);
-          box(0.62, 1.05, 0.09, 0, -0.34, -0.41);
+          femaleFringe();
+          box(0.62, wearsHat ? 0.98 : 1.05, 0.09, 0, wearsHat ? -0.38 : -0.34, -0.41);
           strand(-0.30, -1.25, 0.16, 0.86, 0.14, 0);
           strand(-0.20, 1.25, 0.15, 0.52, 0.13, 0);
         } else if (style === "twintails_girl") {
           // TÓC CỘT HAI BÊN rẽ ngôi lệch, mái chéo
           crown(0.45, -0.24);
-          sideFringe(1);
+          femaleFringe();
           [-0.44, 0.44].forEach((tx, idx) => {
             const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.085, 0.64, 12), hairMat);
             tail.position.set(tx * 1.05, -0.22, -0.1);
@@ -1750,30 +1856,41 @@
             hairGroup.add(tie);
           });
         } else if (style === "short_female") {
-          // TÓC NGẮN (bob) rẽ ngôi lệch, mái chéo, hai bên ôm má
+          // RẼ NGÔI CỘT SAU: mái xéo như kiểu nam, tóc hai bên chải ra sau và cột đuôi ngắn sau gáy
+          crown(0.46, -0.22);
+          if (!wearsHat) {
+            sideFringe(1);
+            strand(0.98, 0.55, 0.50, 0.24, 0.24, 0.35);                  // phần tóc bồng bên ngôi
+            cone(0.40, -0.05, -0.55, -0.70, 0.40, 0.16, 0.06);           // đuôi mái nhọn
+            cone(0.45, 0.25, -0.50, -0.75, 0.40, 0.15, 0.055);
+            // tóc sau gáy ôm sát đầu
+            [HR - 0.002, 0.459].forEach(r => hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(r, 32, 16, Math.PI - 0.12, Math.PI + 0.24, Math.PI * 0.30, Math.PI * 0.38), hairMat)));
+          }
+          [-1, 1].forEach(k => strand(0.02, k * 1.22, 0.055, 0.3, 0.05, -k * 0.12));   // sợi tóc mai
+          const tie = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.032, 10, 20), new THREE.MeshStandardMaterial({ color: "#f43f5e", roughness: 0.4 }));
+          tie.position.set(0, -0.05, -0.5);
+          tie.rotation.x = -0.95;
+          hairGroup.add(tie);
+          const lockAt = (y, z, sx, sy, sz, rx, x = 0) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 14), hairMat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.x = rx; hairGroup.add(m); };
+          lockAt(-0.04, -0.53, 0.2, 0.2, 0.18, 0);                       // búi gốc đuôi tóc
+          lockAt(-0.2, -0.63, 0.24, 0.36, 0.19, 0.5);
+          lockAt(-0.36, -0.67, 0.15, 0.28, 0.12, 0.2, 0.035);
+          lockAt(-0.34, -0.66, 0.12, 0.24, 0.1, 0.35, -0.055);
+        } else if (style === "shoulder_female" || style === "loose_flow_female") {
+          // TÓC NGẮN (bob), hai bên ôm má
           crown(0.48, -0.22);
-          sideFringe(1);
-          box(0.64, 0.34, 0.08, 0, 0.04, -0.42);
+          femaleFringe();
+          box(0.64, wearsHat ? 0.27 : 0.34, 0.08, 0, wearsHat ? 0.0 : 0.04, -0.42);
           strand(-0.05, -1.38, 0.20, 0.56, 0.14, 0);
           strand(-0.05, 1.38, 0.20, 0.56, 0.14, 0);
-        } else if (style === "shoulder_female" || style === "loose_flow_female") {
-          // TÓC NGANG VAI rẽ ngôi lệch, mái chéo
-          crown(0.46, -0.22);
-          const bobMat = hairMat.clone();
-          bobMat.side = THREE.DoubleSide;
-          const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.47, 0.5, 0.52, 28, 1, true, Math.PI * 0.34, Math.PI * 1.32), bobMat);
-          bob.position.set(0, -0.14, -0.01);
-          const tips = new THREE.Mesh(new THREE.TorusGeometry(0.47, 0.045, 10, 28, Math.PI * 1.32), hairMat);
-          tips.rotation.set(Math.PI / 2, 0, Math.PI * 0.84);
-          tips.position.set(0, -0.39, -0.01);
-          hairGroup.add(bob, tips);
-          sideFringe(1);
         } else {
           crown(0.46, -0.22);
-          sideFringe(1);
-          box(0.66, 0.88, 0.09, 0, -0.26, -0.41);
+          femaleFringe();
+          box(0.66, wearsHat ? 0.81 : 0.88, 0.09, 0, wearsHat ? -0.3 : -0.26, -0.41);
         }
       }
+
+      if (wearsHat) hairGroup.position.y = -0.045;
 
       const ledMaterials = [];
       const hatType = cfg.hatType || "none";
@@ -2436,13 +2553,17 @@
       medium: { pr: d => Math.min(d, 1.5) * 0.85, shadows: true,  shadowSize: 1024, shadowEvery: 3, lampLights: 0.5, treeLights: true,  stageLights: false, beams: true,  ledInterval: 0.2, audEvery: 2, flagEvery: 2, flagDist: 150, aniso: 4, audShown: 10 },
       low:    { pr: () => 0.6,                    shadows: false, shadowSize: 512,  shadowEvery: 6, lampLights: 0,   treeLights: false, stageLights: false, beams: false, ledInterval: 0.5, audEvery: 3, flagEvery: 3, flagDist: 90,  aniso: 1, audShown: 6 }
     };
-    const QUALITY = { level: "high", p: QUALITY_PRESETS.high, manual: false, autoDrops: 0 };
+    const QUALITY = { mode: "auto", level: "high", p: QUALITY_PRESETS.high, manual: false, autoDrops: 0 };
+    // Tự động: điện thoại, iPad dùng mức Trung bình; máy tính dùng mức Cao; máy chậm thì tự hạ thêm
+    const deviceQuality = () => (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "medium" : "high";
     (function () {
       let saved = null;
-      try { saved = localStorage.getItem("sgc_quality"); } catch (_) {}
-      if (!QUALITY_PRESETS[saved]) saved = (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) ? "medium" : "high";
-      QUALITY.level = saved; QUALITY.p = QUALITY_PRESETS[saved];
+      try { saved = localStorage.getItem("sgc_quality_mode"); } catch (_) {}
+      QUALITY.mode = QUALITY_PRESETS[saved] ? saved : "auto";
+      QUALITY.manual = QUALITY.mode !== "auto";
+      QUALITY.level = QUALITY.manual ? QUALITY.mode : deviceQuality(); QUALITY.p = QUALITY_PRESETS[QUALITY.level];
     })();
+    const qualityName = (mode, en) => mode === "auto" ? (en ? "Auto" : "Tự động") : QUALITY_LABELS[en ? "en" : "vi"][mode];
     const qPixelRatio = () => QUALITY.p.pr(window.devicePixelRatio || 1);
     let __frame = 0, __fpsAcc = 0, __fpsN = 0, __lowStreak = 0;
 
@@ -6944,19 +7065,32 @@
       refreshLampLights();
     }
     window.refreshQualityBtn = function () {
+      const en = gameState.lang === "en";
+      const sel = document.getElementById("intro-res"), lbl = document.getElementById("intro-res-label");
+      if (lbl) lbl.textContent = "";
+      if (sel) {
+        const SHORT_Q = { auto: ["Auto", "Auto"], high: ["Cao", "High"], medium: ["Vừa", "Mid"], low: ["Thấp", "Low"] };
+        sel.setAttribute("aria-label", en ? "Resolution" : "Độ phân giải"); sel.title = en ? "Resolution" : "Độ phân giải";
+        Array.from(sel.options || []).forEach(o => { o.textContent = SHORT_Q[o.value][en ? 1 : 0]; });
+        sel.value = QUALITY.mode;
+      }
       const btn = document.getElementById("btn-hud-quality");
       if (!btn) return;
-      const en = gameState.lang === "en";
-      btn.textContent = `🖥️ ${en ? "Resolution" : "Độ Phân Giải"}: ${QUALITY_LABELS[en ? "en" : "vi"][QUALITY.level]}`;
+      const now = QUALITY.mode === "auto" ? `${qualityName("auto", en)} (${qualityName(QUALITY.level, en)})` : qualityName(QUALITY.level, en);
+      btn.textContent = `🖥️ ${en ? "Resolution" : "Độ Phân Giải"}: ${now}`;
     };
-    window.setQualityLevel = function (level, opts = {}) {
-      if (!QUALITY_PRESETS[level]) return;
+    window.setQualityLevel = function (choice, opts = {}) {
+      const isAuto = choice === "auto";
+      if (!isAuto && !QUALITY_PRESETS[choice]) return;
+      const level = isAuto ? deviceQuality() : choice;
       QUALITY.level = level; QUALITY.p = QUALITY_PRESETS[level];
-      if (!opts.auto) QUALITY.manual = true;
-      try { localStorage.setItem("sgc_quality", level); } catch (_) {}
+      if (!opts.auto) { // người chơi tự chọn
+        QUALITY.mode = choice; QUALITY.manual = !isAuto; QUALITY.autoDrops = 0;
+        try { localStorage.setItem("sgc_quality_mode", choice); } catch (_) {}
+      }
       applyQuality();
       refreshQualityBtn();
-      const en = gameState.lang === "en", nm = QUALITY_LABELS[en ? "en" : "vi"][level];
+      const en = gameState.lang === "en", nm = qualityName(opts.auto ? level : choice, en);
       if (opts.auto) showToast(en ? `Your device seems slow, resolution lowered to ${nm}.` : `Máy hơi chậm nên đã tự giảm độ phân giải xuống ${nm}.`, "🖥️");
       else showToast(en ? `Resolution: ${nm}` : `Độ phân giải: ${nm}`, "🖥️");
     };
@@ -6964,19 +7098,21 @@
     document.getElementById("btn-hud-quality").onclick = () => {
       const en = gameState.lang === "en";
       const desc = {
+        auto: en ? "The game picks a level for your device and lowers it if things get slow." : "Game tự chọn mức hợp với máy, chậm thì tự giảm.",
         high: en ? "Sharpest picture, full shadows and lights. For powerful devices." : "Hình nét nhất, đủ bóng đổ và ánh sáng. Hợp máy mạnh.",
         medium: en ? "Balanced: softer picture, lighter shadows and effects. Good for most iPads and phones." : "Cân bằng: hình mềm hơn, bóng và hiệu ứng nhẹ hơn. Hợp đa số iPad, điện thoại.",
         low: en ? "Smoothest: low resolution, no shadows, minimal effects. For slow devices." : "Mượt nhất: độ phân giải thấp, tắt bóng đổ, ít hiệu ứng. Hợp máy yếu."
       };
       openModal(en ? "🖥️ Resolution" : "🖥️ Độ Phân Giải", `
         <div class="space-y-2">
-          ${QUALITY_ORDER.map(k => `
-            <button type="button" onclick="setQualityFromModal('${k}')" class="pt-btn w-full p-3 rounded-2xl text-left border font-extrabold text-xs text-slate-900 ${QUALITY.level === k ? "bg-emerald-100 border-emerald-400" : "bg-sky-50 hover:bg-sky-100 border-sky-200"}">
-              ${QUALITY.level === k ? "✅ " : ""}${QUALITY_LABELS[en ? "en" : "vi"][k]}
+          ${["auto", ...QUALITY_ORDER].map(k => `
+            <button type="button" onclick="setQualityFromModal('${k}')" class="pt-btn w-full p-3 rounded-2xl text-left border font-extrabold text-xs text-slate-900 ${QUALITY.mode === k ? "bg-emerald-100 border-emerald-400" : "bg-sky-50 hover:bg-sky-100 border-sky-200"}">
+              ${QUALITY.mode === k ? "✅ " : ""}${qualityName(k, en)}
               <div class="font-semibold text-[11px] text-slate-600 mt-0.5">${desc[k]}</div>
             </button>`).join("")}
         </div>`);
     };
+    document.getElementById("intro-res").onchange = e => setQualityLevel(e.target.value);
     applyQuality();
     refreshQualityBtn();
 
@@ -9245,6 +9381,7 @@
       if (startBtn) startBtn.textContent = t("introStart");
       if (authorPref) authorPref.textContent = t("introAuthorPrefix");
       [["intro-f1", "introF1"], ["intro-f2", "introF2"], ["intro-f3", "introF3"]].forEach(([id, k]) => { const el = document.getElementById(id); if (el) el.textContent = t(k); });
+      if (window.refreshQualityBtn) window.refreshQualityBtn();
     }
 
     document.getElementById("btn-intro-lang").onclick = () => {
@@ -9271,8 +9408,8 @@
 
     const previewScene = new THREE.Scene();
     const previewCamera = new THREE.PerspectiveCamera(42, 1.4, 0.1, 40);
-    previewCamera.position.set(0, 1.35, 3.6);
-    previewCamera.lookAt(0, 0.95, 0);
+    previewCamera.position.set(0, 1.05, 3.35);
+    previewCamera.lookAt(0, 0.66, 0);
 
     previewScene.add(new THREE.AmbientLight("#ffffff", 1.1));
     const pDir = new THREE.DirectionalLight("#fffbeb", 1.1);
@@ -9319,11 +9456,12 @@
       });
     }
 
-    function makeSwatchRow(containerId, colors, currentVal, onSelect) {
+    function makeSwatchRow(containerId, colors, currentVal, onSelect, breakAt = 0) {
       const container = document.getElementById(containerId);
       if (!container) return;
       container.innerHTML = "";
-      colors.forEach(hex => {
+      colors.forEach((hex, idx) => {
+        if (breakAt && idx === breakAt) { const br = document.createElement("span"); br.style.cssText = "flex-basis:100%;height:0"; container.appendChild(br); }
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `swatch-btn ${currentVal.toLowerCase() === hex.toLowerCase() ? "active" : ""}`;
@@ -9381,15 +9519,16 @@
         cfg.gender = val;
         if (val === "female") {
           cfg.hairStyle = "long_female";
+          cfg.bangs = "none";
           cfg.topStyle = "shirt";
           cfg.bottomStyle = "pleated_skirt";
-          cfg.outfitColor = "#ec4899";
+          cfg.outfitColor = "#d89aa5";
           cfg.bottomColor = "#1e3a8a";
         } else {
           cfg.hairStyle = "short_male";
           cfg.topStyle = "polo_tee";
           cfg.bottomStyle = "cargo_pants";
-          cfg.outfitColor = "#1e3a8a";
+          cfg.outfitColor = "#1f2f56";
           cfg.bottomColor = "#1e3a8a";
         }
       });
@@ -9404,17 +9543,23 @@
         ? [
             { id: "long_female", vi: "💇‍♀️ Tóc dài", en: "💇‍♀️ Long Hair" },
             { id: "twintails_girl", vi: "🎀 Tóc cột 2 bên", en: "🎀 Twintails" },
-            { id: "short_female", vi: "✂️ Tóc ngắn", en: "✂️ Short Hair" },
-            { id: "shoulder_female", vi: "💁‍♀️ Tóc ngang vai", en: "💁‍♀️ Shoulder-Length" }
+            { id: "short_female", vi: "🎀 Rẽ ngôi cột sau", en: "🎀 Side Part, Tied Back" },
+            { id: "shoulder_female", vi: "✂️ Tóc ngắn", en: "✂️ Short Hair" }
           ]
         : [
             { id: "short_male", vi: "💇‍♂️ Mái xéo", en: "💇‍♂️ Side-Swept Bangs" },
             { id: "bald_male", vi: "🧑‍🦲 Đầu trọc", en: "🧑‍🦲 Bald" },
             { id: "part_55_male", vi: "🌀 Tóc xù", en: "🌀 Curly Hair" },
-            { id: "spiky_male", vi: "⚡ Đầu vuốt nhọn", en: "⚡ Spiky" },
-            { id: "undercut_male", vi: "💈 Undercut", en: "💈 Undercut" }
+            { id: "spiky_male", vi: "⚡ Tóc vuốt dựng đứng", en: "⚡ Spiked Up" },
+            { id: "undercut_male", vi: "💈 Short Quiff", en: "💈 Short Quiff" }
           ];
       makeChoiceRow("hair-style-options", hairChoices, cfg.hairStyle, val => { cfg.hairStyle = val; });
+      document.getElementById("bangs-block").classList.toggle("hidden", cfg.gender !== "female" || cfg.hairStyle === "short_female"); // kiểu cột sau luôn có mái rẽ ngôi
+      document.getElementById("label-bangs").textContent = gameState.lang === "en" ? "Bangs" : "Mái tóc";
+      makeChoiceRow("bangs-options", [
+        { id: "none", vi: "Không mái", en: "No Bangs" },
+        { id: "side", vi: "💁‍♀️ Mái rẽ ngôi", en: "💁‍♀️ Side-Parted Bangs" }
+      ], cfg.bangs || "none", val => { cfg.bangs = val; });
 
       makeSwatchRow("skin-color-options", ["#ffedd5", "#fed7aa", "#f5c293", "#d69e66", "#8d5524"], cfg.skinColor || "#fed7aa", c => { cfg.skinColor = c; });
 
@@ -9428,7 +9573,7 @@
 
       const topChoices = cfg.gender === "female"
         ? [
-            { id: "blouse_bow", vi: "🎀 Áo kiểu nơ", en: "🎀 Bow Blouse" },
+            { id: "blouse_bow", vi: "👕 Áo thun ngắn", en: "👕 Cropped Tee" },
             { id: "shirt", vi: "👚 Áo sơ mi", en: "👚 Button-Up Shirt" },
             { id: "sport", vi: "🏃‍♀️ Sport", en: "🏃‍♀️ Sport Top" },
             { id: "camisole", vi: "✨ Áo cách điệu", en: "✨ Stylized Top" }
@@ -9443,7 +9588,7 @@
       const bottomChoices = cfg.gender === "female"
         ? [
             { id: "pleated_skirt", vi: "👗 Chân váy ngắn", en: "👗 Short Skirt" },
-            { id: "maxi_skirt", vi: "🌷 Chân váy dài", en: "🌷 Long Skirt" },
+            { id: "maxi_skirt", vi: "👖 Quần jean bụi", en: "👖 Distressed Jeans" },
             { id: "shorts", vi: "🩳 Quần short nữ", en: "🩳 Women's Shorts" },
             { id: "cargo_pants", vi: "👖 Quần dài nữ", en: "👖 Women's Pants" }
           ]
@@ -9467,11 +9612,16 @@
         { id: "jeans_cap_led", vi: "🧢+🕶️ Nón & Kính LED", en: "🧢+🕶️ Cap & LED" }
       ], cfg.hatType, val => { cfg.hatType = val; });
 
-      makeSwatchRow("hair-color-options", ["#1e293b", "#78350f", "#b45309", "#312e81", "#be123c"], cfg.hairColor, c => { cfg.hairColor = c; });
-      makeSwatchRow("outfit-color-options", cfg.gender === "male"
-        ? ["#f43f5e", "#1e3a8a", "#111827", "#ec4899", "#f97316"]
-        : ["#f43f5e", "#0284c7", "#10b981", "#ec4899", "#f59e0b"], cfg.outfitColor, c => { cfg.outfitColor = c; });
-      makeSwatchRow("bottom-color-options", ["#1e3a8a", "#334155", "#ffffff", "#be185d", "#0f766e"], cfg.bottomColor, c => { cfg.bottomColor = c; });
+      makeSwatchRow("hair-color-options", ["#1e293b", "#78350f", "#b45309", "#312e81", "#6e0b14"], cfg.hairColor, c => { cfg.hairColor = c; });
+      // 10 màu áo / 10 màu quần cho mỗi giới: 5 tone nóng (hàng trên) + 5 tone lạnh (hàng dưới)
+      const TOPS = cfg.gender === "male"
+        ? ["#dc2626", "#ea580c", "#f59e0b", "#b45309", "#9f1239",  "#1d4ed8", "#0ea5e9", "#0f766e", "#4f46e5", "#334155"]
+        : ["#e11d48", "#f97316", "#facc15", "#fb7185", "#c2410c",  "#2563eb", "#38bdf8", "#14b8a6", "#8b5cf6", "#a5b4fc"];
+      const BOTTOMS = cfg.gender === "male"
+        ? ["#78350f", "#b08968", "#d6b88a", "#c2410c", "#7f1d1d",  "#1e3a8a", "#334155", "#0f766e", "#6f93bd", "#111827"]
+        : ["#be123c", "#b45309", "#d6a77a", "#9a3412", "#fda4af",  "#1e3a8a", "#475569", "#0f766e", "#6366f1", "#7dd3fc"];
+      makeSwatchRow("outfit-color-options", TOPS, cfg.outfitColor, c => { cfg.outfitColor = c; }, 5);
+      makeSwatchRow("bottom-color-options", BOTTOMS, cfg.bottomColor, c => { cfg.bottomColor = c; }, 5);
       makeSwatchRow("shoe-color-options", ["#ffffff", "#1e293b", "#f43f5e", "#0284c7", "#facc15"], cfg.shoeColor, c => { cfg.shoeColor = c; });
       makeSwatchRow("cap-color-options", ["#374151", "#1e3a8a", "#dc2626", "#047857", "#f59e0b", "#ffffff"], cfg.capColor || "#374151", c => { cfg.capColor = c; });
 
@@ -10283,7 +10433,7 @@
           });
         }
 
-        // ===== CỬA TỰ ĐỘNG (Bitexco, Landmark, thang máy). Nhà thờ Đức Bà: phải bấm nút "Vào" mới vào, không tự vào =====
+        // ===== CỬA TỰ ĐỘNG (nhà thờ Đức Bà, Bitexco, Landmark, thang máy) =====
         {
           const ap = playerRig.root.position;
           const fishingBusy = gameState.fishingState === "waiting" || gameState.fishingState === "biting";
@@ -10300,6 +10450,10 @@
             if (dp < 1.6 && Math.abs(ap.y - tw.roofY) < 3) go = () => bitexcoElevator(false);
             if (dp < 2.3) free = false;
           } else if (ap.y < 2.5) {
+            // cửa chính nhà thờ: bậc thềm trước cổng vòm giữa
+            const cx = Math.abs(ap.x);
+            if (cx < 2.4 && ap.z < -49.9 && ap.z > -52.5) go = () => enterCathedral(true);
+            if (cx < 3.4 && ap.z < -49.0 && ap.z > -53.5) free = false;
             [[46, 49.4, 1.9, () => enterBitexcoLobby(true, "bitexco")], [234.8, -60, 1.9, () => enterBitexcoLobby(true, "landmark")]].forEach(([dx, dz, dr, fn]) => {
               const d = Math.hypot(ap.x - dx, ap.z - dz);
               if (d < dr) go = fn;
@@ -10446,7 +10600,7 @@
       let lastSent = { x: 1e9, y: 1e9, z: 1e9, rotY: 1e9, speedRatio: -1, posture: "", room: "", bubbleText: "", petId: undefined, held: "", fs: "", wy: 0 };
 
       function getConfigSignature(cfg) {
-        return JSON.stringify([cfg.name, cfg.gender, cfg.bodyType, cfg.hairStyle, cfg.hairColor, cfg.skinColor, cfg.eyeStyle,
+        return JSON.stringify([cfg.name, cfg.gender, cfg.bodyType, cfg.hairStyle, cfg.bangs, cfg.hairColor, cfg.skinColor, cfg.eyeStyle,
           cfg.topStyle, cfg.bottomStyle, cfg.shoeStyle, cfg.outfitColor, cfg.bottomColor, cfg.shoeColor, cfg.hatType, cfg.capColor]);
       }
 
