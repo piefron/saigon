@@ -64,7 +64,7 @@
     #community-panel { margin-top: 4px; border-radius: 14px; overflow: hidden; background: rgba(15,23,42,0.30); border: 1px solid rgba(255,255,255,0.22); }
     #community-panel > div:first-child { background: rgba(79,70,229,0.38); border-bottom: 1px solid rgba(255,255,255,0.2); }
     #community-panel #community-list { text-shadow: 0 1px 2px rgba(15,23,42,0.40); }
-    #joystick-zone, #btn-sit { display: none; -webkit-touch-callout: none; touch-action: none; }
+    #joystick-zone, #btn-sit, #btn-lie { display: none; -webkit-touch-callout: none; touch-action: none; }
     #joystick-zone { position: fixed; left: calc(50% - 50px); bottom: 62px; width: 100px; height: 100px; border-radius: 50%; isolation: isolate;
       background: linear-gradient(135deg, rgba(255,255,255,0.26), rgba(255,255,255,0.05) 48%, rgba(255,255,255,0.16)), rgba(15,23,42,0.10);
       -webkit-backdrop-filter: blur(12px) saturate(180%); backdrop-filter: blur(12px) saturate(180%);
@@ -78,20 +78,69 @@
       -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
       box-shadow: 0 4px 12px rgba(15,23,42,0.28), inset 0 1px 2px rgba(255,255,255,0.95), inset 0 -3px 7px rgba(56,189,248,0.28); }
     .joy-arrow { position: absolute; color: rgba(255,255,255,0.95); font-size: 9px; font-weight: 900; opacity: 0.85; pointer-events: none; text-shadow: 0 1px 3px rgba(15,23,42,0.55); }
-    #btn-sit { position: fixed; right: 16px; bottom: 70px; width: 70px; height: 70px; }
-    #btn-sit.active { background: #f59e0b; transform: scale(0.94); }
-    body.is-touch #joystick-zone, body.is-touch #btn-sit { display: flex; }
-    body.is-touch #action-dock { bottom: 190px; }
+    /* ===== nút Ngồi / Nằm: liquid glass ===== */
+    .lg-btn { --tint: 56,189,248; position: fixed; right: 16px; width: 64px; height: 64px; border-radius: 50%; isolation: isolate; overflow: hidden;
+      flex-direction: column; align-items: center; justify-content: center; gap: 1px; color: #fff; font-weight: 900; line-height: 1.05; cursor: pointer;
+      text-shadow: 0 1px 3px rgba(15,23,42,0.55); -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, rgba(255,255,255,0.40), rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.22)), rgba(var(--tint), 0.34);
+      -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.65);
+      box-shadow: 0 10px 24px rgba(15,23,42,0.30), 0 2px 6px rgba(15,23,42,0.18), inset 0 1px 1px rgba(255,255,255,0.95), inset 0 -3px 8px rgba(255,255,255,0.20), inset 0 0 20px rgba(255,255,255,0.12);
+      transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.25s ease; }
+    .lg-btn::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(110% 80% at 25% 0%, rgba(255,255,255,0.62), rgba(255,255,255,0) 58%); }
+    .lg-btn::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 5%; height: 26%; border-radius: 50%; pointer-events: none; z-index: -1;
+      background: radial-gradient(60% 100% at 50% 100%, rgba(255,255,255,0.30), rgba(255,255,255,0)); }
+    .lg-btn .lg-ic { font-size: 24px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(15,23,42,0.35)); }
+    .lg-btn .lg-tx { font-size: 11px; letter-spacing: 0.02em; }
+    .lg-btn:active { transform: scale(0.93); }
+    .lg-btn.active { background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.26)), rgba(251,191,36,0.55);
+      box-shadow: 0 10px 26px rgba(217,119,6,0.38), 0 0 0 3px rgba(255,255,255,0.35), inset 0 1px 1px rgba(255,255,255,1), inset 0 -3px 8px rgba(255,255,255,0.25), inset 0 0 22px rgba(255,255,255,0.18); }
+    #btn-sit { --tint: 56,189,248; bottom: 70px; }
+    #btn-lie { --tint: 129,140,248; bottom: 144px; }
+    #btn-lie.active { background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.26)), rgba(167,139,250,0.60);
+      box-shadow: 0 10px 26px rgba(109,40,217,0.38), 0 0 0 3px rgba(255,255,255,0.35), inset 0 1px 1px rgba(255,255,255,1), inset 0 -3px 8px rgba(255,255,255,0.25), inset 0 0 22px rgba(255,255,255,0.18); }
+    body.is-touch #joystick-zone, body.is-touch #btn-sit, body.is-touch #btn-lie { display: flex; }
+    body.is-touch #action-dock { bottom: 220px; }
     @media (min-width: 700px) and (min-height: 600px) {
       body.is-touch #joystick-zone { left: 26px; bottom: 64px; width: 140px; height: 140px; } /* iPad / máy tính bảng: cần điều khiển nằm bên trái */
       body.is-touch #joystick-knob { width: 60px; height: 60px; }
       body.is-touch .joy-arrow { font-size: 12px; }
-      body.is-touch #btn-sit { right: 34px; bottom: 104px; width: 104px; height: 104px; font-size: 16px; }
-      body.is-touch #action-dock { right: 30px; bottom: 224px; }
+      body.is-touch .lg-btn { right: 34px; width: 98px; height: 98px; }
+      body.is-touch .lg-btn .lg-ic { font-size: 36px; }
+      body.is-touch .lg-btn .lg-tx { font-size: 15px; }
+      body.is-touch #btn-sit { bottom: 104px; }
+      body.is-touch #btn-lie { bottom: 214px; }
+      body.is-touch #action-dock { right: 30px; bottom: 328px; }
     }
 
-    body.q-low #joystick-zone, body.q-low #chat-panel-box, body.q-low #community-panel, body.q-low #joystick-knob { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15,23,42,0.28); }
+    body.q-low .lg-btn, body.q-low #hud-top-menu-items button, body.q-low #btn-toggle-top-menu, body.q-low #joystick-zone, body.q-low #chat-panel-box, body.q-low #community-panel, body.q-low #joystick-knob { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15,23,42,0.28); }
     body.q-med #chat-panel-box, body.q-med #community-panel { -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); }
+
+    /* ===== menu chức năng (góc phải trên): liquid glass, chữ & nút to hơn một chút ===== */
+    #hud-top-menu-items { gap: 8px; }
+    #hud-top-menu-items button, #btn-toggle-top-menu { --tint: 100,116,139; position: relative; isolation: isolate; overflow: hidden;
+      font-size: 12px !important; font-weight: 800 !important; line-height: 1.15 !important; padding: 8px 14px !important; border-radius: 14px !important;
+      color: #fff !important; text-shadow: 0 1px 2px rgba(15,23,42,0.55);
+      background: linear-gradient(135deg, rgba(255,255,255,0.36), rgba(255,255,255,0.06) 52%, rgba(255,255,255,0.20)), rgba(var(--tint), 0.46) !important;
+      -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+      border: 1px solid rgba(255,255,255,0.60) !important;
+      box-shadow: 0 6px 18px rgba(15,23,42,0.26), inset 0 1px 1px rgba(255,255,255,0.90), inset 0 -2px 5px rgba(255,255,255,0.16), inset 0 0 14px rgba(255,255,255,0.10) !important; }
+    #hud-top-menu-items button::before, #btn-toggle-top-menu::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
+      background: radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,0.52), rgba(255,255,255,0) 60%); }
+    #hud-top-menu-items button:active, #btn-toggle-top-menu:active { transform: scale(0.96) !important; }
+    #btn-toggle-top-menu { font-size: 11px !important; padding: 5px 12px !important; --tint: 15,23,42; }
+    #btn-hud-guide { --tint: 20,184,166; }
+    #btn-hud-lang { --tint: 148,163,184; }
+    #btn-hud-time { --tint: 245,158,11; }
+    #btn-hud-bike { --tint: 16,185,129; }
+    #btn-hud-skate { --tint: 244,63,94; }
+    #btn-hud-pet { --tint: 249,115,22; }
+    #btn-hud-map { --tint: 14,165,233; }
+    #btn-hud-bag { --tint: 99,102,241; }
+    #btn-hud-hymn { --tint: 147,51,234; }
+    #btn-hud-quality { --tint: 8,145,178; }
+    #btn-hud-profile { --tint: 51,65,85; }
 
     /* ===== iPad, máy tính bảng, laptop, MacBook: HUD to và rõ hơn ===== */
     @media (min-width: 768px) {
@@ -99,7 +148,8 @@
       #hud-left-col #toast { width: min(340px, calc(100vw - 28px)) !important; font-size: 13px !important; }
       #hud-quest-title { font-size: 13px !important; }
       #hud-quest-list { font-size: 12.5px !important; line-height: 1.35 !important; }
-      #btn-toggle-quest-hide, #btn-toggle-top-menu { font-size: 11px !important; padding: 4px 9px !important; }
+      #btn-toggle-quest-hide { font-size: 11px !important; padding: 4px 9px !important; }
+      #btn-toggle-top-menu { font-size: 12.5px !important; padding: 6px 14px !important; }
       #chat-panel-box { padding: 5px; border-radius: 24px; }
       #btn-community { width: 38px; height: 36px; font-size: 17px; }
       #chat-input { padding: 9px 13px; font-size: 14px; }
@@ -108,7 +158,7 @@
       #community-title { font-size: 12px !important; }
       #community-list { max-height: min(260px, 34vh); font-size: 13px !important; }
       #community-list .text-xs, #community-list .text-\[10px\] { font-size: 13px; }
-      #hud-top-menu-items button, #btn-toggle-top-menu { font-size: 12.5px !important; padding: 7px 13px !important; border-radius: 12px !important; }
+      #hud-top-menu-items button { font-size: 14px !important; padding: 10px 17px !important; border-radius: 16px !important; }
       #hud { }
     }
     @media (min-width: 1100px) {
@@ -118,7 +168,8 @@
       #hud-quest-list { font-size: 13.5px !important; }
       #chat-input { font-size: 14.5px; }
       #community-list { max-height: min(300px, 38vh); font-size: 14px !important; }
-      #hud-top-menu-items button, #btn-toggle-top-menu { font-size: 13.5px !important; padding: 8px 15px !important; }
+      #hud-top-menu-items button { font-size: 15px !important; padding: 11px 19px !important; }
+      #btn-toggle-top-menu { font-size: 13.5px !important; padding: 7px 16px !important; }
     }
     .swatch-btn {
       width: 28px;
@@ -493,6 +544,8 @@
         guideBtn: "📖 Hướng Dẫn",
         sitBtn: "Ngồi",
         standBtn: "Đứng",
+        lieBtn: "Nằm",
+        tiredSlowWarn: "Năng lượng yếu, nhân vật đi chậm lại! Hãy bấm Ngồi/Nằm để nghỉ (hồi tối đa 80%) hoặc mua đồ ăn/nước uống ở quán để hồi phục.",
         energyLabel: "Năng Lượng",
         tiredWarn: "Mệt rồi! Hãy đến quán ăn hoặc quán cà phê để mua đồ ăn/nước uống nạp năng lượng!",
         hideBtn: "▾ Ẩn",
@@ -557,6 +610,8 @@
         guideBtn: "📖 Guide",
         sitBtn: "Sit",
         standBtn: "Stand",
+        lieBtn: "Lie",
+        tiredSlowWarn: "Low energy, your character is slowing down! Tap Sit/Lie to rest (restores up to 80%) or buy food/drinks at a stall to recover.",
         energyLabel: "Energy",
         tiredWarn: "Tired! Go to a food stall or café to buy snacks/drinks and restore energy!",
         hideBtn: "▾ Hide",
@@ -1183,7 +1238,8 @@
       <span class="joy-arrow" style="left:7px">◀</span><span class="joy-arrow" style="right:7px">▶</span>
       <div id="joystick-knob"></div>
     </div>
-    <button id="btn-sit" type="button" class="rounded-full bg-sky-600/90 text-white font-black text-xs border-2 border-white shadow-xl pointer-events-auto items-center justify-center">Ngồi</button>
+    <button id="btn-lie" type="button" class="lg-btn pointer-events-auto" aria-label="Nằm"><span class="lg-ic">🛏️</span><span class="lg-tx">Nằm</span></button>
+    <button id="btn-sit" type="button" class="lg-btn pointer-events-auto" aria-label="Ngồi"><span class="lg-ic">🪑</span><span class="lg-tx">Ngồi</span></button>
   </div>
 
   <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
@@ -2042,7 +2098,7 @@
         bubbleSprite,
         setSpeechBubble,
         animate(time, speedRatio, isRiding, posture = "stand") {
-          const lift = posture === "kneel" ? -0.2 : posture === "sitfloor" ? -0.4 : posture === "sit" ? -0.24 : isRiding ? 0.62
+          const lift = posture === "lie" ? -1.95 : posture === "kneel" ? -0.2 : posture === "sitfloor" ? -0.4 : posture === "sit" ? -0.24 : isRiding ? 0.62
             : posture === "skate" ? 0.16 : posture === "exercise" ? 0.18 : 0;
           if (nameSprite) nameSprite.position.y = NAME_Y + lift;
           bubbleSprite.position.y = NAME_Y + lift;
@@ -2053,6 +2109,21 @@
             });
           }
 
+          bodyGroup.rotation.x = 0; // chỉ tư thế nằm mới xoay thân
+          if (posture === "lie") { // nằm ngửa trên mặt đất, đầu hướng về phía sau nhân vật
+            bodyGroup.position.set(0, 0.27 + Math.sin(time * 1.6) * 0.008, 1.05);
+            bodyGroup.rotation.y = 0;
+            bodyGroup.rotation.x = -Math.PI / 2;
+            leftLegPivot.rotation.x = 0.04;
+            rightLegPivot.rotation.x = -0.04;
+            leftArmPivot.rotation.x = 0.05;
+            rightArmPivot.rotation.x = 0.05;
+            leftArmPivot.rotation.z = 0.10;
+            rightArmPivot.rotation.z = -0.10;
+            headPivot.rotation.x = 0;
+            headPivot.rotation.y = 0;
+            return;
+          }
           if (posture === "kneel") {
             bodyGroup.position.set(0, -0.24, 0);
             bodyGroup.rotation.y = 0;
@@ -5329,6 +5400,7 @@
       if (!gameState.started) return;
       const en = gameState.lang === "en";
       sound.playPop(520, 0.1);
+      if (gameState.posture === "lie") gameState.posture = "stand"; // đang nằm bấm Ngồi: dậy rồi ngồi
       if (isSitting()) { standUp(); return; }
       const seat = findSeatNearPlayer();
       if (seat) {
@@ -5343,6 +5415,28 @@
       }
       updateHud();
     }
+    function toggleLie() {
+      if (!gameState.started) return;
+      const en = gameState.lang === "en";
+      sound.playPop(480, 0.1);
+      if (gameState.posture === "lie") {
+        gameState.posture = "stand";
+        showToast(en ? "Stood up." : "Đã đứng dậy.", "🧍");
+        updateHud();
+        return;
+      }
+      if (gameState.inCathedral) {
+        showToast(en ? "Please don't lie down inside the Cathedral." : "Không nằm trong nhà thờ nhé.", "⛪");
+        return;
+      }
+      if (isSitting()) standUp();
+      dismountVehicles();
+      gameState.seat = null;
+      gameState.posture = "lie";
+      const bonus = grantSitBonus() ? " (+8% ⚡)" : "";
+      showToast(en ? `Lying down to rest${bonus}. Tap again or move to get up.` : `Đã nằm nghỉ${bonus}. Bấm lần nữa hoặc di chuyển để đứng dậy.`, "🛏️");
+      updateHud();
+    }
     function updateSitState() { // gọi mỗi khung hình: giữ mông đúng trên mặt ghế
       if (gameState.posture !== "sit") gameState.seat = null;
       else if (gameState.seat) { playerRig.root.position.y = gameState.seat.top - SIT_BUTT; velY = 0; isGrounded = true; }
@@ -5351,13 +5445,37 @@
       const key = (isSitting() ? "standBtn" : "sitBtn") + gameState.lang;
       if (btn && btn.dataset.k !== key) {
         btn.dataset.k = key;
-        btn.textContent = t(isSitting() ? "standBtn" : "sitBtn");
+        const tx = btn.querySelector(".lg-tx"), ic = btn.querySelector(".lg-ic");
+        if (tx) tx.textContent = t(isSitting() ? "standBtn" : "sitBtn");
+        if (ic) ic.textContent = isSitting() ? "🧍" : "🪑";
         btn.classList.toggle("active", isSitting());
+      }
+      const lieB = document.getElementById("btn-lie");
+      const lkey = (gameState.posture === "lie" ? "standBtn" : "lieBtn") + gameState.lang;
+      if (lieB && lieB.dataset.k !== lkey) {
+        lieB.dataset.k = lkey;
+        const tx = lieB.querySelector(".lg-tx"), ic = lieB.querySelector(".lg-ic");
+        if (tx) tx.textContent = t(gameState.posture === "lie" ? "standBtn" : "lieBtn");
+        if (ic) ic.textContent = gameState.posture === "lie" ? "🧍" : "🛏️";
+        lieB.classList.toggle("active", gameState.posture === "lie");
       }
     }
 
 
-    const REST_MAX = 50; // ngồi nghỉ chỉ hồi tới 50%, muốn hơn phải ăn uống
+    const REST_MAX = 80; // ngồi / nằm nghỉ hồi tối đa 80%, muốn đầy hơn phải ăn uống
+    const TIRED_AT = 25; // từ mức này nhân vật đi chậm
+    let tiredNoticeArmed = true, lastTiredNoticeAt = 0;
+    function checkTiredNotice() { // báo khi năng lượng tụt xuống mức đi chậm
+      const e = gameState.energy;
+      if (e > TIRED_AT + 5) { tiredNoticeArmed = true; return; }
+      if (e > TIRED_AT) return;
+      const now = performance.now();
+      if (tiredNoticeArmed || now - lastTiredNoticeAt > 90000) { // nhắc lại mỗi 90 giây nếu vẫn mệt mà còn đi
+        tiredNoticeArmed = false;
+        lastTiredNoticeAt = now;
+        showToast(t("tiredSlowWarn"), "⚡");
+      }
+    }
     function grantSitBonus() { // +8% tối đa 1 lần mỗi 30 giây
       if (cooldownLeft("sit_bonus") > 0 || gameState.energy >= REST_MAX) return false;
       startCooldown("sit_bonus", 30);
@@ -7903,6 +8021,7 @@
       }
       keys[k] = true;
       if (k === "c" && !e.repeat) toggleSit(); // máy tính: phím C để ngồi / đứng
+      if (k === "v" && !e.repeat) toggleLie(); // máy tính: phím V để nằm / đứng dậy
     });
     window.addEventListener("keyup", e => {
       keys[e.key.toLowerCase()] = false;
@@ -7980,6 +8099,10 @@
     const sitBtn = document.getElementById("btn-sit");
     if (sitBtn) {
       sitBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); toggleSit(); });
+    }
+    const lieBtn = document.getElementById("btn-lie");
+    if (lieBtn) {
+      lieBtn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); toggleLie(); });
     }
 
     let camYaw = 0, camPitch = 0.34, camDist = 11.5;
@@ -8285,9 +8408,9 @@
           ${card("bg-cyan-50 border-cyan-200", L("⚡ Thanh năng lượng", "⚡ Energy bar"), [
             L("Thanh <b>⚡ Năng Lượng</b> ở góc trên bên trái giảm dần khi bạn di chuyển.", "The <b>⚡ Energy</b> bar at the top left goes down as you move."),
             L("Còn từ <b>25% trở xuống</b> bạn bị mệt và đi chậm khoảng một nửa.", "At <b>25% or lower</b> you get tired and move at about half speed."),
-            L("Hồi lại: <b>uống cà phê, trà, ăn vặt</b> (+20% đến +45%) hoặc <b>ngồi ghế nghỉ</b> (+8%, tối đa 1 lần mỗi 30 giây, rồi hồi dần khi đang ngồi; nghỉ ngơi chỉ hồi tới 50%). Dùng xong món đang cầm mới mua món tiếp theo được.", "Recharge: <b>have coffee, tea, or a snack</b> (+20% to +45%) or <b>sit on a seat</b> (+8% at most once every 30 seconds, then it keeps filling while you sit; resting only restores up to 50%). You can buy the next item only after finishing the one in your hand."),
+            L("Hồi lại: <b>uống cà phê, trà, ăn vặt</b> (+20% đến +45%) hoặc <b>ngồi ghế nghỉ</b> (+8%, tối đa 1 lần mỗi 30 giây, rồi hồi dần khi đang ngồi; ngồi hoặc nằm nghỉ chỉ hồi tối đa 80%; còn từ 25% trở xuống sẽ có thông báo nhắc bạn nghỉ hoặc mua đồ ăn/uống). Dùng xong món đang cầm mới mua món tiếp theo được.", "Recharge: <b>have coffee, tea, or a snack</b> (+20% to +45%) or <b>sit on a seat</b> (+8% at most once every 30 seconds, then it keeps filling while you sit; sitting or lying down only restores up to 80%; at 25% or lower you get a reminder to rest or buy food/drinks). You can buy the next item only after finishing the one in your hand."),
             L("Đủ năng lượng thì đi nhanh bình thường; trên máy tính có thể <b>giữ Shift</b> để đi nhanh hơn.", "With enough energy you move at normal speed; on a computer you can <b>hold Shift</b> to go faster."),
-            L("Nút <b>Ngồi</b> (iPad, điện thoại) hoặc phím <b>C</b> (máy tính): gần ghế thì ngồi lên ghế, xa ghế thì ngồi xuống đất; bấm lần nữa để đứng.", "The <b>Sit</b> button (iPad, phone) or the <b>C</b> key (computer): sit on a nearby seat, or on the ground if there isn't one; press again to stand.")
+            L("Nút <b>Ngồi</b> / <b>Nằm</b> (iPad, điện thoại) hoặc phím <b>C</b> / <b>V</b> (máy tính): gần ghế thì ngồi lên ghế, xa ghế thì ngồi xuống đất, hoặc nằm nghỉ; bấm lần nữa hoặc di chuyển để đứng dậy.", "The <b>Sit</b> / <b>Lie</b> buttons (iPad, phone) or the <b>C</b> / <b>V</b> keys (computer): sit on a nearby seat or on the ground, or lie down to rest; press again or move to get up.")
           ])}
 
           ${card("bg-amber-50 border-amber-200", L("🪙 Cách kiếm Xu và tiêu Xu", "🪙 How to earn and spend Xu"), [
@@ -10376,12 +10499,13 @@
         if (keys["a"]) moveRight -= 1;
 
         const inputMag = Math.hypot(moveForward, moveRight);
-        const isTired = gameState.energy <= 25;
+        const isTired = gameState.energy <= TIRED_AT;
         const fatigueScale = isTired ? 0.52 : (keys["shift"] ? 1.28 : 1.0);
         const speed = (gameState.ridingBike ? 14.2 : (gameState.ridingSkateboard ? 12.4 : 7.5)) * fatigueScale;
 
         if (inputMag > 0.05) {
           gameState.energy = Math.max(0, gameState.energy - dt * (gameState.ridingBike ? 0.16 : (gameState.ridingSkateboard ? 0.2 : 0.25)));
+          checkTiredNotice();
           if (Math.floor(elapsed * 2) !== Math.floor((elapsed - dt) * 2)) updateHud();
           gameState.posture = gameState.ridingSkateboard ? "skate" : "stand";
           const nx = moveRight / Math.max(1, inputMag);
@@ -10849,8 +10973,8 @@
 
         updateFishing(dt);
 
-        if (isSitting() && inputMag <= 0.05 && gameState.energy < REST_MAX) {
-          gameState.energy = Math.min(REST_MAX, gameState.energy + dt * 1.8);
+        if ((isSitting() || gameState.posture === "lie") && inputMag <= 0.05 && gameState.energy < REST_MAX) {
+          gameState.energy = Math.min(REST_MAX, gameState.energy + dt * (gameState.posture === "lie" ? 2.4 : 1.8));
           if (Math.floor(elapsed) !== Math.floor(elapsed - dt)) updateHud();
         }
 
