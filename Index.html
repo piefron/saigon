@@ -1767,7 +1767,9 @@
         if (style === "short_male") {
           // MÁI XÉO: hai bên cạo gọn, mái dày vuốt chéo từ ngôi xuống một bên trán, đuôi mái nhọn
           crown(0.46, -0.22);
-          box(0.56, 0.22, 0.08, 0, 0.12, -0.43);
+          // phần gáy/hai bên cạo gọn: vỏ cong ôm sát đầu (thay cho khối chữ nhật cũ)
+          const nape = new THREE.MeshStandardMaterial({ color: new THREE.Color(cfg.skinColor || "#fed7aa").lerp(hairMat.color, 0.7), roughness: 0.75 });
+          hairGroup.add(new THREE.Mesh(new THREE.SphereGeometry(0.458, 30, 18, 2.62, Math.PI * 2 - 2.14, 0, Math.PI * 0.60), nape));
           strand(0.12, 1.5, 0.10, 0.32, 0.09, 0);
           strand(0.12, -1.5, 0.10, 0.32, 0.09, 0);
           sideFringe(1);
@@ -2702,6 +2704,7 @@
     const vendorRigs = [];
     const cathedralCongregationRigs = [];
     const cathedralPropColliders = []; // vật cản tròn trong nhà thờ: {x, z, r}
+    const CATH_DZ = 56, CATH_HALF_W = 26.5;   // nhà thờ ba gian: cửa chính ở z = 56, rộng tới x = ±26.5
     const worldColliders = [];
 
     function registerBoxCollider(cx, cz, halfW, halfD) {
@@ -5291,7 +5294,7 @@
     function findSeatNearPlayer() {
       const p = playerRig.root.position;
       if (gameState.inCathedral) { // ghế gỗ dài trong nhà thờ
-        for (let pz = -12; pz <= 14; pz += 3.2) {
+        for (let pz = -12; pz <= 39.4; pz += 3.2) {
           for (const px of [-6.5, 6.5]) {
             if (Math.abs(p.z - pz) < 1.7 && Math.abs(p.x - px) < 4.2) {
               return { x: THREE.MathUtils.clamp(p.x, px - 2.7, px + 2.7), z: pz + 0.15, top: 0.755, rot: Math.PI, room: "cath", behind: true };
@@ -5672,7 +5675,7 @@
     }
 
     function buildCathedralInterior() {
-      buildCathedralExitDoor(cathedralInteriorGroup, 24.6);
+      buildCathedralExitDoor(cathedralInteriorGroup, CATH_DZ);
       const CG = cathedralInteriorGroup;
       const std = (c, r = 0.6, extra = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...extra });
       const mesh = (geo, mat, x, y, z, parent = CG) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); parent.add(m); return m; };
@@ -5849,129 +5852,188 @@
         return new THREE.CanvasTexture(c);
       };
 
-      // ---------- vỏ nhà thờ: sàn gạch men, tường gạch đỏ, trần ----------
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(34, 54), std("#ffffff", 0.4, { map: tileTex }));
-      floor.rotation.x = -Math.PI / 2;
-      CG.add(floor);
+      // =====================================================================
+      // ===== KHÔNG GIAN MỚI: nhà thờ ba gian cổ kính (gian giữa + hai gian bên, trụ cột, vòm gân) =====
+      // =====================================================================
+      const DZ = CATH_DZ, AWL = CATH_HALF_W, NWH = 16.5, BAYL = 6.4, SPRG = 9.75, VSPR = 19.2, VRISE = 5.4, WALLH = 14, ZB = -30.6;
+      const LEN = DZ - ZB, ZC = (DZ + ZB) / 2;
+      const PIER_Z = []; for (let i = 0; i <= 12; i++) PIER_Z.push(-22.4 + BAYL * i);
+      const BAY_Z = []; for (let i = 0; i < 12; i++) BAY_Z.push((PIER_Z[i] + PIER_Z[i + 1]) / 2);
+      const _o = new THREE.Object3D();
+      const inst = (geo, mat, list, parent = CG) => {
+        const im = new THREE.InstancedMesh(geo, mat, list.length);
+        list.forEach((a, i) => { _o.position.set(a[0], a[1], a[2]); _o.rotation.set(0, a[3] || 0, 0); _o.scale.set(a[4] == null ? 1 : a[4], a[5] == null ? 1 : a[5], a[6] == null ? 1 : a[6]); _o.updateMatrix(); im.setMatrixAt(i, _o.matrix); });
+        im.instanceMatrix.needsUpdate = true; im.frustumCulled = false; parent.add(im); return im;
+      };
+      // đá cổ: các khối xây, vữa, vết ố, rêu thời gian
+      const stoneTex = (() => {
+        const [c, x] = newCanvas(256, 256), R = rng(55);
+        x.fillStyle = "#cdb892"; x.fillRect(0, 0, 256, 256);
+        for (let r = 0; r < 4; r++) for (let k = -1; k < 4; k++) {
+          const bx = k * 64 + (r % 2) * 32, by = r * 64, tint = 150 + Math.floor(R() * 60);
+          x.fillStyle = `rgba(${tint},${tint - 26},${tint - 70},0.38)`; x.fillRect(bx + 2, by + 2, 60, 60);
+        }
+        x.strokeStyle = "rgba(78,58,36,0.42)"; x.lineWidth = 2.4;
+        for (let r = 0; r <= 4; r++) { x.beginPath(); x.moveTo(0, r * 64); x.lineTo(256, r * 64); x.stroke(); }
+        for (let r = 0; r < 4; r++) for (let k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(k * 64 + (r % 2) * 32, r * 64); x.lineTo(k * 64 + (r % 2) * 32, r * 64 + 64); x.stroke(); }
+        for (let i = 0; i < 5; i++) { const sx = R() * 256, g = x.createLinearGradient(sx, 0, sx, 256); g.addColorStop(0, "rgba(60,48,30,0.22)"); g.addColorStop(1, "rgba(60,48,30,0)"); x.fillStyle = g; x.fillRect(sx, 0, 6 + R() * 14, 256); }
+        for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(${R() > 0.5 ? "255,250,235" : "70,55,35"},${R() * 0.08})`; x.fillRect(R() * 256, R() * 256, 1.6, 1.6); }
+        const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.22, 0.22); return t;
+      })();
+      const stoneM = std("#cdb994", 0.82), stoneDk = std("#a58f6c", 0.86), stoneLt = std("#e0d2b3", 0.76);
 
+      // ---------- sàn, tường ngoài, tường hậu cung ----------
+      tileTex.repeat.set(AWL * 2 / 3.4, LEN / 3.4);
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(AWL * 2, LEN), std("#ffffff", 0.4, { map: tileTex }));
+      floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, ZC); CG.add(floor);
       const dull = std("#8b6f4e", 0.9);
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(1.2, 18, 54), [brickMat(54, 18), dull, dull, dull, dull, dull]);
-      leftWall.position.set(-16.5, 9, 0);
-      const rightWall = new THREE.Mesh(new THREE.BoxGeometry(1.2, 18, 54), [dull, brickMat(54, 18), dull, dull, dull, dull]);
-      rightWall.position.set(16.5, 9, 0);
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(34, 18, 1.2), [dull, dull, dull, dull, brickMat(34, 18), dull]);
-      backWall.position.set(0, 9, -24);
-      const ceiling = new THREE.Mesh(new THREE.BoxGeometry(34, 1, 54), plaster);
-      ceiling.position.set(0, 17.5, 0);
-      CG.add(leftWall, rightWall, backWall, ceiling);
+      const mkWall = (x, faceIdx) => {
+        const g = new THREE.Group(); g.position.set(x, 0, 0);
+        const mats = [dull, dull, dull, dull, dull, dull]; mats[faceIdx] = brickMat(LEN, WALLH);
+        const w = new THREE.Mesh(new THREE.BoxGeometry(1.2, WALLH, LEN + 1.6), mats); w.position.set(0, WALLH / 2, ZC); g.add(w); CG.add(g);
+      };
+      mkWall(-(AWL + 0.6), 0); mkWall(AWL + 0.6, 1);
+      { const g = new THREE.Group(); g.position.set(0, 0, ZB - 0.6);
+        const w = new THREE.Mesh(new THREE.BoxGeometry(AWL * 2 + 2.4, 27, 1.2), [dull, dull, dull, dull, brickMat(AWL * 2, 27), dull]); w.position.set(0, 13.5, 0); g.add(w); CG.add(g); }
 
-      // ---------- mái vòm cuốn có gân + đèn chùm (cả cụm ẩn khi camera nhìn từ trên xuống) ----------
-      const vaultGroup = new THREE.Group();
-      vaultGroup.position.set(0, 17.2, 0);
-      CG.add(vaultGroup);
-      const SPRING = 14.0, RV = 15.95, HV = 3.0;
-      const vault = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 52, 40, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: "#f3ead7", roughness: 0.85, side: THREE.DoubleSide }));
-      vault.rotation.x = Math.PI / 2; vault.scale.set(RV, 1, HV);
-      vault.position.set(0, SPRING - 17.2, 0);
-      vaultGroup.add(vault);
-      const ribPts = []; for (let i = 0; i <= 32; i++) { const a = Math.PI * i / 32; ribPts.push(new THREE.Vector3(Math.cos(a) * (RV - 0.12), SPRING + Math.sin(a) * (HV - 0.12) - 17.2, 0)); }
-      const ribGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 48, 0.2, 6, false);
-      const PIL_Z = []; for (let k = 0; k < 9; k++) PIL_Z.push(-11.6 + 4.2 * k);
-      PIL_Z.forEach(z => { const rib = new THREE.Mesh(ribGeo, stone); rib.position.z = z; vaultGroup.add(rib); });
-      { const rp = [new THREE.Vector3(0, SPRING + HV - 0.12 - 17.2, -23.2), new THREE.Vector3(0, SPRING + HV - 0.12 - 17.2, 24.5)];
-        vaultGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp), 4, 0.2, 6, false), stone)); }
+      // ---------- hàng trụ ngăn gian giữa và hai gian bên + vòm cuốn ----------
+      const pierL = [], baseL = [], capL = [], shaftL = [], shaftBaseL = [], shaftCapL = [];
+      [-1, 1].forEach(sd => PIER_Z.forEach(z => {
+        pierL.push([sd * NWH, 5.2, z]); baseL.push([sd * NWH, 0.35, z]); capL.push([sd * NWH, 9.5, z]);
+        shaftL.push([sd * (NWH - 0.95), 9.6, z]); shaftBaseL.push([sd * (NWH - 0.95), 0.25, z]); shaftCapL.push([sd * (NWH - 0.95), 19.0, z]);
+        cathedralPropColliders.push({ x: sd * NWH, z, r: 1.05 });
+      }));
+      inst(new THREE.CylinderGeometry(0.78, 0.86, 8.9, 14), stoneM, pierL);
+      inst(new THREE.BoxGeometry(2.0, 0.7, 2.0), stoneDk, baseL);
+      inst(new THREE.BoxGeometry(2.15, 0.5, 2.15), stoneLt, capL);
+      inst(new THREE.CylinderGeometry(0.33, 0.36, 18.6, 12), stoneM, shaftL);
+      inst(new THREE.BoxGeometry(0.95, 0.5, 0.95), stoneDk, shaftBaseL);
+      inst(new THREE.BoxGeometry(1.05, 0.5, 1.05), stoneLt, shaftCapL);
+      const panelW = BAYL - 1.7;
+      const shp = new THREE.Shape();
+      shp.moveTo(-panelW / 2, SPRG); shp.absarc(0, SPRG, panelW / 2, Math.PI, 0, true); shp.lineTo(panelW / 2, VSPR + 0.6); shp.lineTo(-panelW / 2, VSPR + 0.6); shp.closePath();
+      const panelGeo = new THREE.ExtrudeGeometry(shp, { depth: 1.1, bevelEnabled: false, curveSegments: 18 }); panelGeo.translate(0, 0, -0.55);
+      inst(panelGeo, std("#ffffff", 0.85, { map: stoneTex }), [-1, 1].flatMap(sd => BAY_Z.map(z => [sd * NWH, 0, z, Math.PI / 2])));
+      inst(new THREE.TorusGeometry(panelW / 2 + 0.04, 0.17, 8, 24, Math.PI), stoneLt, [-1, 1].flatMap(sd => BAY_Z.map(z => [sd * (NWH - 0.58), SPRG, z, Math.PI / 2])));
+      [-1, 1].forEach(sd => box(0.34, 0.26, PIER_Z[12] - PIER_Z[0] + 1.2, goldTrimMat, sd * (NWH - 0.7), 14.2, (PIER_Z[0] + PIER_Z[12]) / 2));
+      // cửa sổ kính màu tầng cao của gian giữa
+      BAY_Z.forEach((z, k) => [-1, 1].forEach(sd => {
+        const gm = new THREE.MeshBasicMaterial({ map: glassTexs[(k + (sd > 0 ? 1 : 0)) % 3], transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: "#f2f2f2" });
+        const w = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 5.0), gm); w.position.set(sd * (NWH - 0.6), 16.4, z); w.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; CG.add(w);
+      }));
 
-      // đèn chùm đồng
-      const chandZ = [-9, -1, 7, 15, 21];
-      const bulbIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.085, 8, 6), flameMat, chandZ.length * 10);
-      { const o = new THREE.Object3D(); let k = 0;
-        chandZ.forEach(cz => {
-          const cy = 12.0 - 17.2;
-          const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 4.6, 5), goldTrimMat); chain.position.set(0, cy + 2.6, cz); vaultGroup.add(chain);
-          const ring = new THREE.Mesh(new THREE.TorusGeometry(1.35, 0.07, 8, 28), goldTrimMat); ring.rotation.x = Math.PI / 2; ring.position.set(0, cy, cz); vaultGroup.add(ring);
-          const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 8, 24), goldTrimMat); ring2.rotation.x = Math.PI / 2; ring2.position.set(0, cy + 0.55, cz); vaultGroup.add(ring2);
-          const fin = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), goldTrimMat); fin.position.set(0, cy - 0.3, cz); vaultGroup.add(fin);
-          for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; o.position.set(Math.cos(a) * 1.35, cy + 0.14, cz + Math.sin(a) * 1.35); o.updateMatrix(); bulbIM.setMatrixAt(k++, o.matrix); }
-        }); }
-      vaultGroup.add(bulbIM);
-
-      // ---------- trụ ốp tường, phào chỉ, tranh Đàng Thánh Giá, cửa sổ kính màu ----------
-      const WX = 15.78;
-      [-1, 1].forEach(side => {
-        const x0 = side * (WX - 0.12), faceRot = side < 0 ? Math.PI / 2 : -Math.PI / 2;
-        box(0.34, 1.7, 49, stone, side * (WX - 0.17), 0.85, 0.5);               // chân tường
-        box(0.30, 0.22, 49, goldTrimMat, side * (WX - 0.15), 1.78, 0.5);
-        box(0.42, 0.34, 49, stone, side * (WX - 0.2), 14.0, 0.5);              // phào chỉ chân vòm
-        PIL_Z.forEach(z => {
-          box(0.55, 14.0, 0.95, plaster, side * (WX - 0.28), 7.0, z);           // trụ ốp tường
-          box(0.8, 0.45, 1.25, stone, side * (WX - 0.4), 13.7, z);              // đầu trụ
-          box(0.8, 0.5, 1.25, stone, side * (WX - 0.4), 0.55, z);               // chân trụ
-        });
-      });
-      const SZ = []; for (let k = 0; k < 7; k++) SZ.push(-9.5 + 4.2 * k);
+      // ---------- tường gian bên: trụ ốp, tranh Đàng Thánh Giá, cửa sổ kính màu ----------
+      const WX = AWL - 0.1;
+      inst(new THREE.BoxGeometry(0.9, 12.4, 1.2), stoneM, [-1, 1].flatMap(sd => PIER_Z.map(z => [sd * (AWL - 0.45), 6.2, z])));
+      inst(new THREE.BoxGeometry(1.1, 0.5, 1.4), stoneLt, [-1, 1].flatMap(sd => PIER_Z.map(z => [sd * (AWL - 0.55), 12.1, z])));
+      [-1, 1].forEach(sd => { box(0.36, 1.5, LEN - 2, stoneDk, sd * (AWL - 0.2), 0.75, ZC); box(0.3, 0.2, LEN - 2, goldTrimMat, sd * (AWL - 0.18), 1.6, ZC); });
+      const SZ = []; for (let k = 0; k < 7; k++) SZ.push(-13 + 8.4 * k);
       const frameGeo = new THREE.PlaneGeometry(2.0, 3.06);
       for (let k = 0; k < 7; k++) {
-        const leftMat = new THREE.MeshStandardMaterial({ map: makePainting(k), roughness: 0.6, });
-        const rightMat = new THREE.MeshStandardMaterial({ map: makePainting(7 + k), roughness: 0.6 });
-        const pl = new THREE.Mesh(frameGeo, leftMat); pl.position.set(-WX + 0.05, 4.7, SZ[k]); pl.rotation.y = Math.PI / 2; CG.add(pl);
-        const pr = new THREE.Mesh(frameGeo, rightMat); pr.position.set(WX - 0.05, 4.7, SZ[6 - k]); pr.rotation.y = -Math.PI / 2; CG.add(pr);
-        // đèn rọi tranh
+        const pl = new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({ map: makePainting(k), roughness: 0.6 })); pl.position.set(-WX + 0.05, 4.7, SZ[k]); pl.rotation.y = Math.PI / 2; CG.add(pl);
+        const pr = new THREE.Mesh(frameGeo, new THREE.MeshStandardMaterial({ map: makePainting(7 + k), roughness: 0.6 })); pr.position.set(WX - 0.05, 4.7, SZ[6 - k]); pr.rotation.y = -Math.PI / 2; CG.add(pr);
         [[-1, SZ[k]], [1, SZ[6 - k]]].forEach(([sd, zz]) => {
           box(0.12, 0.1, 0.8, goldTrimMat, sd * (WX - 0.08), 6.45, zz);
           const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.07, 8, 6), flameMat); lamp.position.set(sd * (WX - 0.12), 6.4, zz); CG.add(lamp);
-        });
-        [-1, 1].forEach(sd => {
           const gm = new THREE.MeshBasicMaterial({ map: glassTexs[(k + (sd > 0 ? 1 : 0)) % 3], transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: "#f2f2f2" });
-          const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.2), gm);
-          w.position.set(sd * (WX + 0.0), 10.6, sd < 0 ? SZ[k] : SZ[6 - k]); w.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; CG.add(w);
+          const w = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.2), gm); w.position.set(sd * (WX + 0.04), 9.3, zz); w.rotation.y = sd < 0 ? Math.PI / 2 : -Math.PI / 2; CG.add(w);
         });
       }
-      // hai tranh lớn hai bên lối vào + cửa sổ hoa hồng phía trên cửa chính
+
+      // ---------- trần gian bên (cuốn chéo kiểu Romanesque) và vòm gân gian giữa ----------
+      const aisleCeil = new THREE.Group(); aisleCeil.position.set(0, 12.6, 0); CG.add(aisleCeil);
+      { const gw = NWH * 0 + (AWL - NWH + 0.2), gx = (AWL + NWH) / 2;
+        const g = new THREE.PlaneGeometry(gw, BAYL, 14, 18), pos = g.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i) / (gw / 2), v = pos.getY(i) / (BAYL / 2);
+          pos.setXYZ(i, pos.getX(i), -0.4 + 1.9 * Math.cos(v * Math.PI / 2) * (0.55 + 0.45 * Math.cos(u * Math.PI / 2)), v * BAYL / 2);
+        }
+        g.computeVertexNormals();
+        inst(g, std("#eadcc0", 0.88, { side: THREE.DoubleSide }), [-1, 1].flatMap(sd => BAY_Z.map(z => [sd * gx, 0, z])), aisleCeil);
+        inst(new THREE.BoxGeometry(gw, 0.4, 0.3), stoneM, [-1, 1].flatMap(sd => PIER_Z.map(z => [sd * gx, -0.5, z])), aisleCeil); }
+      const vaultGroup = new THREE.Group(); vaultGroup.position.set(0, VSPR, 0); CG.add(vaultGroup);
+      const RV = NWH - 0.6;
+      { const vault = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, LEN + 1, 48, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: "#f1e6cf", roughness: 0.88, side: THREE.DoubleSide }));
+        vault.rotation.x = Math.PI / 2; vault.scale.set(RV, 1, VRISE); vault.position.set(0, 0, ZC); vaultGroup.add(vault);
+        const ribPts = []; for (let i = 0; i <= 36; i++) { const a = Math.PI * i / 36; ribPts.push(new THREE.Vector3(Math.cos(a) * (RV - 0.12), Math.sin(a) * (VRISE - 0.12), 0)); }
+        const ribGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ribPts), 56, 0.24, 6, false);
+        PIER_Z.forEach(z => { const rib = new THREE.Mesh(ribGeo, stoneM); rib.position.z = z; vaultGroup.add(rib); });
+        const diag = (s) => { const pts = []; for (let i = 0; i <= 24; i++) { const t = i / 24, a = Math.PI * t; pts.push(new THREE.Vector3(Math.cos(a) * (RV - 0.12) * (s), Math.sin(a) * (VRISE - 0.12), 0)); } return pts; };
+        BAY_Z.forEach(z => { const curve = new THREE.CatmullRomCurve3(diag(1).map((p, i, arr) => new THREE.Vector3(p.x, p.y, z + (-BAYL / 2) + BAYL * (i / (arr.length - 1))))); vaultGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 28, 0.1, 5, false), stoneLt)); const c2 = new THREE.CatmullRomCurve3(diag(-1).map((p, i, arr) => new THREE.Vector3(p.x, p.y, z + (-BAYL / 2) + BAYL * (i / (arr.length - 1))))); vaultGroup.add(new THREE.Mesh(new THREE.TubeGeometry(c2, 28, 0.1, 5, false), stoneLt)); });
+        vaultGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([new THREE.Vector3(0, VRISE - 0.12, ZB + 0.8), new THREE.Vector3(0, VRISE - 0.12, DZ - 0.6)]), 4, 0.24, 6, false), stoneM));
+        const bosses = new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 10, 8), goldTrimMat, BAY_Z.length); BAY_Z.forEach((z, i) => { _o.position.set(0, VRISE - 0.3, z); _o.rotation.set(0, 0, 0); _o.scale.set(1, 0.6, 1); _o.updateMatrix(); bosses.setMatrixAt(i, _o.matrix); }); vaultGroup.add(bosses); }
+      // đèn chùm đồng nhiều tầng
+      const chandZ = [-12.8, 0, 12.8, 25.6, 38.4, 51.2];
+      const bulbIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 8, 6), flameMat, chandZ.length * 16);
+      { let k = 0;
+        chandZ.forEach(cz => {
+          const cy = 14.4 - VSPR, top = VRISE - 0.3;
+          const chain = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, top - cy, 5), goldTrimMat); chain.position.set(0, (top + cy) / 2, cz); vaultGroup.add(chain);
+          [[2.1, 0], [1.3, 0.7]].forEach(([r, dy]) => { const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.08, 8, 32), goldTrimMat); ring.rotation.x = Math.PI / 2; ring.position.set(0, cy + dy, cz); vaultGroup.add(ring); });
+          const fin = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), goldTrimMat); fin.position.set(0, cy - 0.4, cz); vaultGroup.add(fin);
+          for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; _o.position.set(Math.cos(a) * 2.1, cy + 0.18, cz + Math.sin(a) * 2.1); _o.rotation.set(0, 0, 0); _o.scale.set(1, 1, 1); _o.updateMatrix(); bulbIM.setMatrixAt(k++, _o.matrix); }
+          for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; _o.position.set(Math.cos(a) * 1.3, cy + 0.88, cz + Math.sin(a) * 1.3); _o.updateMatrix(); bulbIM.setMatrixAt(k++, _o.matrix); }
+        }); }
+      vaultGroup.add(bulbIM);
+
+      // ---------- mặt tiền phía trong: cửa chính, cửa sổ hoa hồng, hai tranh lớn ----------
+      { const gF = new THREE.Group(); gF.position.set(0, 0, DZ + 0.5); CG.add(gF);
+        box(AWL * 2 + 2.4, 9, 0.8, std("#e7dcc8", 0.72), 0, 22.5, 0, gF);                 // phần cao trên cửa và cửa sổ hoa hồng
+        [-1, 1].forEach(s => box(AWL - 16.1 + 0.8, 18, 0.8, std("#e7dcc8", 0.72), s * (16.1 + (AWL - 16.1 + 0.8) / 2 - 0.4), 9, 0, gF)); }
+      const rose = new THREE.Mesh(new THREE.CircleGeometry(3.9, 48), new THREE.MeshBasicMaterial({ map: roseTex, color: "#f2f2f2" }));
+      rose.position.set(0, 14.6, DZ + 0.06); rose.rotation.y = Math.PI; CG.add(rose);
       [[-8.7, 14], [8.7, 15]].forEach(([px, id]) => {
         const big = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.2), new THREE.MeshStandardMaterial({ map: makePainting(id), roughness: 0.6 }));
-        big.position.set(px, 6.3, 24.66); big.rotation.y = Math.PI; CG.add(big);
-        box(3.5, 0.18, 0.2, goldTrimMat, px, 9.0, 24.62);
+        big.position.set(px, 6.3, DZ + 0.06); big.rotation.y = Math.PI; CG.add(big);
+        box(3.5, 0.18, 0.2, goldTrimMat, px, 9.0, DZ + 0.02);
       });
-      const rose = new THREE.Mesh(new THREE.CircleGeometry(2.7, 40), new THREE.MeshBasicMaterial({ map: roseTex, color: "#f2f2f2" }));
-      rose.position.set(0, 12.9, 24.66); rose.rotation.y = Math.PI; CG.add(rose);
-      // bình nước thánh cạnh cửa
-      [-4.4, 4.4].forEach(px => {
-        cyl(0.2, 0.3, 1.0, marbleWhite, px, 0.5, 24.2, 14);
-        const bowl = sph(0.34, marbleWhite, px, 1.08, 24.2, CG, 1, 0.5, 1);
-        cyl(0.22, 0.22, 0.03, std("#38bdf8", 0.1, { metalness: 0.2 }), px, 1.12, 24.2, 14);
+      [-4.4, 4.4].forEach(px => {   // bình nước thánh cạnh cửa
+        cyl(0.2, 0.3, 1.0, marbleWhite, px, 0.5, DZ - 0.4, 14);
+        const bowl = sph(0.34, marbleWhite, px, 1.08, DZ - 0.4, CG, 1, 0.5, 1);
+        cyl(0.22, 0.22, 0.03, std("#38bdf8", 0.1, { metalness: 0.2 }), px, 1.12, DZ - 0.4, 14);
         bowl.castShadow = false;
       });
+      // thảm đỏ viền vàng chạy suốt gian giữa
+      { const cz0 = -16.0, cz1 = DZ - 1.0, cl = cz1 - cz0, cm = (cz0 + cz1) / 2;
+        box(2.6, 0.03, cl, std("#7f1d1d", 0.85), 0, 0.02, cm);
+        [-1.36, 1.36].forEach(sx => box(0.14, 0.035, cl, goldTrimMat, sx, 0.025, cm)); }
 
-      // ---------- lối đi giữa: thảm đỏ viền vàng ----------
-      box(2.4, 0.03, 39.9, std("#7f1d1d", 0.85), 0, 0.02, 4.55);
-      [-1.26, 1.26].forEach(sx => box(0.12, 0.035, 39.9, goldTrimMat, sx, 0.025, 4.55));
-
-      // ---------- ghế dài: giữ nguyên toạ độ, thêm lưng ghế, tay vịn, ghế quỳ ----------
-      const rows = []; for (let z = -12; z <= 14; z += 3.2) rows.push(z);
+      // ---------- ghế dài (17 hàng) ----------
+      const rows = []; for (let z = -12; z <= 39.3; z += 3.2) rows.push(z);
       const backIM = new THREE.InstancedMesh(new THREE.BoxGeometry(6.2, 0.85, 0.1), woodPew, rows.length * 2);
       const endIM = new THREE.InstancedMesh(new THREE.BoxGeometry(0.12, 1.55, 1.05), woodDark, rows.length * 4);
       const kneelIM = new THREE.InstancedMesh(new THREE.BoxGeometry(6.0, 0.2, 0.4), woodDark, rows.length * 2);
       const cushIM = new THREE.InstancedMesh(new THREE.BoxGeometry(5.8, 0.06, 0.34), redCloth, rows.length * 2);
+      const pewIM = new THREE.InstancedMesh(new THREE.BoxGeometry(6.2, 0.75, 0.95), woodPew, rows.length * 2);
       { const o = new THREE.Object3D(); let a = 0, b = 0, c2 = 0, d = 0;
         rows.forEach(pz => [-6.5, 6.5].forEach(xc => {
-          const pew = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.75, 0.95), woodPew); pew.position.set(xc, 0.38, pz); CG.add(pew);
+          o.position.set(xc, 0.38, pz); o.updateMatrix(); pewIM.setMatrixAt(a, o.matrix);
           o.position.set(xc, 1.18, pz + 0.43); o.updateMatrix(); backIM.setMatrixAt(a++, o.matrix);
           [-3.1, 3.1].forEach(ex => { o.position.set(xc + ex, 0.78, pz); o.updateMatrix(); endIM.setMatrixAt(b++, o.matrix); });
           o.position.set(xc, 0.1, pz + 1.0); o.updateMatrix(); kneelIM.setMatrixAt(c2++, o.matrix);
           o.position.set(xc, 0.23, pz + 1.0); o.updateMatrix(); cushIM.setMatrixAt(d++, o.matrix);
-        }));
-      }
-      CG.add(backIM, endIM, kneelIM, cushIM);
+        })); }
+      [pewIM, backIM, endIM, kneelIM, cushIM].forEach(im => { im.frustumCulled = false; CG.add(im); });
 
-      // ---------- cung thánh: bục rộng, lan can, hậu cung có mái vòm sao ----------
-      box(31.8, 0.45, 7.2, marbleWhite, 0, 0.225, -19.8);
+      // =====================================================================
+      // ===== CUNG THÁNH: bục, hậu cung có vòm, lan can, bàn thờ chính =====
+      // =====================================================================
+      const RA = 11.0, ACZ = -19.0;
+      box(NWH * 2 - 0.4, 0.45, 14.4, marbleWhite, 0, 0.225, -23.4);
       box(20, 0.22, 0.7, marbleGrey, 0, 0.11, -16.0);
-      const apse = new THREE.Mesh(new THREE.CylinderGeometry(5.0, 5.0, 12, 28, 1, true, Math.PI / 2, Math.PI), new THREE.MeshStandardMaterial({ color: "#f5ecd9", roughness: 0.8, side: THREE.DoubleSide }));
-      apse.position.set(0, 6.45, -18.4); CG.add(apse);
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(5.0, 28, 12, Math.PI, Math.PI, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: domeTex, roughness: 0.7, side: THREE.DoubleSide }));
-      dome.position.set(0, 12.45, -18.4); dome.scale.y = 0.7; CG.add(dome);
-      { const ring = new THREE.Mesh(new THREE.TorusGeometry(5.0, 0.16, 8, 32, Math.PI), goldTrimMat); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI; ring.position.set(0, 12.45, -18.4); CG.add(ring); }
-      [-5.0, 5.0].forEach(px => box(0.7, 12, 0.7, stone, px, 6.45, -18.4));
+      box(26, 0.14, 0.8, marbleGrey, 0, 0.07, -15.5);
+      const apseM = new THREE.MeshStandardMaterial({ color: "#f3e9d3", roughness: 0.85, side: THREE.DoubleSide });
+      { const apse = new THREE.Mesh(new THREE.CylinderGeometry(RA, RA, 19, 40, 1, true, Math.PI / 2, Math.PI), apseM); apse.position.set(0, 9.5, ACZ); CG.add(apse);
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(RA, 44, 16, Math.PI, Math.PI, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: domeTex, roughness: 0.7, side: THREE.DoubleSide }));
+        dome.position.set(0, 19, ACZ); dome.scale.y = 0.55; CG.add(dome);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(RA, 0.26, 8, 40, Math.PI), goldTrimMat); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI; ring.position.set(0, 19, ACZ); CG.add(ring);
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(RA, 0.16, 8, 40, Math.PI), goldTrimMat); ring2.rotation.x = Math.PI / 2; ring2.rotation.z = Math.PI; ring2.position.set(0, 9.6, ACZ); CG.add(ring2);
+        [-RA, RA].forEach(px => { cyl(0.7, 0.8, 19, stoneM, px, 9.5, ACZ, 16); box(1.9, 0.55, 1.9, stoneLt, px, 19.2, ACZ); box(1.8, 0.7, 1.8, stoneDk, px, 0.35, ACZ); cathedralPropColliders.push({ x: px, z: ACZ, r: 1.0 }); });
+        for (let i = 0; i < 5; i++) {   // năm cửa sổ kính màu quanh hậu cung
+          const th = Math.PI * (0.62 + i * 0.19), rr = RA - 0.12;
+          const gm = new THREE.MeshBasicMaterial({ map: glassTexs[i % 3], transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: "#f2f2f2" });
+          const w = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 7.2), gm); w.position.set(Math.sin(th) * rr, 11.0, ACZ + Math.cos(th) * rr); w.rotation.y = th + Math.PI; CG.add(w);
+        } }
       // lan can rước lễ
       const railIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 0.8, 8), marbleWhite, 48);
       { const o = new THREE.Object3D(); let k = 0;
@@ -5981,196 +6043,452 @@
       [[7.75, 12.5], [-7.75, 12.5]].forEach(([cx, len]) => { box(len, 0.1, 0.34, marbleWhite, cx, 0.86, -15.75); box(len, 0.16, 0.3, marbleGrey, cx, 0.08, -15.75); box(len, 0.1, 0.3, redCloth, cx, 0.3, -15.45); });
       [1.5, -1.5].forEach(cx => { cyl(0.13, 0.13, 1.0, goldTrimMat, cx, 0.5, -15.75, 10); sph(0.15, goldTrimMat, cx, 1.02, -15.75); });
 
-      // ---------- bàn thờ chính (giữ nguyên chỗ cũ) + hoa văn thánh giá mặt trước ----------
-      const altarBase = new THREE.Mesh(new THREE.BoxGeometry(4.6, 1.15, 1.75), marbleWhite); altarBase.position.set(0, 1.02, -18.2);
-      const altarCloth = new THREE.Mesh(new THREE.BoxGeometry(4.76, 0.28, 1.88), std("#ffffff", 0.45)); altarCloth.position.set(0, 1.48, -18.2);
-      const altarGoldTrim = new THREE.Mesh(new THREE.BoxGeometry(4.78, 0.06, 1.9), goldTrimMat); altarGoldTrim.position.set(0, 1.34, -18.2);
-      CG.add(altarBase, altarCloth, altarGoldTrim);
-      box(0.14, 0.85, 0.05, goldTrimMat, 0, 0.98, -17.31); box(0.55, 0.14, 0.05, goldTrimMat, 0, 1.12, -17.31);
-      [-1.7, 1.7].forEach(fx => box(0.5, 0.9, 0.05, std("#e5e7eb", 0.4), fx, 0.98, -17.31));
-      [-1.75, -1.35, 1.35, 1.75].forEach(cx => {
-        const holder = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.16, 10), goldTrimMat); holder.position.set(cx, 1.68, -18.2);
-        const candle = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.34, 10), marbleWhite); candle.position.set(cx, 1.92, -18.2);
-        const flame = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), flameMat); flame.scale.set(0.7, 1.4, 0.7); flame.position.set(cx, 2.14, -18.2);
-        CG.add(holder, candle, flame);
+      // bàn thờ chính (đá cẩm thạch, khăn thờ, nến, hoa)
+      const AZ = -20.4;
+      box(4.8, 1.15, 1.85, marbleWhite, 0, 1.02, AZ); box(4.96, 0.28, 1.98, std("#ffffff", 0.45), 0, 1.48, AZ); box(4.98, 0.06, 2.0, goldTrimMat, 0, 1.34, AZ);
+      box(0.14, 0.85, 0.05, goldTrimMat, 0, 0.98, AZ + 0.93); box(0.55, 0.14, 0.05, goldTrimMat, 0, 1.12, AZ + 0.93);
+      [-1.7, 1.7].forEach(fx => box(0.5, 0.9, 0.05, std("#e5e7eb", 0.4), fx, 0.98, AZ + 0.93));
+      [-1.85, -1.4, 1.4, 1.85].forEach(cx => {
+        cyl(0.08, 0.11, 0.16, goldTrimMat, cx, 1.68, AZ, 10); cyl(0.045, 0.045, 0.34, marbleWhite, cx, 1.92, AZ, 10);
+        const flame = sph(0.055, flameMat, cx, 2.14, AZ, CG, 0.7, 1.4, 0.7);
       });
-      [-0.75, 0.75].forEach(fx => {
-        const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.1, 0.28, 12), goldTrimMat); vase.position.set(fx, 1.74, -17.85);
-        const bouquet = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 1), std(fx < 0 ? "#f43f5e" : "#facc15", 0.5)); bouquet.position.set(fx, 1.98, -17.85);
-        CG.add(vase, bouquet);
+      [-0.8, 0.8].forEach(fx => { cyl(0.14, 0.1, 0.28, goldTrimMat, fx, 1.74, AZ + 0.4, 12); mesh(new THREE.DodecahedronGeometry(0.24, 1), std(fx < 0 ? "#f43f5e" : "#facc15", 0.5), fx, 1.98, AZ + 0.4); });
+      // nhà tạm + đèn chầu, bục đọc sách
+      box(0.7, 1.1, 0.7, marbleWhite, 3.9, 1.0, AZ - 0.6); box(0.62, 0.68, 0.56, goldTrimMat, 3.9, 1.89, AZ - 0.6); sph(0.3, goldTrimMat, 3.9, 2.25, AZ - 0.6, CG, 1, 0.8, 1);
+      box(0.06, 0.34, 0.06, goldTrimMat, 3.9, 2.65, AZ - 0.6); box(0.22, 0.06, 0.06, goldTrimMat, 3.9, 2.73, AZ - 0.6);
+      cyl(0.012, 0.012, 2.8, goldTrimMat, 3.0, 3.85, AZ - 0.2, 5); mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: "#ef4444", emissive: "#ef4444", emissiveIntensity: 2.2 }), 3.0, 2.4, AZ - 0.2);
+      box(0.7, 1.2, 0.7, woodMid, -3.9, 1.05, -17.6); { const top = box(0.9, 0.08, 0.7, woodDark, -3.9, 1.73, -17.6); top.rotation.x = -0.32; }
+      box(0.06, 0.5, 0.04, goldTrimMat, -3.9, 1.15, -17.24); box(0.28, 0.06, 0.04, goldTrimMat, -3.9, 1.25, -17.24);
+      // ghế chủ tế phía sau bàn thờ
+      box(1.0, 0.5, 0.9, woodMid, 0, 0.7, -23.6); box(1.1, 2.4, 0.16, woodDark, 0, 2.15, -24.1); box(1.3, 0.18, 0.3, goldTrimMat, 0, 3.45, -24.1);
+      [-1.4, 1.4].forEach(sx => box(0.9, 0.5, 0.8, woodMid, sx, 0.7, -23.3));
+
+      // =====================================================================
+      // ===== TƯỢNG: sơn thạch cao / đá cẩm thạch, khuôn mặt, bàn tay, nếp áo thật hơn =====
+      // =====================================================================
+      const marbleTex = (() => {
+        const [c, x] = newCanvas(256, 256), R = rng(31);
+        x.fillStyle = "#f7f2e8"; x.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 16; i++) { x.strokeStyle = `rgba(120,110,95,${0.04 + R() * 0.07})`; x.lineWidth = 0.6 + R() * 1.4; x.beginPath(); let px = R() * 256; x.moveTo(px, 0); for (let k = 0; k < 8; k++) { px += (R() - 0.5) * 50; x.lineTo(px, (k + 1) * 32); } x.stroke(); }
+        for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(${R() > 0.5 ? "255,255,255" : "110,100,85"},${R() * 0.06})`; x.fillRect(R() * 256, R() * 256, 1.5, 1.5); }
+        return new THREE.CanvasTexture(c);
+      })();
+      const paint = (c, r = 0.5, extra = {}) => std(c, r, Object.assign({ map: marbleTex }, extra));
+      const skinM = paint("#f0d2b4", 0.5), lipM = std("#b9726b", 0.5), eyeM = std("#2b1d14", 0.4), eyeWhiteM = std("#f8f3ea", 0.4);
+      const hairBrown = std("#5a3b22", 0.7), hairDark = std("#2f2015", 0.7), hairGrey = std("#a8a29e", 0.7), hairGold = std("#b8860b", 0.6);
+      const whiteP = paint("#f7f2e8", 0.45), creamP = paint("#efe6d2", 0.5);
+      const goldP = std("#e8b92e", 0.3, { metalness: 0.75 });
+      const bloodM = std("#9b1c1c", 0.45);
+
+      // nếp áo: vòng tròn tiện (lathe) có sóng gợn hướng lên theo chiều cao
+      const robeGeo = (pts, o = {}) => {
+        const { folds = 9, amp = 0.05, segs = 56, lean = 0, ph = 0, phiStart = 0, phiLength = Math.PI * 2 } = o;
+        const g = new THREE.LatheGeometry(pts.map(p => new THREE.Vector2(p[0], p[1])), segs, phiStart, phiLength);
+        const pos = g.attributes.position, y0 = pts[0][1], y1 = pts[pts.length - 1][1];
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i), r = Math.hypot(x, z), a = Math.atan2(x, z), t = (y - y0) / (y1 - y0);
+          const k = r > 0.03 ? 1 + amp * Math.sin(a * folds + t * 5 + ph) * (0.35 + 0.65 * (1 - t)) + amp * 0.5 * Math.sin(a * folds * 2.1 - t * 9) * (1 - t) : 1;
+          pos.setXYZ(i, r * k * Math.sin(a) + lean * t * t, y, r * k * Math.cos(a));
+        }
+        g.computeVertexNormals(); return g;
+      };
+      const taper = (parent, a, b, r0, r1, mat, seg = 10) => {
+        const va = new THREE.Vector3(a[0], a[1], a[2]), vb = new THREE.Vector3(b[0], b[1], b[2]);
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, va.distanceTo(vb), seg), mat);
+        m.position.copy(va).lerp(vb, 0.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.clone().sub(va).normalize()); parent.add(m); return m;
+      };
+      // đầu người: sọ, hàm, cằm, mũi, gò mày, mắt, môi, tai, tóc, râu
+      const headBuild = (parent, o = {}) => {
+        const h = new THREE.Group(); parent.add(h);
+        const skull = mesh(new THREE.SphereGeometry(1, 28, 20), skinM, 0, 0, 0, h); skull.scale.set(0.168, 0.212, 0.186);
+        const jaw = mesh(new THREE.SphereGeometry(1, 18, 14), skinM, 0, -0.095, 0.035, h); jaw.scale.set(0.125, 0.125, 0.14);
+        mesh(new THREE.SphereGeometry(1, 12, 10), skinM, 0, -0.185, 0.09, h).scale.set(0.058, 0.045, 0.05);
+        [-1, 1].forEach(s => { mesh(new THREE.SphereGeometry(1, 12, 10), skinM, s * 0.075, -0.05, 0.14, h).scale.set(0.05, 0.045, 0.04); });   // gò má
+        const nose = mesh(new THREE.ConeGeometry(0.03, 0.095, 10), skinM, 0, -0.03, 0.195, h); nose.rotation.x = Math.PI / 2 - 0.2; nose.scale.set(1, 1, 0.85);
+        mesh(new THREE.SphereGeometry(1, 10, 8), skinM, 0, -0.07, 0.205, h).scale.set(0.035, 0.022, 0.02);
+        const brow = mesh(new THREE.BoxGeometry(0.255, 0.018, 0.045), o.beardOnly ? hairGrey : (o.hairMat || hairBrown), 0, 0.058, 0.16, h); brow.rotation.x = -0.2;
+        [-1, 1].forEach(s => {
+          if (o.closedEyes) { const lid = mesh(new THREE.TorusGeometry(0.03, 0.006, 4, 10, Math.PI), eyeM, s * 0.066, 0.016, 0.172, h); lid.rotation.z = Math.PI; }
+          else { mesh(new THREE.SphereGeometry(1, 10, 8), eyeWhiteM, s * 0.066, 0.018, 0.168, h).scale.set(0.028, 0.017, 0.012); mesh(new THREE.SphereGeometry(1, 8, 6), eyeM, s * 0.066, 0.018, 0.178, h).scale.set(0.013, 0.013, 0.006); mesh(new THREE.TorusGeometry(0.03, 0.005, 4, 10, Math.PI), skinM, s * 0.066, 0.034, 0.172, h); }
+          mesh(new THREE.SphereGeometry(1, 8, 6), skinM, s * 0.176, -0.015, 0.0, h).scale.set(0.012, 0.045, 0.03);   // tai
+        });
+        mesh(new THREE.SphereGeometry(1, 10, 8), lipM, 0, -0.112, 0.183, h).scale.set(0.045, 0.011, 0.02);
+        mesh(new THREE.SphereGeometry(1, 10, 8), lipM, 0, -0.128, 0.18, h).scale.set(0.036, 0.011, 0.02);
+        const hm = o.hairMat || hairBrown;
+        if (o.hair !== false) {
+          const cap = mesh(new THREE.SphereGeometry(1, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.6), hm, 0, 0.012, -0.012, h); cap.scale.set(0.182, 0.228, 0.204);
+          if (o.longHair) { const back = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.12, o.longHair, 24, 1, true, Math.PI * 0.5, Math.PI), Object.assign(hm.clone(), { side: THREE.DoubleSide })); back.position.set(0, -o.longHair / 2 + 0.05, -0.06); h.add(back);
+            [-1, 1].forEach(s => { const sidew = mesh(new THREE.SphereGeometry(1, 10, 8), hm, s * 0.155, -0.08, 0.0, h); sidew.scale.set(0.035, 0.16, 0.09); }); }
+        }
+        if (o.beard) {
+          const b = mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI, Math.PI * 0.46, Math.PI * 0.54), hm, 0, -0.07, 0.025, h); b.scale.set(0.15, 0.2, 0.17);
+          [-1, 1].forEach(s => { const m = mesh(new THREE.SphereGeometry(1, 8, 6), hm, s * 0.03, -0.09, 0.19, h); m.scale.set(0.035, 0.014, 0.018); m.rotation.z = -s * 0.25; });
+          mesh(new THREE.ConeGeometry(0.05, 0.12, 8), hm, 0, -0.27, 0.12, h).rotation.x = Math.PI;
+        }
+        return h;
+      };
+      // bàn tay: lòng bàn tay, 4 ngón gập hai đốt, ngón cái (pose: open | bless | pray | hold | point)
+      const handBuild = (parent, p, rot, pose, sc = 1, mat = skinM) => {
+        const g = new THREE.Group(); g.position.set(p[0], p[1], p[2]); g.rotation.set(rot[0], rot[1], rot[2]); g.scale.setScalar(sc); parent.add(g);
+        mesh(new THREE.BoxGeometry(0.09, 0.1, 0.034), mat, 0, -0.05, 0, g);
+        const curl = { open: [0.05, 0.05, 0.05, 0.05], bless: [0.12, 0.12, 1.5, 1.6], pray: [0.02, 0.02, 0.02, 0.02], hold: [1.1, 1.15, 1.2, 1.25], point: [0.1, 1.5, 1.5, 1.5] }[pose] || [0.1, 0.1, 0.1, 0.1];
+        [-0.033, -0.011, 0.011, 0.033].forEach((fx, i) => {
+          const L = [0.075, 0.085, 0.08, 0.065][i], pg = new THREE.Group(); pg.position.set(fx, -0.1, 0); pg.rotation.x = -curl[i]; g.add(pg);
+          mesh(new THREE.CylinderGeometry(0.0105, 0.0125, L, 6), mat, 0, -L / 2, 0, pg);
+          const pg2 = new THREE.Group(); pg2.position.set(0, -L, 0); pg2.rotation.x = -curl[i] * 0.8; pg.add(pg2);
+          mesh(new THREE.CylinderGeometry(0.008, 0.0105, L * 0.8, 6), mat, 0, -L * 0.4, 0, pg2);
+          mesh(new THREE.SphereGeometry(0.0085, 6, 5), mat, 0, -L * 0.8, 0, pg2);
+        });
+        const th = new THREE.Group(); th.position.set(0.05, -0.04, 0.005); th.rotation.set(-0.3, 0, -0.8 + (pose === "pray" ? 0.7 : 0)); g.add(th);
+        mesh(new THREE.CylinderGeometry(0.0095, 0.013, 0.07, 6), mat, 0, -0.035, 0, th);
+        return g;
+      };
+      // cánh tay: bắp tay + khuỷu + cẳng tay, có tay áo loe
+      const armBuild = (parent, sh, el, wr, matUp, sleeveMat, rU = 0.075) => {
+        taper(parent, sh, el, rU, rU * 0.82, matUp, 10);
+        mesh(new THREE.SphereGeometry(rU * 0.86, 10, 8), matUp, el[0], el[1], el[2], parent);
+        taper(parent, el, wr, rU * 0.82, rU * 0.58, skinM, 10);
+        if (sleeveMat) {
+          const va = new THREE.Vector3(...el), vb = new THREE.Vector3(...wr), mid = va.clone().lerp(vb, 0.62);
+          const s = new THREE.Mesh(new THREE.CylinderGeometry(rU * 1.0, rU * 1.9, va.distanceTo(vb) * 0.62, 14, 1, true), sleeveMat);
+          s.position.copy(va.clone().lerp(vb, 0.31)); s.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), va.clone().sub(vb).normalize()); parent.add(s);
+        }
+      };
+      const feetBuild = (parent, zf = 0.36, y = 0.05, sandal = true) => [-1, 1].forEach(s => {
+        const f = mesh(new THREE.SphereGeometry(1, 12, 8), skinM, s * 0.14, y, zf, parent); f.scale.set(0.085, 0.045, 0.17);
+        if (sandal) { const sd = mesh(new THREE.BoxGeometry(0.17, 0.014, 0.34), std("#7a4a26", 0.7), s * 0.14, y - 0.035, zf, parent); }
+        for (let t = 0; t < 5; t++) mesh(new THREE.SphereGeometry(0.0125, 6, 5), skinM, s * 0.14 + (t - 2) * 0.026, y - 0.008, zf + 0.15 - Math.abs(t - 2) * 0.012, parent);
       });
-      // nhà tạm + đèn chầu
-      box(0.7, 1.1, 0.7, marbleWhite, 3.5, 0.45 + 0.55, -20.4);
-      box(0.62, 0.68, 0.56, goldTrimMat, 3.5, 0.45 + 1.44, -20.4);
-      sph(0.3, goldTrimMat, 3.5, 0.45 + 1.8, -20.4, CG, 1, 0.8, 1);
-      box(0.06, 0.34, 0.06, goldTrimMat, 3.5, 0.45 + 2.2, -20.4); box(0.22, 0.06, 0.06, goldTrimMat, 3.5, 0.45 + 2.28, -20.4);
-      cyl(0.012, 0.012, 2.4, goldTrimMat, 2.7, 0.45 + 3.2, -19.9, 5);
-      mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: "#ef4444", emissive: "#ef4444", emissiveIntensity: 2.2 }), 2.7, 0.45 + 1.95, -19.9);
-      // bục đọc sách
-      box(0.7, 1.2, 0.7, woodMid, -3.4, 0.45 + 0.6, -17.4);
-      { const top = box(0.9, 0.08, 0.7, woodDark, -3.4, 0.45 + 1.28, -17.4); top.rotation.x = -0.32; }
-      box(0.06, 0.5, 0.04, goldTrimMat, -3.4, 0.45 + 0.7, -17.04); box(0.28, 0.06, 0.04, goldTrimMat, -3.4, 0.45 + 0.8, -17.04);
+      const haloBuild = (parent, y, r = 0.36, z = -0.12) => {
+        const d = new THREE.Mesh(new THREE.CircleGeometry(r, 36), new THREE.MeshBasicMaterial({ color: "#fde68a", transparent: true, opacity: 0.38, side: THREE.DoubleSide })); d.position.set(0, y, z); parent.add(d);
+        mesh(new THREE.TorusGeometry(r, 0.022, 6, 40), goldP, 0, y, z, parent);
+        mesh(new THREE.TorusGeometry(r * 0.82, 0.01, 6, 40), goldP, 0, y, z, parent);
+      };
+      // thân tượng đứng: áo dài, vai, cổ, đầu, chân
+      const bodyBuild = (o = {}) => {
+        const g = new THREE.Group(), robe = o.robe || whiteP, W = o.slim ? 0.86 : 1;
+        const prof = [[0.0, 0.02], [0.66 * W, 0.02], [0.63 * W, 0.28], [0.52 * W, 0.8], [0.4 * W, 1.25], [0.28 * W, 1.6], [0.285 * W, 1.88], [0.325 * W, 2.14], [0.27 * W, 2.27], [0.1, 2.4], [0.085, 2.52]];
+        mesh(robeGeo(prof, { folds: o.folds || 9, amp: o.amp || 0.05, lean: o.lean || 0, ph: o.ph || 0 }), robe, 0, 0, 0, g);
+        mesh(new THREE.TorusGeometry(0.655 * W, 0.028, 8, 40), o.hem || goldP, 0, 0.04, 0, g).rotation.x = Math.PI / 2;
+        [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.13, 12, 10), robe, s * 0.305 * W, 2.17, 0, g).scale.set(1, 0.9, 1));
+        mesh(new THREE.CylinderGeometry(0.068, 0.082, 0.16, 12), skinM, 0, 2.52, 0, g);
+        mesh(new THREE.SphereGeometry(1, 12, 10), robe, 0, 2.28, 0.02, g).scale.set(0.2 * W, 0.07, 0.14);
+        const head = headBuild(g, o.head || {}); head.position.set(0, 2.76, 0.012); head.rotation.x = o.headTilt || 0;
+        feetBuild(g, 0.4, 0.05, o.sandal !== false);
+        g.userData.head = head;
+        return g;
+      };
+      const mantleBuild = (g, mat, o = {}) => {   // áo choàng ngoài, mở phía trước
+        const prof = [[0.69, 0.0], [0.62, 0.5], [0.53, 1.0], [0.46, 1.5], [0.42, 1.95], [0.4, 2.22], [0.2, 2.42]];
+        mesh(robeGeo(prof, { folds: o.folds || 7, amp: 0.07, segs: 60, phiStart: Math.PI * (o.open != null ? o.open : 0.34), phiLength: Math.PI * (2 - 2 * (o.open != null ? o.open : 0.34)), ph: 1.3 }), mat, 0, 0.02, -0.02, g);
+        if (o.trim) { [0, 1].forEach(s => { const a = Math.PI * (o.open != null ? o.open : 0.34); const edge = mesh(new THREE.CylinderGeometry(0.014, 0.014, 2.1, 5), goldP, Math.sin(s ? -a : a) * 0.5, 1.1, Math.cos(s ? -a : a) * 0.5, g); edge.rotation.x = 0.05; }); }
+      };
+      const rosaryBuild = (parent, a, b, n = 16, sag = 0.18) => {
+        for (let i = 0; i <= n; i++) { const t = i / n; mesh(new THREE.SphereGeometry(i % 5 === 0 ? 0.022 : 0.015, 6, 5), i % 5 === 0 ? goldP : std("#f8fafc", 0.3), a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t), a[2] + (b[2] - a[2]) * t, parent); }
+        box(0.014, 0.07, 0.014, goldP, b[0], b[1] - 0.06, b[2], parent); box(0.04, 0.012, 0.014, goldP, b[0], b[1] - 0.04, b[2], parent);
+      };
 
-      // ---------- Thánh giá lớn có Chúa chịu nạn phía sau bàn thờ ----------
-      const crucifix = new THREE.Group();
-      crucifix.position.set(0, 0, -22.65);
-      CG.add(crucifix);
-      for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; const ray = box(0.07, i % 2 ? 1.6 : 2.4, 0.04, goldTrimMat, Math.cos(a) * 2.6, 11.3 + Math.sin(a) * 2.6, -0.25, crucifix); ray.rotation.z = a - Math.PI / 2; }
-      const crossWood = std("#4a2c14", 0.55);
-      box(0.52, 8.4, 0.34, crossWood, 0, 8.7, 0, crucifix);
-      box(3.9, 0.52, 0.34, crossWood, 0, 11.3, 0, crucifix);
-      box(0.06, 8.2, 0.02, goldTrimMat, 0, 8.7, 0.18, crucifix); box(3.7, 0.06, 0.02, goldTrimMat, 0, 11.3, 0.18, crucifix);
-      { const [pc, px] = newCanvas(160, 56); px.fillStyle = "#f8fafc"; px.fillRect(0, 0, 160, 56); px.strokeStyle = "#78350f"; px.lineWidth = 4; px.strokeRect(2, 2, 156, 52);
-        px.fillStyle = "#7f1d1d"; px.font = "bold 36px serif"; px.textAlign = "center"; px.textBaseline = "middle"; px.fillText("INRI", 80, 30);
-        const inri = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.33), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pc), roughness: 0.6 })); inri.position.set(0, 12.45, 0.2); crucifix.add(inri); }
-      { const christ = new THREE.Group(); christ.position.set(0, 11.3, 0.26); crucifix.add(christ);
-        const skin = std("#e8c9a5", 0.6), hairM = std("#4a2f1b", 0.7), cloth = std("#f8fafc", 0.6);
-        cyl(0.3, 0.24, 1.5, skin, 0, -0.8, 0, 14, christ);
-        sph(0.23, skin, 0.05, 0.22, 0.03, christ).rotation.z = 0.2;
-        sph(0.25, hairM, 0.07, 0.27, -0.03, christ, 1, 0.85, 1);
-        const crown = mesh(new THREE.TorusGeometry(0.23, 0.032, 6, 16), std("#5b3a1e", 0.8), 0.05, 0.36, 0.02, christ); crown.rotation.x = Math.PI / 2;
-        const halo = mesh(new THREE.TorusGeometry(0.42, 0.03, 6, 24), goldTrimMat, 0.05, 0.24, -0.14, christ);
-        [-1, 1].forEach(s => { limb(christ, [s * 0.28, -0.12, 0], [s * 1.78, 0.06, 0], 0.095, skin); sph(0.1, skin, s * 1.8, 0.06, 0, christ); sph(0.035, std("#b91c1c", 0.5), s * 1.82, 0.06, 0.07, christ); });
-        limb(christ, [-0.1, -1.5, 0], [0.05, -2.85, 0.05], 0.12, skin); limb(christ, [0.1, -1.5, 0], [0.05, -2.85, 0.05], 0.12, skin);
-        cyl(0.33, 0.4, 0.62, cloth, 0, -1.55, 0.02, 14, christ);
-        sph(0.04, std("#b91c1c", 0.5), 0.05, -2.86, 0.12, christ); }
+      // gộp tất cả mảnh của một bức tượng thành vài mesh theo vật liệu (giảm mạnh số lượt vẽ, nhẹ cho iPad/điện thoại)
+      const bake = (root) => {
+        root.updateMatrixWorld(true);
+        const groups = new Map();
+        root.traverse(o => {
+          if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material)) return;
+          const m = o.material;
+          const key = [m.type, m.color ? m.color.getHex() : 0, m.roughness, m.metalness, m.emissive ? m.emissive.getHex() : 0, m.emissiveIntensity, m.side, m.transparent, m.opacity, m.map ? m.map.uuid : 0].join("|");
+          let gr = groups.get(key); if (!gr) { gr = { mat: m, parts: [] }; groups.set(key, gr); }
+          const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+          g.applyMatrix4(o.matrixWorld); gr.parts.push(g);
+        });
+        const out = [];
+        groups.forEach(gr => {
+          let n = 0; gr.parts.forEach(g => { n += g.attributes.position.count; });
+          const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2); let o3 = 0, o2 = 0;
+          gr.parts.forEach(g => { const c = g.attributes.position.count; pos.set(g.attributes.position.array, o3); nor.set(g.attributes.normal.array, o3); if (g.attributes.uv) uv.set(g.attributes.uv.array, o2); o3 += c * 3; o2 += c * 2; g.dispose(); });
+          const mg = new THREE.BufferGeometry();
+          mg.setAttribute("position", new THREE.BufferAttribute(pos, 3)); mg.setAttribute("normal", new THREE.BufferAttribute(nor, 3)); mg.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+          out.push(new THREE.Mesh(mg, gr.mat));
+        });
+        return out;
+      };
 
-      // ---------- tượng Chúa Giêsu & Đức Mẹ trên hai bàn thờ phụ ----------
+      // ---- Thánh Tâm Chúa Giêsu ----
       const buildJesusStatue = () => {
-        const g = new THREE.Group(), white = std("#f8fafc", 0.45), red = std("#b91c1c", 0.55), skin = std("#f1c9a5", 0.6), hairM = std("#5b3a1e", 0.7);
-        cyl(0.34, 0.68, 2.35, white, 0, 1.175, 0, 20, g);
-        const hem = mesh(new THREE.TorusGeometry(0.66, 0.05, 8, 24), goldTrimMat, 0, 0.07, 0, g); hem.rotation.x = Math.PI / 2;
-        mesh(new THREE.CylinderGeometry(0.42, 0.84, 2.25, 20, 1, true, Math.PI * 0.55, Math.PI * 0.9), new THREE.MeshStandardMaterial({ color: "#b91c1c", roughness: 0.55, side: THREE.DoubleSide }), 0, 1.2, -0.02, g);
-        sph(0.25, skin, 0, 2.62, 0.03, g); sph(0.27, hairM, 0, 2.7, -0.05, g, 1, 0.9, 1); sph(0.13, hairM, 0, 2.47, 0.2, g, 1, 1.2, 0.8);
-        mesh(new THREE.TorusGeometry(0.36, 0.03, 6, 24), goldTrimMat, 0, 2.66, -0.14, g);
-        limb(g, [0.3, 2.2, 0], [0.12, 1.88, 0.42], 0.085, white); sph(0.09, skin, 0.12, 1.88, 0.45, g);
-        limb(g, [-0.3, 2.2, 0], [-0.85, 1.68, 0.42], 0.085, white); sph(0.09, skin, -0.87, 1.66, 0.43, g);
-        mesh(new THREE.SphereGeometry(0.12, 12, 10), new THREE.MeshStandardMaterial({ color: "#ef4444", emissive: "#dc2626", emissiveIntensity: 0.9 }), 0.0, 1.85, 0.43, g);
-        const hr = mesh(new THREE.TorusGeometry(0.2, 0.018, 6, 20), goldTrimMat, 0, 1.85, 0.42, g);
-        box(0.025, 0.1, 0.025, goldTrimMat, 0, 1.99, 0.43, g); box(0.07, 0.025, 0.025, goldTrimMat, 0, 2.02, 0.43, g);
+        const g = bodyBuild({ robe: whiteP, head: { beard: true, longHair: 0.5, hairMat: hairBrown }, folds: 9, amp: 0.055 });
+        mantleBuild(g, paint("#b91c1c", 0.55, { side: THREE.DoubleSide }), { trim: true });
+        haloBuild(g, 2.78, 0.38, -0.14);
+        // tay phải giơ lên chúc lành, tay trái chỉ vào Thánh Tâm
+        armBuild(g, [-0.33, 2.15, 0.02], [-0.58, 1.78, 0.2], [-0.62, 2.18, 0.5], whiteP, whiteP, 0.082);
+        handBuild(g, [-0.62, 2.2, 0.5], [0.15, 0, Math.PI - 0.12], "bless", 1.0);
+        armBuild(g, [0.33, 2.15, 0.02], [0.5, 1.75, 0.22], [0.14, 1.97, 0.38], whiteP, whiteP, 0.082);
+        handBuild(g, [0.14, 1.98, 0.39], [0.25, 0, -1.5], "point", 0.95);
+        // Thánh Tâm có lửa, gai và thánh giá
+        const heart = mesh(new THREE.SphereGeometry(1, 20, 16), new THREE.MeshStandardMaterial({ color: "#ef4444", emissive: "#dc2626", emissiveIntensity: 0.95, roughness: 0.4 }), 0.03, 1.9, 0.33, g);
+        heart.scale.set(0.115, 0.14, 0.09);
+        const thorn = mesh(new THREE.TorusGeometry(0.105, 0.012, 6, 24), std("#3f2a14", 0.8), 0.03, 1.98, 0.33, g); thorn.rotation.x = Math.PI / 2 - 0.2; thorn.scale.set(1, 1, 1.2);
+        for (let i = 0; i < 5; i++) { const fl = mesh(new THREE.ConeGeometry(0.018, 0.1 + (i % 2) * 0.05, 6), new THREE.MeshStandardMaterial({ color: "#fbbf24", emissive: "#f59e0b", emissiveIntensity: 1.6 }), 0.03 + (i - 2) * 0.03, 2.1 + Math.abs(i - 2) * -0.01, 0.33, g); }
+        box(0.014, 0.085, 0.014, goldP, 0.03, 2.16, 0.35, g); box(0.05, 0.014, 0.014, goldP, 0.03, 2.185, 0.35, g);
+        for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, rr = 0.24; const ray = box(0.012, i % 2 ? 0.1 : 0.16, 0.012, goldP, 0.03 + Math.cos(a) * rr, 1.92 + Math.sin(a) * rr, 0.3, g); ray.rotation.z = a - Math.PI / 2; }
         return g;
       };
+      // ---- Đức Mẹ Vô Nhiễm Nguyên Tội đứng trên quả cầu, đạp rắn ----
       const buildMaryStatue = () => {
-        const g = new THREE.Group(), white = std("#f8fafc", 0.45), blue = new THREE.MeshStandardMaterial({ color: "#2563eb", roughness: 0.55, side: THREE.DoubleSide }), skin = std("#f1c9a5", 0.6);
-        cyl(0.3, 0.62, 2.3, white, 0, 1.15, 0, 20, g);
-        mesh(new THREE.CylinderGeometry(0.36, 0.8, 2.45, 20, 1, true, Math.PI * 0.5, Math.PI), blue, 0, 1.22, -0.03, g);
-        const belt = mesh(new THREE.TorusGeometry(0.44, 0.05, 8, 24), std("#1d4ed8", 0.5), 0, 1.35, 0, g); belt.rotation.x = Math.PI / 2;
-        sph(0.24, skin, 0, 2.6, 0.04, g);
-        sph(0.3, blue, 0, 2.66, -0.06, g, 1, 1.05, 1);
-        sph(0.2, skin, 0, 2.58, 0.13, g, 1, 1.05, 0.7);
-        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; sph(0.035, goldTrimMat, Math.cos(a) * 0.33, 3.0 + Math.sin(a) * 0.04, Math.sin(a) * 0.33 - 0.04, g); }
-        mesh(new THREE.TorusGeometry(0.38, 0.028, 6, 24), goldTrimMat, 0, 2.7, -0.18, g);
-        limb(g, [0.28, 2.15, 0], [0.62, 1.5, 0.38], 0.085, white); sph(0.09, skin, 0.63, 1.47, 0.4, g);
-        limb(g, [-0.28, 2.15, 0], [-0.62, 1.5, 0.38], 0.085, white); sph(0.09, skin, -0.63, 1.47, 0.4, g);
-        for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2; sph(0.07, std(i % 2 ? "#f43f5e" : "#fbbf24", 0.6), Math.cos(a) * 0.62, 0.07, Math.sin(a) * 0.62 + 0.1, g); }
+        const g = new THREE.Group(); const body = bodyBuild({ robe: whiteP, slim: true, head: { hair: false }, folds: 8, amp: 0.045, sandal: false, hem: goldP }); body.position.y = 0.55; g.add(body);
+        // quả cầu + rắn
+        const globe = mesh(new THREE.SphereGeometry(0.5, 24, 18), paint("#9fc4e8", 0.45), 0, 0.12, 0.05, g);
+        [[0.0, 0.1, 0.46, 0.2, 0.14], [0.3, 0.35, 0.34, 0.14, 0.1], [-0.33, -0.05, 0.36, 0.12, 0.16]].forEach(([x, y, z, sx, sy]) => { const c = mesh(new THREE.SphereGeometry(1, 8, 6), paint("#7aa874", 0.6), x, y, z, g); c.scale.set(sx, sy, 0.03); c.lookAt(x * 3, y * 3 + 0.12, z * 3); });
+        const snakeCurve = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.35, 0.02, 0.4), new THREE.Vector3(-0.1, -0.12, 0.52), new THREE.Vector3(0.2, 0.0, 0.5), new THREE.Vector3(0.4, 0.2, 0.36), new THREE.Vector3(0.28, 0.42, 0.33)]);
+        mesh(new THREE.TubeGeometry(snakeCurve, 30, 0.04, 8, false), std("#3f5d2a", 0.55), 0, 0, 0, g);
+        mesh(new THREE.SphereGeometry(0.06, 10, 8), std("#3f5d2a", 0.55), 0.28, 0.43, 0.33, g).scale.set(1.3, 0.8, 1);
+        // mạng che đầu + áo choàng xanh viền vàng
+        const blue = paint("#2f5fb5", 0.5, { side: THREE.DoubleSide });
+        const veilPts = [[0.0, 3.64], [0.2, 3.61], [0.285, 3.43], [0.31, 3.13], [0.36, 2.8], [0.44, 2.45], [0.52, 2.0], [0.6, 1.5], [0.67, 0.95], [0.72, 0.58]];
+        mesh(robeGeo(veilPts, { folds: 6, amp: 0.07, segs: 52, phiStart: Math.PI * 0.2, phiLength: Math.PI * 1.6, ph: 0.6 }), blue, 0, 0.0, -0.03, g);
+        const edgeA = Math.PI * 0.2;
+        [edgeA, -edgeA].forEach(a => { const e = mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.9, 5), goldP, Math.sin(a) * 0.55, 2.05, Math.cos(a) * 0.55 - 0.03, g); e.rotation.x = 0.08; e.rotation.z = -Math.sign(a) * 0.12; });
+        // vòng 12 ngôi sao và quầng sáng
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; const s = mesh(new THREE.OctahedronGeometry(0.035, 0), goldP, Math.cos(a) * 0.3, 3.74 + Math.sin(a) * 0.055, Math.sin(a) * 0.3 - 0.05, g); }
+        mesh(new THREE.TorusGeometry(0.3, 0.012, 6, 36), goldP, 0, 3.74, -0.05, g).rotation.x = Math.PI / 2;
+        haloBuild(g, 3.36, 0.44, -0.2);
+        // hai tay dang rộng xuống, lòng bàn tay mở; chuỗi mân côi
+        armBuild(g, [-0.27, 2.72, 0.02], [-0.55, 2.2, 0.22], [-0.78, 1.82, 0.55], paint("#f7f2e8", 0.5), blue, 0.07);
+        armBuild(g, [0.27, 2.72, 0.02], [0.55, 2.2, 0.22], [0.78, 1.82, 0.55], paint("#f7f2e8", 0.5), blue, 0.07);
+        handBuild(g, [-0.8, 1.82, 0.56], [0.25, 0.3, 0.45], "open", 1.0); handBuild(g, [0.8, 1.82, 0.56], [0.25, -0.3, -0.45], "open", 1.0);
+        rosaryBuild(g, [-0.82, 1.84, 0.56], [-0.66, 0.95, 0.52], 18, 0.1);
         return g;
       };
-      const sideAltar = (sx, statue) => {
-        const by = 0.45;
-        box(3.4, 1.05, 1.3, marbleWhite, sx, by + 0.525, -20.2); box(3.5, 0.07, 1.4, goldTrimMat, sx, by + 1.07, -20.2);
-        box(3.2, 0.05, 1.2, std("#ffffff", 0.5), sx, by + 1.12, -20.2);
-        box(0.14, 0.7, 0.05, goldTrimMat, sx, by + 0.55, -19.54); box(0.5, 0.12, 0.05, goldTrimMat, sx, by + 0.68, -19.54);
-        box(4.8, 9.6, 0.5, stone, sx, by + 4.8, -22.95);
-        mesh(new THREE.PlaneGeometry(3.3, 6.4), new THREE.MeshStandardMaterial({ color: "#1e3a8a", roughness: 0.7, emissive: "#1e40af", emissiveIntensity: 0.3 }), sx, by + 3.7, -22.68);
-        const arch = mesh(new THREE.CircleGeometry(1.65, 24, 0, Math.PI), new THREE.MeshStandardMaterial({ color: "#1e3a8a", roughness: 0.7, emissive: "#1e40af", emissiveIntensity: 0.3 }), sx, by + 6.9, -22.68);
-        const arcRing = mesh(new THREE.TorusGeometry(1.7, 0.08, 8, 24, Math.PI), goldTrimMat, sx, by + 6.9, -22.66);
-        [-1.65, 1.65].forEach(dx => box(0.12, 6.4, 0.1, goldTrimMat, sx + dx, by + 3.7, -22.64));
-        cyl(0.8, 1.0, 1.8, marbleWhite, sx, by + 0.9, -22.0, 20); cyl(1.02, 1.02, 0.1, goldTrimMat, sx, by + 1.8, -22.0, 20);
-        statue.position.set(sx, by + 1.85, -22.0); CG.add(statue);
-        [-1.7, 1.7].forEach(dx => { cyl(0.05, 0.08, 1.6, goldTrimMat, sx + dx, by + 0.8, -20.9, 8); cyl(0.12, 0.1, 0.12, goldTrimMat, sx + dx, by + 1.62, -20.9, 8);
-          cyl(0.06, 0.06, 0.5, marbleWhite, sx + dx, by + 1.95, -20.9, 8); mesh(new THREE.SphereGeometry(0.07, 8, 6), flameMat, sx + dx, by + 2.28, -20.9); });
+      // ---- thánh nhân đứng: tuỳ biến màu áo, râu tóc, vật biểu tượng ----
+      const buildSaint = (o) => {
+        const g = bodyBuild({ robe: paint(o.robe, 0.6), head: { beard: !!o.beard, longHair: o.long || 0, hairMat: o.hair === "grey" ? hairGrey : (o.hair === "dark" ? hairDark : hairBrown), hair: o.bald ? false : true }, folds: o.folds || 9, amp: 0.05, hem: std(o.trim || "#c9a227", 0.4, { metalness: 0.5 }) });
+        if (o.mantle) mantleBuild(g, paint(o.mantle, 0.6, { side: THREE.DoubleSide }), { open: 0.3, trim: !!o.trimMantle });
+        if (o.cord) { const cord = mesh(new THREE.TorusGeometry(0.3, 0.018, 6, 24), std("#f5f5f4", 0.7), 0, 1.45, 0, g); cord.rotation.x = Math.PI / 2; for (let i = 0; i < 3; i++) mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.45 - i * 0.05, 4), std("#f5f5f4", 0.7), 0.15, 1.2 - i * 0.02, 0.28 + i * 0.015, g); }
+        if (o.hood) { const hd = mesh(robeGeo([[0.1, 2.95], [0.22, 2.9], [0.3, 2.72], [0.33, 2.5], [0.34, 2.3]], { folds: 5, amp: 0.05, segs: 36, phiStart: Math.PI * 0.45, phiLength: Math.PI * 1.1 }), paint(o.robe, 0.6, { side: THREE.DoubleSide }), 0, 0, -0.04, g); }
+        const att = o.attr || {};
+        const sleeve = paint(o.robe, 0.6, { side: THREE.DoubleSide });
+        if (att.type === "book") {
+          armBuild(g, [-0.32, 2.15, 0.02], [-0.5, 1.75, 0.2], [-0.2, 1.62, 0.5], paint(o.robe, 0.6), sleeve, 0.075); armBuild(g, [0.32, 2.15, 0.02], [0.52, 1.75, 0.2], [0.22, 1.62, 0.5], paint(o.robe, 0.6), sleeve, 0.075);
+          handBuild(g, [-0.2, 1.63, 0.5], [0.4, 0.3, 0.3], "hold", 0.95); handBuild(g, [0.22, 1.63, 0.5], [0.4, -0.3, -0.3], "hold", 0.95);
+          const bk = box(0.34, 0.07, 0.42, std("#6b1f1f", 0.5), 0, 1.6, 0.56, g); bk.rotation.x = 0.35; box(0.3, 0.012, 0.38, std("#f8f1e0", 0.6), 0, 1.64, 0.56, g).rotation.x = 0.35;
+          if (att.sword) { box(0.05, 1.9, 0.02, std("#cbd5e1", 0.25, { metalness: 0.85 }), 0.62, 1.1, 0.35, g); box(0.4, 0.05, 0.05, goldP, 0.62, 0.22, 0.35, g); }
+        } else if (att.type === "keys") {
+          armBuild(g, [-0.32, 2.15, 0.02], [-0.58, 1.8, 0.22], [-0.42, 1.55, 0.55], paint(o.robe, 0.6), sleeve, 0.078); armBuild(g, [0.32, 2.15, 0.02], [0.5, 1.78, 0.2], [0.3, 1.78, 0.5], paint(o.robe, 0.6), sleeve, 0.078);
+          handBuild(g, [-0.42, 1.56, 0.55], [0.4, 0.2, 0.2], "hold", 0.95); handBuild(g, [0.3, 1.8, 0.5], [0.3, -0.2, -0.2], "hold", 0.95);
+          [0, 1].forEach(i => { const k = mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 14), goldP, -0.42 + i * 0.03, 1.38, 0.62, g); box(0.014, 0.28, 0.014, goldP, -0.42 + i * 0.03, 1.22, 0.62, g); box(0.07, 0.03, 0.014, goldP, -0.4 + i * 0.03, 1.1, 0.62, g); });
+          box(0.06, 0.04, 0.02, std("#a16207", 0.5), 0.3, 1.78, 0.58, g);
+        } else if (att.type === "child") {
+          armBuild(g, [-0.32, 2.15, 0.02], [-0.46, 1.72, 0.25], [-0.15, 1.6, 0.6], paint(o.robe, 0.6), sleeve, 0.078); armBuild(g, [0.32, 2.15, 0.02], [0.5, 1.8, 0.2], [0.3, 1.9, 0.52], paint(o.robe, 0.6), sleeve, 0.078);
+          handBuild(g, [-0.15, 1.6, 0.6], [0.5, 0.3, 0.3], "hold", 0.95); handBuild(g, [0.3, 1.9, 0.52], [0.3, -0.2, -0.2], "hold", 0.95);
+          const kid = new THREE.Group(); kid.position.set(-0.02, 1.62, 0.52); g.add(kid);
+          mesh(robeGeo([[0.0, 0.0], [0.17, 0.0], [0.16, 0.25], [0.12, 0.5], [0.06, 0.62]], { folds: 5, amp: 0.05, segs: 24 }), creamP, 0, 0, 0, kid);
+          const kh = headBuild(kid, { hairMat: hairBrown }); kh.scale.setScalar(0.38); kh.position.set(0, 0.74, 0);
+          taper(kid, [-0.12, 0.5, 0.05], [-0.28, 0.72, 0.1], 0.03, 0.026, skinM, 6); taper(kid, [0.12, 0.5, 0.05], [0.26, 0.6, 0.18], 0.03, 0.026, skinM, 6);
+          haloBuild(kid, 0.74, 0.17, -0.08);
+          if (att.lily) { const st = taper(g, [0.3, 1.0, 0.5], [0.3, 2.35, 0.5], 0.014, 0.01, std("#4d7c0f", 0.6), 5); for (let i = 0; i < 3; i++) { const f = mesh(new THREE.ConeGeometry(0.06, 0.16, 8, 1, true), std("#fafaf9", 0.4, { side: THREE.DoubleSide }), 0.3 + (i - 1) * 0.06, 2.4 + (i === 1 ? 0.03 : 0), 0.5, g); f.rotation.z = (i - 1) * 0.5; f.rotation.x = Math.PI; } }
+        } else {
+          const hold = att.type === "cross" || att.type === "roses";
+          armBuild(g, [-0.32, 2.15, 0.02], [-0.5, 1.75, 0.2], [-0.16, 1.9, 0.48], paint(o.robe, 0.6), sleeve, 0.075); armBuild(g, [0.32, 2.15, 0.02], [0.52, 1.75, 0.2], [0.2, 1.88, 0.47], paint(o.robe, 0.6), sleeve, 0.075);
+          handBuild(g, [-0.16, 1.9, 0.48], [0.5, 0.2, 0.25], hold ? "hold" : "pray", 0.95); handBuild(g, [0.2, 1.88, 0.47], [0.5, -0.2, -0.25], hold ? "hold" : "pray", 0.95);
+          if (att.type === "cross") { box(0.03, 0.34, 0.03, std("#4a2c14", 0.6), 0.02, 1.9, 0.56, g); box(0.18, 0.03, 0.03, std("#4a2c14", 0.6), 0.02, 1.98, 0.56, g); mesh(new THREE.SphereGeometry(0.02, 6, 5), goldP, 0.02, 1.98, 0.585, g); }
+          if (att.type === "roses") { box(0.03, 0.3, 0.03, std("#4a2c14", 0.6), 0.02, 1.88, 0.56, g); box(0.16, 0.03, 0.03, std("#4a2c14", 0.6), 0.02, 1.95, 0.56, g);
+            for (let i = 0; i < 9; i++) { const a = i * 0.9; mesh(new THREE.DodecahedronGeometry(0.04, 0), std(i % 2 ? "#e11d48" : "#fb7185", 0.5), -0.1 + Math.cos(a) * 0.1, 1.72 + Math.sin(a) * 0.06 - i * 0.012, 0.58 + Math.sin(a) * 0.05, g); } }
+          if (att.dove) { const d = new THREE.Group(); d.position.set(0.5, 1.75, 0.45); g.add(d); mesh(new THREE.SphereGeometry(0.07, 10, 8), std("#f1f5f9", 0.5), 0, 0, 0, d).scale.set(0.8, 0.7, 1.3); mesh(new THREE.SphereGeometry(0.04, 8, 6), std("#f1f5f9", 0.5), 0, 0.05, 0.1, d); [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.06, 8, 6), std("#e5e7eb", 0.5), s * 0.09, 0.03, -0.01, d).scale.set(1.2, 0.2, 0.7)); }
+        }
+        if (o.haloOn !== false) haloBuild(g, 2.78, 0.34, -0.14);
+        return g;
       };
-      sideAltar(-11.2, buildJesusStatue());
-      sideAltar(11.2, buildMaryStatue());
+      // ---- thiên thần quỳ thờ lạy ----
+      const buildAngel = () => {
+        const g = new THREE.Group(), robe = whiteP;
+        mesh(robeGeo([[0.0, 0.0], [0.5, 0.0], [0.48, 0.35], [0.38, 0.8], [0.26, 1.15], [0.27, 1.38], [0.3, 1.55], [0.1, 1.68], [0.08, 1.74]], { folds: 8, amp: 0.06, segs: 40 }), robe, 0, 0, 0, g);
+        mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.14, 10), skinM, 0, 1.78, 0, g);
+        const head = headBuild(g, { hairMat: hairGold }); head.position.set(0, 1.97, 0.02); head.rotation.x = 0.28;
+        for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, c = mesh(new THREE.SphereGeometry(0.07, 8, 6), hairGold, Math.cos(a) * 0.14, 2.06 + Math.sin(a * 2) * 0.03, Math.sin(a) * 0.14 - 0.03, g); }
+        armBuild(g, [-0.21, 1.5, 0.02], [-0.2, 1.18, 0.25], [-0.04, 1.4, 0.42], robe, robe, 0.055); armBuild(g, [0.21, 1.5, 0.02], [0.2, 1.18, 0.25], [0.04, 1.4, 0.42], robe, robe, 0.055);
+        handBuild(g, [-0.03, 1.42, 0.43], [0.1, 0, 0.3], "pray", 0.8); handBuild(g, [0.03, 1.42, 0.43], [0.1, 0, -0.3], "pray", 0.8);
+        [-1, 1].forEach(s => { const w = new THREE.Group(); w.position.set(s * 0.18, 1.5, -0.14); w.rotation.z = -s * 0.5; w.rotation.y = s * 0.35; g.add(w);
+          for (let i = 0; i < 11; i++) { const f = mesh(new THREE.SphereGeometry(1, 8, 6), paint("#fbf8f0", 0.6), s * (0.08 + i * 0.1), 0.34 - i * 0.045 + (i > 6 ? -0.2 : 0), -0.02 - i * 0.004, w); f.scale.set(0.1 + (i > 5 ? 0.02 : 0), 0.62 - i * 0.03, 0.035); f.rotation.z = -s * (0.15 + i * 0.075); } });
+        haloBuild(g, 2.0, 0.24, -0.12);
+        return g;
+      };
 
-      // ---------- toà giảng, phòng giải tội, bồn rửa tội, giá nến ----------
-      { const px = -14.0, pz = -13.2;
-        box(0.3, 6.6, 2.8, woodDark, -15.55, 3.7, pz);
-        cyl(0.35, 0.45, 2.2, woodMid, px, 1.1, pz, 8);
-        cyl(1.0, 0.78, 1.25, woodPew, px, 2.8, pz, 8);
+      // =====================================================================
+      // ===== THÁNH GIÁ LỚN + TƯỢNG CHÚA CHỊU NẠN (giải phẫu, nhỏ máu, mão gai) =====
+      // =====================================================================
+      const buildChrist = () => {
+        const g = new THREE.Group();
+        const cloth = paint("#f3ecde", 0.6, { side: THREE.DoubleSide });
+        const torsoPts = [[0.0, -0.8], [0.2, -0.8], [0.215, -0.62], [0.2, -0.42], [0.225, -0.2], [0.26, -0.02], [0.22, 0.1], [0.1, 0.16], [0.0, 0.17]];
+        const torso = new THREE.Mesh(new THREE.LatheGeometry(torsoPts.map(p => new THREE.Vector2(p[0], p[1])), 32), skinM); torso.scale.set(1.28, 1, 0.7); g.add(torso);
+        const rAt = (y) => { for (let i = 0; i + 1 < torsoPts.length; i++) { const a = torsoPts[i], b = torsoPts[i + 1]; if (y >= a[1] && y <= b[1]) return a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]); } return 0.2; };
+        for (let i = 0; i < 6; i++) { const y = -0.06 - i * 0.05, rib = mesh(new THREE.TorusGeometry(rAt(y) + 0.004, 0.0085, 4, 16, Math.PI * 0.95), std("#d9b896", 0.6), 0, y, 0, g); rib.rotation.x = Math.PI / 2; rib.rotation.z = Math.PI * 0.025; rib.scale.set(1.28, 0.7, 1); }
+        [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(1, 12, 10), skinM, s * 0.125, -0.02, 0.1, g).scale.set(0.14, 0.095, 0.075));
+        [-0.36, -0.46, -0.56].forEach((y, i) => [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(1, 8, 6), skinM, s * 0.055, y, rAt(y) * 0.7 - 0.005, g).scale.set(0.06, 0.04, 0.03)));
+        [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.115, 12, 10), skinM, s * 0.36, 0.0, 0, g));
+        mesh(new THREE.CylinderGeometry(0.07, 0.085, 0.16, 12), skinM, 0, 0.2, 0.0, g);
+        // khố vải có nút thắt và vạt rủ
+        const skirt = mesh(robeGeo([[0.0, -0.66], [0.27, -0.66], [0.3, -0.9], [0.33, -1.16], [0.3, -1.3], [0.2, -1.3]], { folds: 7, amp: 0.075, lean: 0.07, segs: 36 }), cloth, 0, 0, 0, g); skirt.scale.set(1.15, 1, 0.88);
+        mesh(new THREE.SphereGeometry(0.095, 10, 8), cloth, 0.3, -0.9, 0.15, g);
+        [[0.31, -1.12, 0.17, 0.2], [0.26, -1.1, 0.2, -0.15]].forEach(([x, y, z, rz]) => { const t = mesh(new THREE.ConeGeometry(0.065, 0.36, 8), cloth, x, y, z, g); t.rotation.set(Math.PI, 0, rz); });
+        // hai tay giang rộng, đóng đinh
+        [-1, 1].forEach(s => {
+          taper(g, [s * 0.36, 0.0, 0], [s * 1.0, 0.14, 0], 0.088, 0.07, skinM, 12);
+          mesh(new THREE.SphereGeometry(0.07, 10, 8), skinM, s * 1.0, 0.14, 0, g);
+          taper(g, [s * 1.0, 0.14, 0], [s * 1.7, 0.3, 0], 0.07, 0.048, skinM, 12);
+          handBuild(g, [s * 1.7, 0.3, 0], [0, 0, s * Math.PI / 2], "open", 1.15);
+          mesh(new THREE.SphereGeometry(0.03, 8, 6), bloodM, s * 1.78, 0.3, 0.035, g);
+          mesh(new THREE.CylinderGeometry(0.009, 0.005, 0.28, 5), bloodM, s * 1.78, 0.16, 0.038, g);
+        });
+        // hai chân bắt chéo, một đinh
+        taper(g, [-0.1, -0.82, 0], [-0.13, -1.55, 0.1], 0.118, 0.088, skinM, 12); taper(g, [0.1, -0.82, 0], [0.13, -1.55, 0.1], 0.118, 0.088, skinM, 12);
+        [-1, 1].forEach(s => mesh(new THREE.SphereGeometry(0.09, 10, 8), skinM, s * 0.13, -1.55, 0.1, g));
+        taper(g, [-0.13, -1.55, 0.1], [0.04, -2.28, 0.13], 0.088, 0.05, skinM, 10); taper(g, [0.13, -1.55, 0.1], [-0.02, -2.28, 0.14], 0.088, 0.05, skinM, 10);
+        mesh(new THREE.SphereGeometry(1, 10, 8), skinM, 0.01, -2.37, 0.14, g).scale.set(0.085, 0.14, 0.05);
+        mesh(new THREE.SphereGeometry(0.028, 8, 6), bloodM, 0.01, -2.37, 0.19, g);
+        mesh(new THREE.CylinderGeometry(0.009, 0.005, 0.25, 5), bloodM, 0.01, -2.52, 0.19, g);
+        // vết đâm ở cạnh sườn
+        mesh(new THREE.SphereGeometry(1, 8, 6), bloodM, 0.14, -0.3, rAt(-0.3) * 0.7 + 0.01, g).scale.set(0.03, 0.065, 0.012);
+        taper(g, [0.14, -0.35, rAt(-0.35) * 0.7 + 0.015], [0.16, -0.68, rAt(-0.6) * 0.7 + 0.015], 0.01, 0.004, bloodM, 5);
+        // đầu cúi nghiêng, mão gai, tóc dài, râu, máu trên trán
+        const hg = new THREE.Group(); hg.position.set(0.035, 0.37, 0.06); hg.rotation.set(0.5, -0.12, 0.24); g.add(hg);
+        headBuild(hg, { beard: true, longHair: 0.62, closedEyes: true, hairMat: hairBrown });
+        const crown = mesh(new THREE.TorusGeometry(0.19, 0.022, 6, 30), std("#4b3320", 0.8), 0, 0.085, 0.0, hg); crown.rotation.x = Math.PI / 2 + 0.12;
+        for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, th = mesh(new THREE.ConeGeometry(0.009, 0.075, 5), std("#3b2815", 0.8), Math.cos(a) * 0.205, 0.085 + Math.sin(a) * 0.012, Math.sin(a) * 0.205, hg); th.rotation.set(Math.sin(a) * 1.2, 0, -Math.cos(a) * 1.2); }
+        [[-0.05, 0.1], [0.03, 0.085], [0.08, 0.11]].forEach(([x, l]) => taper(hg, [x, 0.07, 0.183], [x - 0.008, 0.07 - l, 0.2], 0.0075, 0.004, bloodM, 5));
+        [0.2, -0.2].forEach(sx => { const strand = mesh(new THREE.SphereGeometry(1, 8, 6), hairBrown, sx * 0.9, -0.25, -0.02, g); strand.scale.set(0.05, 0.25, 0.07); strand.position.set(sx * 0.5, 0.0, 0.05); });
+        return g;
+      };
+      const crucifix = new THREE.Group(); crucifix.position.set(0, 0, -29.5); CG.add(crucifix);
+      const CY = 14.2;
+      for (let i = 0; i < 32; i++) { const a = i / 32 * Math.PI * 2; const ray = box(0.1, i % 2 ? 2.4 : 3.8, 0.05, goldTrimMat, Math.cos(a) * 4.8, CY + Math.sin(a) * 4.8, -0.35, crucifix); ray.rotation.z = a - Math.PI / 2; }
+      { const crossWood = std("#4a2c14", 0.55);
+        box(2.6, 2.6, 1.5, marbleWhite, 0, 1.75, 0.1, crucifix); box(2.9, 0.18, 1.7, goldTrimMat, 0, 3.12, 0.1, crucifix); box(2.9, 0.18, 1.7, goldTrimMat, 0, 0.5, 0.1, crucifix);
+        box(0.7, 15.2, 0.42, crossWood, 0, 10.6, 0, crucifix); box(7.2, 0.7, 0.42, crossWood, 0, CY, 0, crucifix);
+        box(0.08, 15.0, 0.02, goldTrimMat, 0, 10.6, 0.22, crucifix); box(7.0, 0.08, 0.02, goldTrimMat, 0, CY, 0.22, crucifix);
+        [[0, 18.35], [0, 2.85], [-3.7, CY], [3.7, CY]].forEach(([x, y], i) => { const f = box(i < 2 ? 0.95 : 0.3, i < 2 ? 0.3 : 0.95, 0.46, goldTrimMat, x, y, 0, crucifix); });
+        { const [pc, px] = newCanvas(200, 64); px.fillStyle = "#f8fafc"; px.fillRect(0, 0, 200, 64); px.strokeStyle = "#78350f"; px.lineWidth = 5; px.strokeRect(3, 3, 194, 58);
+          px.fillStyle = "#7f1d1d"; px.font = "bold 44px serif"; px.textAlign = "center"; px.textBaseline = "middle"; px.fillText("INRI", 100, 35);
+          const inri = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.48), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pc), roughness: 0.6 })); inri.position.set(0, CY + 1.45, 0.24); crucifix.add(inri); } }
+      { const christ = buildChrist(); christ.scale.setScalar(1.5); christ.position.set(0, CY - 0.45, 0.34); bake(christ).forEach(m => crucifix.add(m)); }
+      // đèn rọi thánh giá
+      const cathLights = [];
+      { const sp = new THREE.PointLight("#ffd28a", 1.8, 34); sp.position.set(0, 8, -26.5); CG.add(sp); }
+
+      // =====================================================================
+      // ===== ĐẶT TƯỢNG: bàn thờ hai đầu gian bên, khám thờ hậu cung, thiên thần, thánh nhân trên các cột =====
+      // =====================================================================
+      const Z0 = ZB;
+      const statueAt = (statue, x, y, z, ry, sc) => { statue.position.set(x, y, z); statue.rotation.y = ry; statue.scale.setScalar(sc); bake(statue).forEach(m => CG.add(m)); return statue; };
+      const sideAltar = (sx, statue, by = 0.0) => {
+        const blueM = new THREE.MeshStandardMaterial({ color: "#1e3a8a", roughness: 0.7, emissive: "#1e40af", emissiveIntensity: 0.3 });
+        box(3.8, 1.05, 1.4, marbleWhite, sx, by + 0.525, Z0 + 3.2); box(3.9, 0.07, 1.5, goldTrimMat, sx, by + 1.07, Z0 + 3.2); box(3.6, 0.05, 1.3, std("#ffffff", 0.5), sx, by + 1.12, Z0 + 3.2);
+        box(0.14, 0.7, 0.05, goldTrimMat, sx, by + 0.55, Z0 + 3.92); box(0.5, 0.12, 0.05, goldTrimMat, sx, by + 0.68, Z0 + 3.92);
+        box(5.6, 12.4, 0.5, stoneM, sx, by + 6.2, Z0 + 0.45);
+        mesh(new THREE.PlaneGeometry(3.7, 8.2), blueM, sx, by + 4.6, Z0 + 0.74);
+        mesh(new THREE.CircleGeometry(1.85, 28, 0, Math.PI), blueM, sx, by + 8.7, Z0 + 0.74);
+        mesh(new THREE.TorusGeometry(1.9, 0.09, 8, 28, Math.PI), goldTrimMat, sx, by + 8.7, Z0 + 0.72);
+        [-1.85, 1.85].forEach(dx => box(0.12, 8.2, 0.1, goldTrimMat, sx + dx, by + 4.6, Z0 + 0.7));
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2, st = mesh(new THREE.OctahedronGeometry(0.1, 0), goldTrimMat, sx + Math.cos(a) * 1.4, by + 9.6 + Math.sin(a) * 0.0 + (i % 2) * 0.0 + Math.sin(a) * 0.9, Z0 + 0.7); }
+        cyl(0.9, 1.1, 2.0, marbleWhite, sx, by + 1.0, Z0 + 1.5, 24); cyl(1.12, 1.12, 0.12, goldTrimMat, sx, by + 2.0, Z0 + 1.5, 24);
+        statueAt(statue, sx, by + 2.05, Z0 + 1.5, 0, 1.3);
+        [-2.0, 2.0].forEach(dx => { cyl(0.05, 0.08, 1.7, goldTrimMat, sx + dx, by + 0.85, Z0 + 2.6, 8); cyl(0.12, 0.1, 0.12, goldTrimMat, sx + dx, by + 1.72, Z0 + 2.6, 8);
+          cyl(0.06, 0.06, 0.5, marbleWhite, sx + dx, by + 2.05, Z0 + 2.6, 8); mesh(new THREE.SphereGeometry(0.07, 8, 6), flameMat, sx + dx, by + 2.38, Z0 + 2.6); });
+        [-0.95, 0.95].forEach(dx => cathedralPropColliders.push({ x: sx + dx, z: Z0 + 3.2, r: 1.0 }));
+      };
+      sideAltar(-21.4, buildJesusStatue());
+      sideAltar(21.4, buildMaryStatue());
+      const nicheStatue = (sx, statue) => {   // khám thờ nhỏ trên bục cung thánh, sát tường hậu
+        const by = 0.45, darkM = new THREE.MeshStandardMaterial({ color: "#2a2f45", roughness: 0.8 });
+        box(3.4, 9.0, 0.45, stoneM, sx, by + 4.5, Z0 + 0.3); mesh(new THREE.PlaneGeometry(2.5, 6.0), darkM, sx, by + 3.4, Z0 + 0.56); mesh(new THREE.CircleGeometry(1.25, 24, 0, Math.PI), darkM, sx, by + 6.4, Z0 + 0.56);
+        mesh(new THREE.TorusGeometry(1.3, 0.08, 8, 24, Math.PI), goldTrimMat, sx, by + 6.4, Z0 + 0.54); box(0.4, 0.3, 0.8, stoneLt, sx, by + 8.6, Z0 + 0.5);
+        cyl(0.7, 0.85, 1.5, marbleWhite, sx, by + 0.75, Z0 + 1.2, 20); cyl(0.9, 0.9, 0.1, goldTrimMat, sx, by + 1.5, Z0 + 1.2, 20);
+        statueAt(statue, sx, by + 1.55, Z0 + 1.2, 0, 1.3);
+        [-1.2, 1.2].forEach(dx => { cyl(0.05, 0.07, 1.2, goldTrimMat, sx + dx, by + 0.6, Z0 + 2.0, 8); cyl(0.05, 0.05, 0.4, marbleWhite, sx + dx, by + 1.4, Z0 + 2.0, 8); mesh(new THREE.SphereGeometry(0.06, 8, 6), flameMat, sx + dx, by + 1.66, Z0 + 2.0); });
+      };
+      nicheStatue(-15.4, buildSaint({ robe: "#7a5230", mantle: "#c9a85c", beard: true, hair: "brown", attr: { type: "child", lily: true }, folds: 8 }));   // Thánh Giuse
+      nicheStatue(15.4, buildSaint({ robe: "#3a5f9b", mantle: "#e0b43a", beard: true, hair: "grey", attr: { type: "keys" }, folds: 8, trimMantle: true }));  // Thánh Phêrô
+      [-1, 1].forEach(s => { const an = buildAngel(); statueAt(an, s * 4.6, 0.45, -18.6, -s * 0.5, 1.1); cathedralPropColliders.push({ x: s * 4.6, z: -18.6, r: 0.8 }); });
+      const pierSaint = (idx, sd, statue) => {
+        const z = PIER_Z[idx], by = 4.4, x = sd * 14.7, ry = sd < 0 ? Math.PI / 2 : -Math.PI / 2;
+        box(0.9, 0.3, 1.0, stoneLt, sd * 14.85, by - 0.15, z); cyl(0.28, 0.42, 0.7, stoneM, sd * 14.85, by - 0.65, z, 8); box(1.0, 0.18, 1.1, goldTrimMat, sd * 14.78, by - 0.32, z);
+        statueAt(statue, x, by, z, ry, 0.95);
+        const can = mesh(new THREE.ConeGeometry(1.0, 1.1, 4), stoneLt, sd * 14.85, by + 3.35, z); can.rotation.y = Math.PI / 4;
+        box(0.18, 0.12, 1.6, goldTrimMat, sd * 15.1, by + 2.95, z); mesh(new THREE.SphereGeometry(0.07, 8, 6), flameMat, sd * 14.4, by - 0.9, z);
+      };
+      pierSaint(3, -1, buildSaint({ robe: "#6b4a2f", hood: true, cord: true, beard: true, hair: "dark", attr: { type: "cross", dove: true }, folds: 8, trim: "#a16207" }));        // Thánh Phanxicô
+      pierSaint(5, -1, buildSaint({ robe: "#5a3d26", cord: true, attr: { type: "child", lily: true }, folds: 8, trim: "#a16207" }));                                                  // Thánh Antôn
+      pierSaint(7, -1, buildSaint({ robe: "#a31d2c", mantle: "#2f6f4a", beard: false, long: 0.5, attr: { type: "book" }, folds: 9 }));                                               // Thánh Gioan
+      pierSaint(4, 1, buildSaint({ robe: "#5a3d26", mantle: "#f1ead9", hood: true, attr: { type: "roses" }, folds: 8, trim: "#a16207" }));                                           // Thánh Têrêsa
+      pierSaint(6, 1, buildSaint({ robe: "#8b2f2f", mantle: "#d8d2c0", beard: true, bald: true, hair: "dark", attr: { type: "book", sword: true }, folds: 9 }));                       // Thánh Phaolô
+      pierSaint(8, 1, buildSaint({ robe: "#2c2c34", beard: false, attr: { type: "cross" }, folds: 8, trim: "#9ca3af" }));                                                              // Thánh Vinh Sơn
+
+      // =====================================================================
+      // ===== TOÀ GIẢNG, PHÒNG GIẢI TỘI, BỒN RỬA TỘI, GIÁ NẾN =====
+      // =====================================================================
+      { const px = -14.2, pz = -9.6;
+        cyl(0.35, 0.45, 2.2, woodMid, px, 1.1, pz, 8); cyl(1.0, 0.78, 1.25, woodPew, px, 2.8, pz, 8);
         const rimT = mesh(new THREE.TorusGeometry(0.97, 0.045, 6, 8), goldTrimMat, px, 3.44, pz); rimT.rotation.x = Math.PI / 2;
         cyl(0.15, 1.45, 0.8, woodDark, px - 0.2, 5.6, pz, 8); sph(0.14, goldTrimMat, px - 0.2, 6.1, pz);
         box(0.06, 0.4, 0.06, goldTrimMat, px - 0.2, 6.35, pz); box(0.24, 0.06, 0.06, goldTrimMat, px - 0.2, 6.42, pz);
-        [0.2, 0.4, 0.6].forEach((h, i) => box(1.0, h, 0.7, woodMid, -12.7 + i * 0.0, h / 2, pz + 0.9 + i * 0.0 + (i - 1) * 0.0));
-        cathedralPropColliders.push({ x: px, z: pz, r: 1.25 });
-      }
-      [-1, 1].forEach(sd => {
-        const cx = sd * 15.1, cz = 20.0;
+        [0.2, 0.4, 0.6].forEach((h, i) => box(1.0, h, 0.7, woodMid, px + 1.5 + i * 0.0, h / 2, pz + 0.9));
+        cathedralPropColliders.push({ x: px, z: pz, r: 1.25 }); }
+      [-1, 1].forEach(sd => [44.5, 50.5].forEach(cz => {
+        const cx = sd * (AWL - 1.5);
         box(1.5, 3.7, 3.7, woodDark, cx, 1.85, cz); box(1.7, 0.3, 3.9, woodMid, cx, 3.85, cz); box(1.2, 0.5, 3.4, woodMid, cx, 4.15, cz);
-        [-1.2, 1.2].forEach(dz => box(0.05, 2.5, 0.9, std("#6d28d9", 0.8), sd * 14.33, 1.45, cz + dz));
-        box(0.05, 2.7, 0.9, woodMid, sd * 14.33, 1.5, cz); box(0.04, 0.5, 0.05, goldTrimMat, sd * 14.3, 1.7, cz); box(0.2, 0.05, 0.05, goldTrimMat, sd * 14.3, 1.85, cz);
-        [18.8, 20.0, 21.2].forEach(zz => cathedralPropColliders.push({ x: sd * 14.6, z: zz, r: 0.95 }));
-      });
-      { const fx = 11.0, fz = 20.5;
+        [-1.2, 1.2].forEach(dz => box(0.05, 2.5, 0.9, std("#6d28d9", 0.8), cx - sd * 0.77, 1.45, cz + dz));
+        box(0.05, 2.7, 0.9, woodMid, cx - sd * 0.77, 1.5, cz); box(0.04, 0.5, 0.05, goldTrimMat, cx - sd * 0.78, 1.7, cz); box(0.2, 0.05, 0.05, goldTrimMat, cx - sd * 0.78, 1.85, cz);
+        [cz - 1.2, cz, cz + 1.2].forEach(zz => cathedralPropColliders.push({ x: cx - sd * 0.2, z: zz, r: 0.95 }));
+      }));
+      { const fx = 11.0, fz = 50.5;
         cyl(0.5, 0.42, 0.9, marbleWhite, fx, 0.45, fz, 8); cyl(0.85, 0.55, 0.35, marbleWhite, fx, 1.08, fz, 8);
         cyl(0.7, 0.7, 0.03, std("#38bdf8", 0.1, { metalness: 0.2 }), fx, 1.27, fz, 8);
         cyl(0.02, 0.62, 0.9, woodMid, fx, 1.9, fz, 8); box(0.05, 0.3, 0.05, goldTrimMat, fx, 2.5, fz); box(0.18, 0.05, 0.05, goldTrimMat, fx, 2.55, fz);
         cathedralPropColliders.push({ x: fx, z: fz, r: 1.0 }); }
-      { const vx = 13.4, vz = -13.6, ironM = std("#1f2937", 0.5, { metalness: 0.6 });
+      [-1, 1].forEach(sd => { const vx = sd * 22.4, vz = -9.0, ironM = std("#1f2937", 0.5, { metalness: 0.6 });
         [[-0.8, -0.3], [0.8, -0.3], [-0.8, 0.3], [0.8, 0.3]].forEach(([a, b]) => cyl(0.04, 0.04, 1.3, ironM, vx + a, 0.65, vz + b, 6));
         const votive = new THREE.InstancedMesh(new THREE.SphereGeometry(0.055, 8, 6), flameMat, 30);
         { const o = new THREE.Object3D(); let k = 0;
-          [[0.45, 0.45], [0.8, 0.0], [1.15, -0.45]].forEach(([y, dz], r) => { box(1.8, 0.05, 0.5, ironM, vx, y, vz + dz * 0.4);
+          [[0.45, 0.45], [0.8, 0.0], [1.15, -0.45]].forEach(([y, dz]) => { box(1.8, 0.05, 0.5, ironM, vx, y, vz + dz * 0.4);
             for (let i = 0; i < 10; i++) { cyl(0.05, 0.05, 0.1, std("#b91c1c", 0.4), vx - 0.8 + i * 0.178, y + 0.08, vz + dz * 0.4, 8); o.position.set(vx - 0.8 + i * 0.178, y + 0.17, vz + dz * 0.4); o.updateMatrix(); votive.setMatrixAt(k++, o.matrix); } }); }
         CG.add(votive);
         box(0.05, 0.5, 0.05, goldTrimMat, vx, 1.55, vz - 0.1); box(0.3, 0.05, 0.05, goldTrimMat, vx, 1.65, vz - 0.1);
-        cathedralPropColliders.push({ x: vx, z: vz, r: 1.1 }); }
+        cathedralPropColliders.push({ x: vx, z: vz, r: 1.1 }); });
 
-      const priestRig = buildChibiCharacter({
-        name: "Linh Mục",
-        gender: "male",
-        bodyType: "normal",
-        hairStyle: "short_male",
-        hairColor: "#475569",
-        skinColor: "#fed7aa",
-        eyeStyle: "smile",
-        topStyle: "long_sleeve",
-        bottomStyle: "cargo_pants",
-        shoeStyle: "sneakers",
-        outfitColor: "#ffffff",
-        bottomColor: "#ffffff",
-        shoeColor: "#1e293b",
-        hatType: "none"
-      }, { showName: true });
-      priestRig.root.position.set(0, 0.45, -19.55);
+      // ---------- linh mục & giáo dân ----------
+      const priestRig = buildChibiCharacter({ name: "Linh Mục", gender: "male", bodyType: "normal", hairStyle: "short_male", hairColor: "#475569", skinColor: "#fed7aa", eyeStyle: "smile", topStyle: "long_sleeve", bottomStyle: "cargo_pants", shoeStyle: "sneakers", outfitColor: "#ffffff", bottomColor: "#ffffff", shoeColor: "#1e293b", hatType: "none" }, { showName: true });
+      priestRig.root.position.set(0, 0.45, -22.4);
       priestRig.root.rotation.y = 0;
-      const stoleGold = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.58, 0.58), goldTrimMat);
-      stoleGold.position.set(0, 0.88, 0);
-      priestRig.bodyGroup.add(stoleGold);
+      const stoleGold = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.58, 0.58), goldTrimMat); stoleGold.position.set(0, 0.88, 0); priestRig.bodyGroup.add(stoleGold);
       cathedralInteriorGroup.add(priestRig.root);
       cathedralCongregationRigs.push({ rig: priestRig, mode: "priest" });
-
-      for (let z = -12; z <= 14; z += 3.2) {
-        [-6.5, 6.5].forEach(xCenter => {
-          const pew = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.75, 0.95), woodPew);
-          pew.position.set(xCenter, 0.38, z);
-          cathedralInteriorGroup.add(pew);
-        });
-      }
-
+      const wCfg = (g, hs, hc, top, bottom, shoe, oc, bc) => ({ gender: g, bodyType: g === "female" ? "slim" : "normal", hairStyle: hs, hairColor: hc, skinColor: "#fed7aa", eyeStyle: "smile", topStyle: top, bottomStyle: bottom, shoeStyle: shoe, outfitColor: oc, bottomColor: bc, shoeColor: "#ffffff", hatType: "none" });
       const worshippers = [
-        { x: -5.2, z: -8.65, posture: "sit", cfg: { gender: "female", bodyType: "slim", hairStyle: "long_female", hairColor: "#1e293b", skinColor: "#ffedd5", eyeStyle: "smile", topStyle: "blouse_bow", bottomStyle: "maxi_skirt", shoeStyle: "sandals", outfitColor: "#38bdf8", bottomColor: "#1e3a8a", shoeColor: "#ffffff" } },
-        { x: -7.5, z: -7.8, posture: "kneel", cfg: { gender: "male", bodyType: "normal", hairStyle: "short_male", hairColor: "#0f172a", skinColor: "#fed7aa", eyeStyle: "squint", topStyle: "long_sleeve", bottomStyle: "cargo_pants", shoeStyle: "sneakers", outfitColor: "#f8fafc", bottomColor: "#1e293b", shoeColor: "#1e293b" } },
-        { x: 5.0, z: -8.65, posture: "sit", cfg: { gender: "female", bodyType: "normal", hairStyle: "short_female", hairColor: "#78350f", skinColor: "#fed7aa", eyeStyle: "smile", topStyle: "shirt", bottomStyle: "maxi_skirt", shoeStyle: "sandals", outfitColor: "#f43f5e", bottomColor: "#fef3c7", shoeColor: "#ffffff" } },
-        { x: -5.5, z: -1.4, posture: "kneel", cfg: { gender: "female", bodyType: "slim", hairStyle: "twintails_girl", hairColor: "#1e293b", skinColor: "#ffedd5", eyeStyle: "anime", topStyle: "blouse_bow", bottomStyle: "pleated_skirt", shoeStyle: "sneakers", outfitColor: "#ec4899", bottomColor: "#ffffff", shoeColor: "#f43f5e" } },
-        { x: 5.6, z: -2.25, posture: "sit", cfg: { gender: "male", bodyType: "normal", hairStyle: "part_55_male", hairColor: "#1e293b", skinColor: "#fed7aa", eyeStyle: "smile", topStyle: "polo_tee", bottomStyle: "cargo_pants", shoeStyle: "sneakers", outfitColor: "#0284c7", bottomColor: "#0f172a", shoeColor: "#ffffff" } },
-        { x: 4.1, z: -16.9, posture: "kneel", cfg: { gender: "female", bodyType: "slim", hairStyle: "long_female", hairColor: "#312e81", skinColor: "#ffedd5", eyeStyle: "squint", topStyle: "blouse_bow", bottomStyle: "maxi_skirt", shoeStyle: "sandals", outfitColor: "#fef3c7", bottomColor: "#1e3a8a", shoeColor: "#ffffff" } }
+        { x: -5.2, z: -8.65, posture: "sit", cfg: wCfg("female", "long_female", "#1e293b", "blouse_bow", "maxi_skirt", "sandals", "#38bdf8", "#1e3a8a") },
+        { x: -7.5, z: -7.8, posture: "kneel", cfg: wCfg("male", "short_male", "#0f172a", "long_sleeve", "cargo_pants", "sneakers", "#f8fafc", "#1e293b") },
+        { x: 5.0, z: -8.65, posture: "sit", cfg: wCfg("female", "short_female", "#78350f", "shirt", "maxi_skirt", "sandals", "#f43f5e", "#1e3a8a") },
+        { x: -5.5, z: -1.4, posture: "kneel", cfg: wCfg("female", "twintails_girl", "#1e293b", "blouse_bow", "pleated_skirt", "sneakers", "#ec4899", "#1e3a8a") },
+        { x: 5.6, z: -2.25, posture: "sit", cfg: wCfg("male", "part_55_male", "#1e293b", "polo_tee", "cargo_pants", "sneakers", "#0284c7", "#1e293b") },
+        { x: 4.1, z: -11.3, posture: "kneel", cfg: wCfg("female", "long_female", "#312e81", "blouse_bow", "maxi_skirt", "sandals", "#fef3c7", "#1e3a8a") },
+        { x: -6.0, z: 4.15, posture: "sit", cfg: wCfg("female", "shoulder_female", "#1e293b", "shirt", "maxi_skirt", "sandals", "#a78bfa", "#1e293b") },
+        { x: 7.0, z: 10.55, posture: "sit", cfg: wCfg("male", "short_male", "#1e293b", "polo_tee", "cargo_pants", "sneakers", "#16a34a", "#1e293b") },
+        { x: -4.4, z: 16.95, posture: "sit", cfg: wCfg("female", "long_female", "#78350f", "blouse_bow", "maxi_skirt", "sandals", "#fb7185", "#1e3a8a") },
+        { x: 5.3, z: 23.35, posture: "sit", cfg: wCfg("male", "part_55_male", "#475569", "long_sleeve", "cargo_pants", "sneakers", "#f8fafc", "#1e293b") },
+        { x: -7.1, z: 29.75, posture: "sit", cfg: wCfg("female", "short_female", "#1e293b", "shirt", "maxi_skirt", "sandals", "#fde68a", "#1e3a8a") },
+        { x: 6.2, z: 33.0, posture: "sit", cfg: wCfg("male", "short_male", "#0f172a", "polo_tee", "cargo_pants", "sneakers", "#0ea5e9", "#1e293b") }
       ];
       worshippers.forEach(w => {
         const wRig = buildChibiCharacter(w.cfg, { showName: false });
-        wRig.root.position.set(w.x, w.posture === "sit" ? 0.755 - SIT_BUTT : (w.z < -16.3 ? 0.45 : 0.035), w.z);
+        wRig.root.position.set(w.x, w.posture === "sit" ? 0.755 - SIT_BUTT : 0.035, w.z);
         wRig.root.rotation.y = Math.PI;
         cathedralInteriorGroup.add(wRig.root);
         cathedralCongregationRigs.push({ rig: wRig, mode: w.posture });
       });
 
-      const warmLight1 = new THREE.PointLight("#fbbf24", 2.1, 38);
-      warmLight1.position.set(0, 8.5, -16);
-      const warmLight2 = new THREE.PointLight("#fde68a", 1.4, 34);
-      warmLight2.position.set(0, 9, 4);
-      const warmLight3 = new THREE.PointLight("#fcd9a0", 1.0, 30);
-      warmLight3.position.set(0, 9, 17);
-      cathedralInteriorGroup.add(warmLight1, warmLight2, warmLight3);
+      // ---------- ánh sáng ấm dọc lòng nhà thờ ----------
+      [[-20, 10, 3.0, 55], [-2, 11, 2.3, 52], [16, 11, 2.1, 52], [34, 11, 1.9, 52], [50, 10, 1.6, 42]].forEach(([lz, ly, li, ld], i) => {
+        const wl = new THREE.PointLight(i % 2 ? "#ffbf5e" : "#ffa94d", li, ld); wl.position.set(0, ly, lz); cathedralInteriorGroup.add(wl); cathLights.push(wl);
+      });
+      window.__cathQuality = () => { const lv = QUALITY.level; cathLights.forEach((l, i) => { l.visible = lv === "high" || (lv === "medium" ? i !== 1 && i !== 3 : (i === 0 || i === 2 || i === 4)); }); };
+      window.__cathQuality();
     }
 
     function createApronTexture() {
@@ -7047,6 +7365,7 @@
       });
       christmasLights.forEach(cl => { cl.visible = p.treeLights; });
       if (window.__stageQuality) window.__stageQuality();
+      if (window.__cathQuality) window.__cathQuality();
     }
     function applyQuality() {
       const p = QUALITY.p;
@@ -8389,6 +8708,7 @@
       if (inside) { if (lobbyLed) lobbyLed.draw(t); playerRig.root.position.set(0, 0.02, 7); playerRig.root.rotation.y = Math.PI; sound.playBell(); }
       else { playerRig.root.position.set(t.exit.x, 0.02, t.exit.z); playerRig.root.rotation.y = t.exit.rot; }
       showToast(gameState.lang === "en" ? (inside ? `Welcome to ${t.name}` : "Back outside") : (inside ? `Chào mừng đến sảnh ${t.name}` : "Đã ra ngoài khuôn viên"), "🏢");
+      buzz([40, 60, 40]);   // hai nhịp nhẹ khi vào / ra sảnh Bitexco
       updateHud();
     }
 
@@ -8396,6 +8716,7 @@
       __adl = true;
       const en = gameState.lang === "en", t = BTX_TOWERS[gameState.curTower];
       sound.playBell();
+      buzz([35, 45, 35, 45, 90]); // rung nhẹ khi vào thang máy
       gameState.seat = null; gameState.posture = "stand";
       if (up) {
         gameState.inBitexco = false; gameState.onRoof = true;
@@ -8415,16 +8736,30 @@
       updateHud();
     }
 
+    // ánh sáng chung: ngoài trời trắng tự nhiên, trong nhà thờ vàng ấm như ánh nến và đèn chùm
+    function applyWorldLighting() {
+      const night = gameState.isNight;
+      if (gameState.inCathedral) {
+        hemiLight.color.set("#ffd9a0"); hemiLight.groundColor.set("#7a5228"); hemiLight.intensity = night ? 0.6 : 0.7;
+        dirLight.color.set("#ffb15e"); dirLight.intensity = night ? 0.3 : 0.5;
+        if (renderer) renderer.toneMappingExposure = 1.12;
+      } else {
+        hemiLight.color.set("#ffffff"); hemiLight.groundColor.set("#64748b"); hemiLight.intensity = night ? 0.55 : 0.88;
+        dirLight.color.set("#fffbeb"); dirLight.intensity = night ? 0.45 : 1.25;
+        if (renderer) renderer.toneMappingExposure = 1.05;
+      }
+    }
     function enterCathedral(inside) {
       __adl = true;
       gameState.inCathedral = inside;
+      applyWorldLighting();
       gameState.posture = "stand";
       gameState.ridingBike = false;
       gameState.ridingSkateboard = false;
       outdoorGroup.visible = !inside;
       cathedralInteriorGroup.visible = inside;
       if (inside) {
-        playerRig.root.position.set(0, 0.02, 18);
+        playerRig.root.position.set(0, 0.02, CATH_DZ - 6.6);
         playerRig.root.rotation.y = Math.PI;
         sound.playBell();
         sound.startTrack("amazing_grace");
@@ -8435,6 +8770,7 @@
         sound.stopTrack(true);
         showToast(gameState.lang === "en" ? "Stepped out to the Plaza" : "Đã ra ngoài quảng trường", "🌤️");
       }
+      buzz(inside ? [25, 90, 25] : [40, 60, 40]);   // vào nhà thờ rung dịu hơn, ra ngoài hai nhịp nhẹ
       updateHud();
     }
 
@@ -8869,7 +9205,37 @@
       reel_pro: { zone: 0.38, speed: 0.82, window: 8.5, hyacinth: 0.04, trash: 0.04, rare: 0.12 }
     };
     const FISH_COST = 2; // năng lượng mỗi lần thả câu
-    function buzz(pattern) { try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (_) {} }
+    // Rung: Android dùng navigator.vibrate. iPhone/iPad (iOS 17.4+) không có lệnh này nên dùng công tắc ẩn
+    // <input type="checkbox" switch>: mỗi lần bật/tắt, iOS phát một nhịp rung nhẹ. iOS thường chỉ cho rung khi vừa có cú chạm của người chơi.
+    const iosHaptic = { label: null, timers: [] };
+    function iosTick() {
+      try {
+        if (!iosHaptic.label) {
+          const lab = document.createElement("label");
+          lab.setAttribute("aria-hidden", "true");
+          lab.style.cssText = "position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0.01;overflow:hidden;pointer-events:none;";
+          const inp = document.createElement("input");
+          inp.type = "checkbox"; inp.setAttribute("switch", ""); inp.tabIndex = -1;
+          lab.appendChild(inp); document.body.appendChild(lab);
+          iosHaptic.label = lab;
+        }
+        iosHaptic.label.click();
+      } catch (_) {}
+    }
+    function buzz(pattern) {
+      try {
+        if (navigator.vibrate) { navigator.vibrate(pattern); return; }
+        if (!(navigator.maxTouchPoints > 0)) return;      // máy tính: không rung
+        iosHaptic.timers.forEach(clearTimeout); iosHaptic.timers = [];
+        if (!pattern) return;
+        const seq = Array.isArray(pattern) ? pattern : [pattern];
+        let at = 0;
+        seq.forEach((ms, i) => {
+          if (i % 2 === 0) { if (at === 0) iosTick(); else iosHaptic.timers.push(setTimeout(iosTick, at)); }  // mỗi đoạn "rung" = một nhịp
+          at += ms;
+        });
+      } catch (_) {}
+    }
     const fishing = { rodId: "bamboo", atLake: false, lake: null, castX: 0, castZ: 0, bobX: 0, bobZ: 0, junk: null, creature: null, approach: 0 };
     window.getMyFishingNet = () => ({
       fs: (gameState.fishingState === "waiting" || gameState.fishingState === "biting") ? gameState.fishingState : "",
@@ -9094,6 +9460,7 @@
         const caught = gameState.hookedFishObj, c = fishing.creature;
         if (Math.abs(fishingBarPos - 0.5) <= fishingZoneHalf && caught) {
           gameState.fishBag.push(caught);
+          buzz(caught.value > 50 ? [90, 50, 90, 50, 220] : [70, 45, 70, 45, 140]); // rung khi câu được cá (cá hiếm rung mạnh hơn)
           if (c) { c.mesh.visible = false; c.respawnCooldown = FISH_HARD[caught.id] >= 0.5 ? 60 : 12; }
           resetFishing();
           sound.playCoin();
@@ -9225,14 +9592,11 @@
       if (gameState.isNight) {
         scene.background = new THREE.Color("#0f172a");
         scene.fog = new THREE.FogExp2("#1e1b4b", 0.0014);
-        hemiLight.intensity = 0.55;
-        dirLight.intensity = 0.45;
       } else {
         scene.background = new THREE.Color("#87ceeb");
         scene.fog = new THREE.FogExp2("#bae6fd", 0.0014);
-        hemiLight.intensity = 0.88;
-        dirLight.intensity = 1.25;
       }
+      applyWorldLighting();
       bitexcoGlassMaterials.forEach(mat => {
         if (gameState.isNight) {
           mat.emissive.set("#ffffff");
@@ -9679,6 +10043,7 @@
       }
 
       gameState.started = true;
+      buzz([60]);   // một nhịp rung ngắn khi vào game
       document.getElementById("creator-screen").classList.add("hidden");
       document.getElementById("hud").classList.remove("hidden");
       setQuestHidden(false, true); setTopMenuHidden(false, true); // bắt đầu đếm 15 giây
@@ -9914,11 +10279,12 @@
     }
     function renderWorldFrame() {
       cutawayRoom(bitexcoLobbyGroup, gameState.inBitexco, { x: 11.2, zMin: -11.0, zMax: 11.0, y: 7.6 });
-      cutawayRoom(cathedralInteriorGroup, gameState.inCathedral, { x: 15.4, zMin: -22.4, zMax: 23.8, y: 16.8 });
+      cutawayRoom(cathedralInteriorGroup, gameState.inCathedral, { x: CATH_HALF_W - 1.1, zMin: -29.4, zMax: CATH_DZ - 0.8, y: 12.4 });
       if (!renderer) return;
       if (QUALITY.p.shadows && __frame % QUALITY.p.shadowEvery === 0) renderer.shadowMap.needsUpdate = true;
       renderer.render(scene, camera);
       if (!(gameState.inBitexco || gameState.inCathedral || gameState.onRoof)) return;
+      if (gameState.inCathedral && (gameState.posture === "sit" || gameState.posture === "kneel")) return;   // đang ngồi ghế: để lưng ghế che nhân vật như thật, không vẽ chồng
 
       // lượt vẽ thứ hai: xóa chiều sâu rồi vẽ riêng nhân vật của mình, nên cột, ghế, vách không che được
       if (!overlayLightsReady) { scene.traverse(o => { if (o.isLight) o.layers.enable(1); }); overlayLightsReady = true; }
@@ -10033,8 +10399,8 @@
             nextX = THREE.MathUtils.clamp(nextX, -10.6, 10.6);
             nextZ = THREE.MathUtils.clamp(nextZ, -10.6, 10.6);
           } else if (gameState.inCathedral) {
-            nextX = THREE.MathUtils.clamp(nextX, -14.5, 14.5);
-            nextZ = THREE.MathUtils.clamp(nextZ, -15.2, 23.5);
+            nextX = THREE.MathUtils.clamp(nextX, -(CATH_HALF_W - 2), CATH_HALF_W - 2);
+            nextZ = THREE.MathUtils.clamp(nextZ, Math.abs(nextX) > 15.6 ? -26.0 : -15.2, CATH_DZ - 1.1);
             cathedralPropColliders.forEach(cc => {
               const ddx = nextX - cc.x, ddz = nextZ - cc.z, dd = Math.hypot(ddx, ddz), need = cc.r + 0.4;
               if (dd < need) { const k = (need - dd) / (dd || 0.001); nextX += ddx * k + (dd ? 0 : need); nextZ += ddz * k; }
@@ -10439,8 +10805,8 @@
           const fishingBusy = gameState.fishingState === "waiting" || gameState.fishingState === "biting";
           let go = null, free = true;
           if (gameState.inCathedral) {
-            if (ap.z > 22.0) go = () => enterCathedral(false);
-            if (ap.z > 20.4) free = false;
+            if (ap.z > CATH_DZ - 2.6 && Math.abs(ap.x) < 5) go = () => enterCathedral(false);
+            if (ap.z > CATH_DZ - 4.2 && Math.abs(ap.x) < 5) free = false;
           } else if (gameState.inBitexco) {
             if (ap.z > 9.6) go = () => enterBitexcoLobby(false);
             else if (ap.z < -9.6) go = () => bitexcoElevator(true);
@@ -10506,9 +10872,12 @@
           interactBtn.textContent = gameState.lang === "en" ? "🎣 YANK ROD (GREEN ZONE)!" : "🎣 GIẬT CẦN (VÙNG XANH)!";
           interactBtn.onclick = handleFishingAction;
         } else if (gameState.inCathedral) {
-          interactBtn.classList.remove("hidden");
-          interactBtn.textContent = gameState.lang === "en" ? "🚪 Exit Cathedral" : "🚪 Ra Khỏi Nhà Thờ";
-          interactBtn.onclick = () => enterCathedral(false);
+          const cp = playerRig.root.position;
+          if (cp.z > CATH_DZ - 8 && Math.abs(cp.x) < 6.5) {   // chỉ hiện khi đã đến gần cửa chính
+            interactBtn.classList.remove("hidden");
+            interactBtn.textContent = gameState.lang === "en" ? "🚪 Exit Cathedral" : "🚪 Ra Khỏi Nhà Thờ";
+            interactBtn.onclick = () => enterCathedral(false);
+          } else { interactBtn.classList.add("hidden"); interactBtn.onclick = null; }
         } else if (gameState.inBitexco || gameState.onRoof) {
           const pp = playerRig.root.position;
           const TW = BTX_TOWERS[gameState.curTower];
