@@ -69,6 +69,35 @@ function snapshot() {
   for (const [id, p] of players) out[id] = fullView(id, p);
   return out;
 }
+// ================== VẬT PHẨM BỎ RA ĐẤT (Túi Đồ) ==================
+// Máy chủ giữ danh sách vật phẩm đang nằm trên đất để: (1) người mới vào thấy ngay, (2) chỉ MỘT người nhặt được mỗi món.
+const WORLD_ITEM_TYPES = new Set(["bike", "skate", "rod", "food", "pet", "fish"]);
+const WORLD_ITEM_MAX = 120;
+const WORLD_ITEM_TTL_MS = 15 * 60 * 1000;
+const ITEM_REACH = 9;                         // khoảng cách tối đa (mét) từ người chơi tới vật phẩm khi bỏ / nhặt (dư để bù trễ mạng)
+const ITEM_ID_RE = /^wi_[a-z0-9]{3,24}$/;
+const ITEM_KEY_RE = /^[A-Za-z0-9_\-]{1,32}$/;
+const worldItems = new Map();                 // id -> { id, type, key, n, x, z, from, t }
+
+function cleanItem(d) {
+  if (!d || typeof d !== "object") return null;
+  if (typeof d.id !== "string" || !ITEM_ID_RE.test(d.id)) return null;
+  if (typeof d.type !== "string" || !WORLD_ITEM_TYPES.has(d.type)) return null;
+  if (typeof d.key !== "string" || !ITEM_KEY_RE.test(d.key)) return null;
+  const x = clampNum(d.x, -600, 600), z = clampNum(d.z, -600, 600);
+  if (x === null || z === null) return null;
+  const n = Math.round(clampNum(d.n, 1, 200) || 1);
+  const from = typeof d.from === "string" ? d.from.replace(/[\u0000-\u001f<>]/g, "").slice(0, 24) : "";
+  return { id: d.id, type: d.type, key: d.key, n, x: r2(x), z: r2(z), from };
+}
+const itemView = (it) => ({ id: it.id, type: it.type, key: it.key, n: it.n, x: it.x, z: it.z, from: it.from });
+function itemsList() { return Array.from(worldItems.values()).map(itemView); }
+function dropOldestItem() {
+  const oldest = worldItems.keys().next().value; // Map giữ thứ tự thêm vào
+  if (oldest !== undefined) { worldItems.delete(oldest); io.emit("world_item_take", { id: oldest }); }
+}
+const nearItem = (p, it) => p && Math.hypot(p.x - it.x, p.z - it.z) <= ITEM_REACH;
+
 function removePlayer(id) {
   if (players.delete(id)) io.emit("player_left", id);
 }
@@ -77,6 +106,7 @@ io.on("connection", (socket) => {
   // Người mới nhận ngay danh sách đang online. Chưa tạo nhân vật cho tới khi họ thật sự vào thế giới
   // (trước đây vừa kết nối là hiện "bóng ma" ở điểm xuất phát dù đang ở màn hình tạo nhân vật).
   socket.emit("state", snapshot());
+  socket.emit("world_items", itemsList());
 
   socket.on("player_update", (data) => {
     try {
@@ -136,6 +166,7 @@ io.on("connection", (socket) => {
 
       p.dirty = true;
       if ((isNew || cfgChanged) && p.cfg) socket.broadcast.emit("player_joined", fullView(socket.id, p));
+      if (isNew) socket.emit("world_items", itemsList()); // vừa vào thế giới: gửi lại danh sách vật phẩm trên đất
     } catch (err) {
       console.error("player_update lỗi:", err && err.message);
     }
@@ -155,6 +186,42 @@ io.on("connection", (socket) => {
       socket.broadcast.emit("chat_message", { senderId: socket.id, clientInstanceId: p.instanceId, sender, text });
     } catch (err) {
       console.error("chat_message lỗi:", err && err.message);
+    }
+  });
+
+  // Bỏ vật phẩm ra đất: lưu lại và báo cho mọi người khác
+  socket.on("world_item_drop", (payload) => {
+    try {
+      const p = players.get(socket.id);
+      if (!p || p.room !== "out") return;               // chỉ bỏ đồ ngoài trời, khi đã vào thế giới
+      const now = Date.now();
+      if (now - (p.lastDrop || 0) < 250) return;        // chống spam
+      p.lastDrop = now;
+      const it = cleanItem(payload);
+      if (!it || worldItems.has(it.id) || !nearItem(p, it)) return;
+      while (worldItems.size >= WORLD_ITEM_MAX) dropOldestItem();
+      worldItems.set(it.id, Object.assign({ t: now }, it));
+      socket.broadcast.emit("world_item_drop", itemView(it));
+    } catch (err) {
+      console.error("world_item_drop lỗi:", err && err.message);
+    }
+  });
+
+  // Nhặt vật phẩm: máy chủ quyết định ai nhặt trước (ack.ok = true cho đúng một người)
+  socket.on("world_item_take", (payload, ack) => {
+    const reply = (ok) => { if (typeof ack === "function") { try { ack({ ok }); } catch (_) {} } };
+    try {
+      const p = players.get(socket.id);
+      if (!p || !payload || typeof payload.id !== "string") return reply(false);
+      const it = worldItems.get(payload.id);
+      if (!it) return reply(false);                     // đã có người nhặt / hết hạn
+      if (!nearItem(p, it)) return reply(false);        // phải đứng gần mới nhặt được
+      worldItems.delete(payload.id);
+      socket.broadcast.emit("world_item_take", { id: payload.id });
+      reply(true);
+    } catch (err) {
+      console.error("world_item_take lỗi:", err && err.message);
+      reply(false);
     }
   });
 
@@ -181,6 +248,14 @@ setInterval(() => {
 setInterval(() => {
   if (players.size) io.emit("state", snapshot());
 }, SNAPSHOT_MS);
+
+// Vật phẩm nằm trên đất quá 15 phút thì biến mất
+setInterval(() => {
+  const now = Date.now();
+  for (const [id, it] of worldItems) {
+    if (now - it.t > WORLD_ITEM_TTL_MS) { worldItems.delete(id); io.emit("world_item_take", { id }); }
+  }
+}, 30000);
 
 process.on("uncaughtException", (err) => console.error("uncaughtException:", err));
 process.on("unhandledRejection", (err) => console.error("unhandledRejection:", err));

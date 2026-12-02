@@ -117,6 +117,37 @@
     body.q-low .lg-btn, body.q-low #btn-toggle-top-menu, body.q-low #joystick-zone, body.q-low #chat-panel-box, body.q-low #community-panel, body.q-low #joystick-knob { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15,23,42,0.28); }
     body.q-med #chat-panel-box, body.q-med #community-panel { -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); }
 
+    /* ===== Túi đồ: liquid glass ===== */
+    .bag-wrap { padding: 10px; border-radius: 22px; background: radial-gradient(120% 80% at 0% 0%, #c7d2fe 0%, transparent 55%), radial-gradient(100% 80% at 100% 100%, #fbcfe8 0%, transparent 55%), linear-gradient(160deg, #e0f2fe, #ede9fe); }
+    .bag-chip { flex: 1; text-align: center; padding: 6px 4px; border-radius: 14px; font-size: 12px; font-weight: 900; color: #1e293b; background: linear-gradient(135deg, rgba(255,255,255,0.8), rgba(255,255,255,0.4)); border: 1px solid rgba(255,255,255,0.9); box-shadow: inset 0 1px 1px #fff, 0 3px 10px rgba(79,70,229,0.12); }
+    .bag-sec { font-size: 11px; font-weight: 900; letter-spacing: 0.05em; text-transform: uppercase; color: #475569; margin: 12px 4px 6px; }
+    .bag-card { padding: 10px; border-radius: 18px; background: linear-gradient(135deg, rgba(255,255,255,0.78), rgba(255,255,255,0.38)); border: 1px solid rgba(255,255,255,0.9);
+      -webkit-backdrop-filter: blur(12px) saturate(170%); backdrop-filter: blur(12px) saturate(170%); box-shadow: 0 6px 16px rgba(79,70,229,0.13), inset 0 1px 1px #fff; }
+    .bag-ic { width: 48px; height: 48px; flex: none; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 27px; background: linear-gradient(135deg, rgba(255,255,255,0.95), rgba(255,255,255,0.35)); box-shadow: inset 0 1px 2px #fff, 0 4px 10px rgba(15,23,42,0.14); }
+    .bag-n { flex: none; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #fff; background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: inset 0 1px 1px rgba(255,255,255,0.6); }
+    .bag-btn { --c: 100,116,139; flex: 1; padding: 8px 6px; border-radius: 13px; font-size: 12px; font-weight: 900; color: #1e293b; cursor: pointer; border: 1px solid rgba(255,255,255,0.85);
+      background: linear-gradient(135deg, rgba(255,255,255,0.7), rgba(255,255,255,0.2)), rgba(var(--c), 0.22); box-shadow: inset 0 1px 1px rgba(255,255,255,0.95), 0 3px 8px rgba(15,23,42,0.12); transition: transform 0.12s ease; }
+    .bag-btn:active { transform: scale(0.95); }
+    .bag-btn:disabled { opacity: 0.45; cursor: default; }
+    .bag-btn.use { --c: 16,185,129; color: #065f46; }
+    .bag-btn.drop { --c: 99,102,241; color: #3730a3; }
+    .bag-btn.del { --c: 244,63,94; color: #9f1239; }
+    .bag-btn.ask { --c: 244,63,94; color: #fff; background: linear-gradient(135deg, rgba(255,255,255,0.35), rgba(255,255,255,0.05)), rgba(225,29,72,0.9); }
+    .bag-empty { text-align: center; padding: 26px 10px; font-size: 13px; font-weight: 800; color: #64748b; line-height: 2; }
+    .bag-hint { margin: 12px 4px 2px; font-size: 10.5px; font-weight: 700; color: #64748b; line-height: 1.5; }
+    /* nút Nhặt đồ dưới đất */
+    #btn-pickup { position: fixed; left: 50%; bottom: 130px; transform: translateX(-50%); z-index: 26; display: none; align-items: center; gap: 8px; padding: 11px 20px; border-radius: 999px; color: #fff; font-weight: 900; font-size: 14px; isolation: isolate; overflow: hidden; cursor: pointer;
+      text-shadow: 0 1px 3px rgba(15,23,42,0.55); border: 1px solid rgba(255,255,255,0.65); -webkit-tap-highlight-color: transparent;
+      background: linear-gradient(135deg, rgba(255,255,255,0.40), rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.22)), rgba(16,185,129,0.50);
+      -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+      box-shadow: 0 10px 24px rgba(15,23,42,0.30), inset 0 1px 1px rgba(255,255,255,0.95), inset 0 -3px 8px rgba(255,255,255,0.20); }
+    #btn-pickup.show { display: flex; animation: pk-pop 0.22s ease; }
+    #btn-pickup::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; background: radial-gradient(110% 90% at 25% 0%, rgba(255,255,255,0.55), rgba(255,255,255,0) 60%); }
+    #btn-pickup .pk-ic { font-size: 22px; line-height: 1; }
+    @keyframes pk-pop { from { transform: translateX(-50%) scale(0.85); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
+    body.is-touch #btn-pickup { bottom: 300px; }
+    body.q-low #btn-pickup, body.q-low .bag-card, body.q-low .bag-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
     /* ===== menu chức năng (góc phải trên): danh sách dọc gọn, liquid glass, không đè lên Nhiệm vụ / Chat ở cột trái ===== */
     #hud-top-menu-items { width: 138px; padding: 4px; gap: 3px; border-radius: 16px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain;
       background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05)), rgba(15,23,42,0.34);
@@ -574,7 +605,7 @@
         sitBtn: "Ngồi",
         standBtn: "Đứng",
         lieBtn: "Nằm",
-        tiredSlowWarn: "Năng lượng yếu, nhân vật đi chậm lại! Hãy bấm Ngồi/Nằm để nghỉ (hồi tối đa 80%) hoặc mua đồ ăn/nước uống ở quán để hồi phục.",
+        tiredSlowWarn: "Năng lượng yếu, nhân vật đi chậm lại! Hãy bấm Ngồi/Nằm để nghỉ (hồi tối đa 80%) hoặc dùng đồ ăn/nước uống trong 🎒 Túi Đồ (mua ở quán) để hồi phục.",
         energyLabel: "Năng Lượng",
         tiredWarn: "Mệt rồi! Hãy đến quán ăn hoặc quán cà phê để mua đồ ăn/nước uống nạp năng lượng!",
         hideBtn: "▾ Ẩn",
@@ -642,7 +673,7 @@
         sitBtn: "Sit",
         standBtn: "Stand",
         lieBtn: "Lie",
-        tiredSlowWarn: "Low energy, your character is slowing down! Tap Sit/Lie to rest (restores up to 80%) or buy food/drinks at a stall to recover.",
+        tiredSlowWarn: "Low energy, your character is slowing down! Tap Sit/Lie to rest (restores up to 80%) or use food/drinks from your 🎒 Bag (bought at stalls) to recover.",
         energyLabel: "Energy",
         tiredWarn: "Tired! Go to a food stall or café to buy snacks/drinks and restore energy!",
         hideBtn: "▾ Hide",
@@ -890,6 +921,7 @@
       ownedPets: [],
       activePetId: null,
       fishBag: [],
+      foodBag: [],
       trashCollected: 0,
       litCandlesCount: 6,
       rosaryMysteryIdx: 0,
@@ -1252,6 +1284,7 @@
     </div>
 
 
+    <button id="btn-pickup" type="button" aria-label="Nhặt"></button>
     <div id="action-dock" class="absolute bottom-16 right-3 flex flex-col items-end gap-2 pointer-events-auto">
       <button id="btn-interact" type="button" class="hidden pt-btn px-4 py-2.5 rounded-2xl bg-amber-400 text-slate-950 font-black text-xs sm:text-sm border-2 border-white shadow-xl">
         ✨ Tương Tác
@@ -2865,7 +2898,9 @@
     const worldColliders = [];
 
     function registerBoxCollider(cx, cz, halfW, halfD) {
-      worldColliders.push({ type: "box", cx, cz, halfW, halfD });
+      const c = { type: "box", cx, cz, halfW, halfD };
+      worldColliders.push(c);
+      return c;
     }
 
     function registerCircleCollider(cx, cz, radius) {
@@ -5322,6 +5357,7 @@
 
         outdoorGroup.add(treeGroup);
         registerCircleCollider(x, z, 1.35 * scale);
+        pineSpots.push({ x, z, r: 2.2 * scale });
       };
 
       addChristmasTree(-12, -32, 1.15);
@@ -5382,6 +5418,8 @@
     }
 
     const parkSeatingSpots = [];
+    const pineSpots = [];     // cây thông Noel: {x, z, r} (r = bán kính tán lá)
+    const benchRecords = [];  // mọi ghế đá công viên, để dời ra xa cây thông
 
     // ===== MẶT NỀN ĐI ĐƯỢC • CHỖ NGỒI • THỜI GIAN CHỜ NHẬN THƯỞNG =====
     const walkSurfaces = []; // mặt phẳng cao hơn nền chính: chân, bánh xe, ván luôn nằm phía trên
@@ -5621,14 +5659,14 @@
       });
 
       outdoorGroup.add(bench);
-      registerBoxCollider(x, z, Math.abs(Math.cos(rotY)) * 1.05 + Math.abs(Math.sin(rotY)) * 0.34, Math.abs(Math.sin(rotY)) * 1.05 + Math.abs(Math.cos(rotY)) * 0.34);
+      const benchCol = registerBoxCollider(x, z, Math.abs(Math.cos(rotY)) * 1.05 + Math.abs(Math.sin(rotY)) * 0.34, Math.abs(Math.sin(rotY)) * 1.05 + Math.abs(Math.cos(rotY)) * 0.34);
 
       const seatX = x + Math.sin(rotY) * 0.04;
       const seatZ = z + Math.cos(rotY) * 0.04;
       const spot = { x, z, seatX, seatZ, top: 0.51, faceRotY: rotY, viLabel, enLabel };
-      [-0.55, 0, 0.55].forEach(o => addSeat(seatX + Math.cos(rotY) * o, seatZ - Math.sin(rotY) * o, 0.51, rotY));
+      const benchSeats = [-0.55, 0, 0.55].map(o => addSeat(seatX + Math.cos(rotY) * o, seatZ - Math.sin(rotY) * o, 0.51, rotY));
       parkSeatingSpots.push(spot);
-      interactiveZones.push({
+      const benchZone = {
         id: `bench_${x}_${z}`,
         x,
         z,
@@ -5636,7 +5674,49 @@
         labelVi: "🪑 Ngồi Nghỉ & Trò Chuyện",
         labelEn: "🪑 Sit, Rest & Chat",
         action: () => sitAtSeatingSpot(spot)
+      };
+      interactiveZones.push(benchZone);
+      benchRecords.push({ x, z, rotY, bench, col: benchCol, seats: benchSeats, spot, zone: benchZone });
+    }
+
+    // Dời các ghế đá đang chèn vào cây thông ra chỗ trống gần nhất (giữ nguyên hướng ghế)
+    function relocateBenchesFromPines() {
+      const BENCH_R = 1.15, MARGIN = 0.35;
+      const clearOfPines = (x, z) => !pineSpots.some(p => Math.hypot(x - p.x, z - p.z) < p.r + BENCH_R + MARGIN);
+      const blocked = (x, z, self) => {
+        for (const o of benchRecords) if (o !== self && Math.hypot(x - o.x, z - o.z) < 2.4) return true;
+        for (const c of worldColliders) {
+          if (c === self.col) continue;
+          if (c.type === "circle") { if (Math.hypot(x - c.cx, z - c.cz) < c.radius + 1.0) return true; }
+          else if (Math.abs(x - c.cx) < c.halfW + 1.05 && Math.abs(z - c.cz) < c.halfD + 1.05) return true;
+        }
+        return false;
+      };
+      const moveBench = (rec, nx, nz) => {
+        const dx = nx - rec.x, dz = nz - rec.z;
+        rec.bench.position.x = nx; rec.bench.position.z = nz;
+        rec.col.cx = nx; rec.col.cz = nz;
+        rec.seats.forEach(s => { s.x += dx; s.z += dz; });
+        rec.spot.x = nx; rec.spot.z = nz; rec.spot.seatX += dx; rec.spot.seatZ += dz;
+        rec.zone.x = nx; rec.zone.z = nz;
+        rec.x = nx; rec.z = nz;
+      };
+      let moved = 0;
+      benchRecords.forEach(rec => {
+        if (clearOfPines(rec.x, rec.z)) return;
+        let best = null, bestScore = Infinity;
+        for (let rho = 0.3; rho <= 11; rho += 0.3) {
+          for (let k = 0; k < 24; k++) {
+            const a = k * Math.PI / 12, nx = rec.x + Math.cos(a) * rho, nz = rec.z + Math.sin(a) * rho;
+            if (!clearOfPines(nx, nz)) continue;
+            const score = rho + (blocked(nx, nz, rec) ? 4 : 0);
+            if (score < bestScore) { bestScore = score; best = [nx, nz]; }
+          }
+          if (best && rho > bestScore) break;
+        }
+        if (best) { moveBench(rec, +best[0].toFixed(2), +best[1].toFixed(2)); moved++; }
       });
+      return moved;
     }
 
     function addStoneTableSet(cx, cz, idx = 1, viPlace = "Công Viên 30/4", enPlace = "30/4 Park") {
@@ -6963,6 +7043,7 @@
         for (let i = 0; i < 15; i++) { const k = i / 15, a = i * 2.4, r = (1.95 - k * 1.55) * sc; addBulb(x + Math.cos(a) * r, (1.3 + k * 4.4) * sc, z + Math.sin(a) * r, i); }
         giftBoxes.push([x + 1.5 * sc, 0.3, z + 0.6 * sc, rnd() * 3, 0.6, 0.6, 0.6], [x - 1.2 * sc, 0.25, z - 1.2 * sc, rnd() * 3, 0.5, 0.5, 0.5]);
         registerCircleCollider(x, z, 0.9 * sc);
+        pineSpots.push({ x, z, r: 2.1 * sc });
       };
       xmasPts.forEach(([x, z]) => addXmasTree(x, z, 1.05));
       // trang trí Giáng sinh quanh Bưu điện & Bitexco
@@ -7496,6 +7577,7 @@
       buildChristmasDecorations();
       buildEastBoulevardAndStage();
       buildParksBenchesAndStoneTables();
+      relocateBenchesFromPines();
       buildCathedralInterior();
       addBrickAprons();
       vendorRigs.forEach(v => { const p = v.root.position; p.y = raiseToSurfaces(p.x, p.z, -0.04); });
@@ -8453,6 +8535,7 @@
       gameState.guideOpen = false;
       modalTitle.textContent = title;
       modalBody.innerHTML = htmlContent;
+      modalBody.dataset.bag = "";
       modalOverlay.classList.remove("hidden");
       sound.playPop();
     }
@@ -8504,6 +8587,7 @@
             L("<b>Xe đạp</b> và <b>ván trượt</b> cần mua: mỗi món 150 Xu (bấm nút 🚲 / 🛹 trên menu để mua).", "<b>Bicycle</b> and <b>skateboard</b> must be bought: 150 Xu each (tap the 🚲 / 🛹 button in the menu)."),
             L("<b>Lần chuỗi Mân Côi</b>: +5 Xu mỗi kinh, đọc hết 1 Sự thưởng thêm +50 Xu.", "<b>Pray the Rosary</b>: +5 Xu per prayer, plus a +50 Xu bonus for each completed decade."),
             L("<b>Tập thể dục</b> ở Công viên 30/4: +5 Xu (cách nhau 5 giây) • <b>Dạo cầu Hồ Con Rùa</b>: +10 Xu • <b>Tham quan Thủ Đức</b>: +15 Xu (mỗi nơi cách nhau 60 giây).", "<b>Work out</b> at 30/4 Park: +5 Xu (every 5 seconds) • <b>Walk the Turtle Lake skywalk</b>: +10 Xu • <b>Visit Thu Duc City</b>: +15 Xu (each once every 60 seconds)."),
+            L("<b>🎒 Túi Đồ</b> chứa mọi thứ bạn mua (xe, ván trượt, cần câu, đồ ăn uống, thú cưng): bấm <b>Dùng</b>, <b>🤲 Bỏ ra</b> (nhân vật khác lại gần bấm <b>Nhặt</b> hoặc phím <b>G</b> để lấy) hoặc <b>🗑 Xoá</b>.", "<b>🎒 Bag</b> holds everything you buy (bike, skateboard, rods, food and drinks, pets): tap <b>Use</b>, <b>🤲 Drop</b> (another character nearby taps <b>Pick up</b> or presses <b>G</b>) or <b>🗑 Delete</b>."),
             L("<b>Câu cá rồi bán</b> trong <b>🎒 Túi Đồ</b>. Cá càng hiếm bán càng được nhiều Xu.", "<b>Catch fish and sell them</b> in <b>🎒 Bag</b>. Rarer fish are worth more Xu."),
             L("Dùng Xu để mua <b>cà phê, đồ ăn vặt</b> (12–22 Xu), <b>thú cưng</b> và <b>cần câu</b> tại các quán trên phố đi bộ.", "Spend Xu on <b>coffee and snacks</b> (12–22 Xu), <b>pets</b>, and <b>fishing rods</b> at the shops on the walking street.")
           ])}
@@ -9212,14 +9296,8 @@
 
     window.openFoodCafeModal = function (brandName = "") {
       const isEn = gameState.lang === "en";
-      const items = [
-        { vi: "☕ Cà phê sữa đá Sài Gòn (Uống 1 phút)", en: "☕ Saigon Iced Milk Coffee (1 min)", price: 16, energy: 30, kind: "drink", itemType: "coffee" },
-        { vi: "🍵 Trà Sen Vàng / Trà Đào (Uống 1 phút)", en: "🍵 Golden Lotus / Peach Tea (1 min)", price: 20, energy: 38, kind: "drink", itemType: "tea" },
-        { vi: "🧋 Trà sữa trân châu (Uống 1 phút)", en: "🧋 Bubble Milk Tea (1 min)", price: 18, energy: 35, kind: "drink", itemType: "milktea" },
-        { vi: "🥤 Nước ngọt Coke (Uống 1 phút)", en: "🥤 Ice-Cold Coke (1 min)", price: 12, energy: 20, kind: "drink", itemType: "coke" },
-        { vi: "🍢 Cá viên chiên (Ăn 30 giây)", en: "🍢 Fried Fish Balls (30s)", price: 14, energy: 25, kind: "food", itemType: "skewer" },
-        { vi: "🥖 Bánh mì Sài Gòn (Ăn 30 giây)", en: "🥖 Saigon Banh Mi (30s)", price: 22, energy: 45, kind: "food", itemType: "banhmi" }
-      ];
+      window._foodShopBrand = brandName;
+      const items = STREET_ITEMS;
       const headerTitle = brandName
         ? (isEn ? `☕ ${brandName} (Restore Energy)` : `☕ ${brandName} (Nạp Năng Lượng)`)
         : (isEn ? "🍢 Saigon Street Food & Drinks (Restore Energy)" : "🍢 Ẩm Thực & Đồ Uống Sài Gòn (Nạp Năng Lượng)");
@@ -9229,14 +9307,15 @@
             <span>⚡ ${isEn ? "Current Energy" : "Năng Lượng Hiện Tại"}: ${Math.round(gameState.energy)}%</span>
             <span>🪙 ${gameState.xu} Xu</span>
           </div>
-          ${heldConsumable ? `<div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900">⏳ ${isEn ? `Finish your current item first (${Math.ceil(heldConsumable.remaining)}s left).` : `Dùng xong món đang cầm mới mua tiếp được (còn ${Math.ceil(heldConsumable.remaining)} giây).`}</div>` : ""}
+          <div class="text-[11px] font-bold text-slate-500 px-1">🎒 ${isEn ? "Purchases go into your Bag. Open 🎒 Bag to eat or drink." : "Đồ mua sẽ cất vào 🎒 Túi Đồ. Mở Túi Đồ để ăn/uống."}</div>
+          ${false ? `<div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900">⏳ ${isEn ? `Finish your current item first (${Math.ceil(heldConsumable.remaining)}s left).` : `Dùng xong món đang cầm mới mua tiếp được (còn ${Math.ceil(heldConsumable.remaining)} giây).`}</div>` : ""}
           ${items.map(it => `
             <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200">
               <div>
                 <div class="font-extrabold text-xs text-slate-800">${isEn ? it.en : it.vi}</div>
                 <div class="text-[11px] font-bold text-emerald-600">+${it.energy}% ⚡ ${isEn ? "Energy" : "Năng Lượng"}</div>
               </div>
-              <button type="button" ${gameState.xu < it.price || heldConsumable ? "disabled" : ""} onclick="buyStreetSnack(${it.price}, ${it.energy}, '${escapeHtml(isEn ? it.en : it.vi)}', '${it.kind}', '${it.itemType}')" class="pt-btn px-3 py-1.5 rounded-xl text-xs font-black ${gameState.xu < it.price || heldConsumable ? "bg-slate-300 text-slate-500" : "bg-orange-500 text-white"}">
+              <button type="button" ${gameState.xu < it.price ? "disabled" : ""} onclick="buyStreetSnack(${it.price}, ${it.energy}, '${escapeHtml(isEn ? it.en : it.vi)}', '${it.kind}', '${it.itemType}')" class="pt-btn px-3 py-1.5 rounded-xl text-xs font-black ${gameState.xu < it.price ? "bg-slate-300 text-slate-500" : "bg-orange-500 text-white"}">
                 ${it.price} Xu
               </button>
             </div>
@@ -9246,34 +9325,33 @@
     };
 
     window.buyStreetSnack = function (price, energyGain, label, kind = "food", itemType = "skewer") {
-      if (heldConsumable) {
-        showToast(gameState.lang === "en" ? `Finish what you're holding first (${Math.ceil(heldConsumable.remaining)}s left).` : `Dùng xong món đang cầm đã nhé (còn ${Math.ceil(heldConsumable.remaining)} giây).`, "⏳");
-        return;
-      }
       if (gameState.xu < price) return;
       gameState.xu -= price;
-      gameState.energy = Math.min(100, gameState.energy + energyGain);
+      addFood(itemType, 1);
       gameState.quests[2].done = true;
-
-      const durationSec = kind === "drink" ? 60 : 30;
-      heldConsumable = { kind, itemType, remaining: durationSec, label };
-      attachHeldItemVisual(itemType);
-
       updateHud();
-      closeModal();
       sound.playCoin();
-      showToast(
-        gameState.lang === "en"
-          ? `Holding ${label} for ${durationSec}s! (+${energyGain}% Energy)`
-          : `Đang cầm ${label} thưởng thức trong ${durationSec}s! (+${energyGain}% Năng lượng)`,
-        kind === "drink" ? "🥤" : "🍢"
-      );
+      showToast(gameState.lang === "en"
+        ? `Bought ${label}. It's in your 🎒 Bag, open the Bag to use it!`
+        : `Đã mua ${label}, cất vào 🎒 Túi Đồ. Mở Túi Đồ để dùng nhé!`, "🎒");
+      openFoodCafeModal(window._foodShopBrand || "");
     };
 
-    window.openPetShopModal = function () {
+    // hai tiệm thú cưng trên phố đi bộ Nguyễn Huệ (cùng toạ độ với vùng tương tác của tiệm)
+    const PET_SHOP_SPOTS = [[-27, 23.9], [33, 23.9]], PET_SHOP_REACH = 6.5;
+    function nearPetShop() {
+      if (gameState.inCathedral || gameState.inBitexco || gameState.onRoof) return false;
+      const p = playerRig.root.position;
+      return PET_SHOP_SPOTS.some(([x, z]) => Math.hypot(p.x - x, p.z - z) <= PET_SHOP_REACH);
+    }
+    window.openPetShopModal = function (browseOnly = false) {
       const isEn = gameState.lang === "en";
+      browseOnly = browseOnly === true; // zone gọi không tham số => đang đứng ở tiệm
       openModal(isEn ? "🐾 Saigon Pet Shop" : "🐾 Cửa Hàng Thú Cưng Sài Gòn", `
         <div class="space-y-2.5">
+          ${browseOnly ? `<div class="p-2.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-black text-amber-900">📍 ${isEn
+            ? "You can only adopt pets inside a Pet Shop. Walk to a 🐾 Pet Shop on Nguyen Hue Walking Street (see the 🗺️ Map)."
+            : "Phải đến Tiệm Thú Cưng mới nhận nuôi được. Hãy đi tới 🐾 tiệm thú cưng ở Phố Đi Bộ Nguyễn Huệ (xem 🗺️ Bản Đồ)."}</div>` : ""}
           <p class="text-xs text-slate-600 font-semibold">
             ${isEn
               ? `Adopt a cute pet to walk by your side! Balance: ${gameState.xu} Xu`
@@ -9292,6 +9370,8 @@
                   ? `<button type="button" onclick="toggleActivePet('${pet.id}')" class="pt-btn px-3 py-1.5 rounded-xl text-xs font-black ${active ? "bg-emerald-600 text-white" : "bg-sky-600 text-white"}">
                       ${active ? (isEn ? "Walking" : "Đang Dắt") : (isEn ? "Walk Pet" : "Dắt Dạo")}
                     </button>`
+                  : browseOnly
+                  ? `<button type="button" disabled class="pt-btn px-3 py-1.5 rounded-xl text-xs font-black bg-slate-300 text-slate-500">📍 ${pet.price} Xu</button>`
                   : `<button type="button" ${gameState.xu < pet.price ? "disabled" : ""} onclick="adoptPet('${pet.id}')" class="pt-btn px-3 py-1.5 rounded-xl text-xs font-black ${gameState.xu < pet.price ? "bg-slate-300 text-slate-500" : "bg-pink-600 text-white"}">
                       ${pet.price} Xu
                     </button>`}
@@ -9305,6 +9385,11 @@
     window.adoptPet = function (petId) {
       const pet = PET_CATALOG.find(p => p.id === petId);
       if (!pet || gameState.xu < pet.price || gameState.ownedPets.includes(petId)) return;
+      if (!nearPetShop()) { // chỉ mua được khi đang đứng ở tiệm
+        showToast(gameState.lang === "en" ? "Go to a Pet Shop to adopt a pet." : "Hãy đến Tiệm Thú Cưng để mua pet nhé.", "📍");
+        openPetShopModal(true);
+        return;
+      }
       gameState.xu -= pet.price;
       gameState.ownedPets.push(petId);
       gameState.activePetId = petId;
@@ -9312,7 +9397,7 @@
       syncPlayerPetMesh();
       updateHud();
       sound.playCoin();
-      openPetShopModal();
+      openPetShopModal(!nearPetShop());
       showToast(gameState.lang === "en" ? `Adopted ${pet.enName}!` : `Đã nhận nuôi ${pet.viName}!`, "🐾");
     };
 
@@ -9320,10 +9405,10 @@
       gameState.activePetId = gameState.activePetId === petId ? null : petId;
       syncPlayerPetMesh();
       sound.playPop();
-      openPetShopModal();
+      openPetShopModal(!nearPetShop());
     };
 
-    document.getElementById("btn-hud-pet").onclick = openPetShopModal;
+    document.getElementById("btn-hud-pet").onclick = () => openPetShopModal(!nearPetShop());
 
     window.openShopAndCardsModal = function () {
       const isEn = gameState.lang === "en";
@@ -9745,26 +9830,367 @@
 
     document.getElementById("btn-yank-rod").onclick = handleFishingAction;
 
-    document.getElementById("btn-hud-bag").onclick = () => {
-      const isEn = gameState.lang === "en";
-      const totalFishValue = gameState.fishBag.reduce((s, f) => s + f.value, 0);
-      openModal(isEn ? "🎒 Bag & Fish Market" : "🎒 Túi Đồ & Thu Mua Cá", `
-        <div class="space-y-3">
-          <div class="p-3 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between">
-            <div>
-              <div class="font-black text-xs text-slate-900">🐟 ${isEn ? "Caught Fish" : "Cá Đã Câu"}: ${gameState.fishBag.length}</div>
-              <div class="text-[11px] text-slate-600">${gameState.fishBag.map(f => `${f.emoji}${isEn ? f.enName : f.viName}(${f.value})`).join(", ") || (isEn ? "Empty" : "Chưa có cá")}</div>
-            </div>
-            <button type="button" ${totalFishValue <= 0 ? "disabled" : ""} onclick="sellAllFish()" class="pt-btn px-3 py-1.5 rounded-xl text-xs font-black ${totalFishValue <= 0 ? "bg-slate-300 text-slate-500" : "bg-emerald-600 text-white"}">
-              ${isEn ? `Sell (+${totalFishValue} Xu)` : `Bán Hết (+${totalFishValue} Xu)`}
-            </button>
-          </div>
-          <div class="text-xs font-bold text-slate-600">
-            ${isEn ? `Remaining rod casts: ${getTotalRemainingRodUses()}` : `Tổng lượt dùng cần câu còn lại: ${getTotalRemainingRodUses()}`}
-          </div>
-        </div>
-      `);
+    // =====================================================================
+    // ===== TÚI ĐỒ MỚI: chứa vật phẩm đã mua, bỏ ra đất cho người khác nhặt, hoặc xoá =====
+    // =====================================================================
+    const STREET_ITEMS = [
+      { vi: "☕ Cà phê sữa đá Sài Gòn (Uống 1 phút)", en: "☕ Saigon Iced Milk Coffee (1 min)", price: 16, energy: 30, kind: "drink", itemType: "coffee" },
+      { vi: "🍵 Trà Sen Vàng / Trà Đào (Uống 1 phút)", en: "🍵 Golden Lotus / Peach Tea (1 min)", price: 20, energy: 38, kind: "drink", itemType: "tea" },
+      { vi: "🧋 Trà sữa trân châu (Uống 1 phút)", en: "🧋 Bubble Milk Tea (1 min)", price: 18, energy: 35, kind: "drink", itemType: "milktea" },
+      { vi: "🥤 Nước ngọt Coke (Uống 1 phút)", en: "🥤 Ice-Cold Coke (1 min)", price: 12, energy: 20, kind: "drink", itemType: "coke" },
+      { vi: "🍢 Cá viên chiên (Ăn 30 giây)", en: "🍢 Fried Fish Balls (30s)", price: 14, energy: 25, kind: "food", itemType: "skewer" },
+      { vi: "🥖 Bánh mì Sài Gòn (Ăn 30 giây)", en: "🥖 Saigon Banh Mi (30s)", price: 22, energy: 45, kind: "food", itemType: "banhmi" }
+    ];
+    const bagTx = (vi, en) => gameState.lang === "en" ? en : vi;
+    const foodMeta = t => STREET_ITEMS.find(x => x.itemType === t);
+    const stripEmoji = s => String(s).replace(/^\S+\s*/, "");
+    const firstTok = s => (String(s).match(/^\S+/) || ["🎁"])[0];
+    const foodCount = t => { const e = gameState.foodBag.find(x => x.itemType === t); return e ? e.n : 0; };
+    function addFood(t, n = 1) { const e = gameState.foodBag.find(x => x.itemType === t); if (e) e.n += n; else gameState.foodBag.push({ itemType: t, n }); }
+    function takeFood(t, n = 1) {
+      const e = gameState.foodBag.find(x => x.itemType === t);
+      if (!e || e.n < n) return false;
+      e.n -= n; if (e.n <= 0) gameState.foodBag = gameState.foodBag.filter(x => x !== e);
+      return true;
+    }
+    const fishCount = id => gameState.fishBag.filter(f => f.id === id).length;
+
+    // mô tả một vật phẩm (dùng cho túi đồ, vật phẩm rơi trên đất, thông báo)
+    function itemInfo(type, key, n) {
+      const en = gameState.lang === "en";
+      if (type === "bike") return { icon: "🚲", name: en ? "Bicycle" : "Xe đạp", detail: en ? "Ride faster around Saigon" : "Đi nhanh hơn khắp Sài Gòn", color: "#10b981" };
+      if (type === "skate") return { icon: "🛹", name: en ? "Skateboard" : "Ván trượt", detail: en ? "Glide down the streets" : "Lướt trên các con phố", color: "#f43f5e" };
+      if (type === "rod") {
+        const r = FISHING_RODS.find(x => x.id === key);
+        return { icon: "🎣", name: r ? (en ? r.enName : r.viName) : key, detail: `${n || 0} ${en ? "casts left" : "lượt câu còn lại"}`, color: "#0ea5e9" };
+      }
+      if (type === "food") {
+        const m = foodMeta(key), s = m ? (en ? m.en : m.vi) : String(key);
+        return { icon: firstTok(s), name: stripEmoji(s).replace(/\s*\([^)]*\)\s*$/, ""), detail: m ? `+${m.energy}% ⚡ · ${m.kind === "drink" ? (en ? "drink" : "đồ uống") : (en ? "food" : "đồ ăn")}` : "", color: "#f59e0b" };
+      }
+      if (type === "pet") {
+        const p = PET_CATALOG.find(x => x.id === key), s = p ? (en ? p.enName : p.viName) : String(key);
+        return { icon: firstTok(s), name: stripEmoji(s), detail: en ? "Pet" : "Thú cưng", color: "#ec4899" };
+      }
+      const f = FISH_SPECIES.find(x => x.id === key);
+      return { icon: f ? f.emoji : "🐟", name: f ? (en ? f.enName : f.viName) : String(key), detail: f ? `${f.value} Xu` : "", color: "#38bdf8" };
+    }
+
+    // lấy 1 đơn vị (cần câu: cả cây) ra khỏi túi. Trả về số lượng đã lấy, 0 nếu không được
+    function bagRemove(type, key) {
+      const idle = gameState.fishingState === "idle";
+      if (type === "bike") {
+        if (!gameState.ownsBike) return 0;
+        if (gameState.ridingBike) { gameState.ridingBike = false; gameState.posture = "stand"; bikeRig.bike.position.copy(playerRig.root.position); }
+        gameState.ownsBike = false; return 1;
+      }
+      if (type === "skate") {
+        if (!gameState.ownsSkate) return 0;
+        if (gameState.ridingSkateboard) { gameState.ridingSkateboard = false; gameState.posture = "stand"; skateRig.skate.position.copy(playerRig.root.position); }
+        gameState.ownsSkate = false; return 1;
+      }
+      if (type === "rod") {
+        const uses = gameState.rods[key] || 0;
+        if (uses <= 0) return 0;
+        if (!idle) { showToast(bagTx("Đang câu cá, hãy thu cần trước nhé.", "You're fishing, reel in first."), "🎣"); return 0; }
+        gameState.rods[key] = 0;
+        if (gameState.equippedRodId === key) { const other = Object.keys(gameState.rods).find(k => gameState.rods[k] > 0); if (other) gameState.equippedRodId = other; }
+        return uses;
+      }
+      if (type === "food") return takeFood(key, 1) ? 1 : 0;
+      if (type === "pet") {
+        if (!gameState.ownedPets.includes(key)) return 0;
+        gameState.ownedPets = gameState.ownedPets.filter(id => id !== key);
+        if (gameState.activePetId === key) { gameState.activePetId = null; syncPlayerPetMesh(); }
+        return 1;
+      }
+      if (type === "fish") {
+        const i = gameState.fishBag.findIndex(f => f.id === key);
+        if (i < 0) return 0;
+        gameState.fishBag.splice(i, 1); return 1;
+      }
+      return 0;
+    }
+    // bỏ một vật phẩm vào túi. Trả về chuỗi lý do nếu không nhặt được, "" nếu thành công
+    function bagGive(type, key, n) {
+      if (type === "bike") { if (gameState.ownsBike) return bagTx("Bạn đã có xe đạp rồi.", "You already own a bicycle."); gameState.ownsBike = true; return ""; }
+      if (type === "skate") { if (gameState.ownsSkate) return bagTx("Bạn đã có ván trượt rồi.", "You already own a skateboard."); gameState.ownsSkate = true; return ""; }
+      if (type === "rod") {
+        if (!FISHING_RODS.some(r => r.id === key)) return bagTx("Vật phẩm không hợp lệ.", "Invalid item.");
+        const had = getTotalRemainingRodUses();
+        gameState.rods[key] = (gameState.rods[key] || 0) + n;
+        if (had <= 0) gameState.equippedRodId = key;
+        return "";
+      }
+      if (type === "food") { if (!foodMeta(key)) return bagTx("Vật phẩm không hợp lệ.", "Invalid item."); addFood(key, n); return ""; }
+      if (type === "pet") {
+        if (!PET_CATALOG.some(p => p.id === key)) return bagTx("Vật phẩm không hợp lệ.", "Invalid item.");
+        if (gameState.ownedPets.includes(key)) return bagTx("Bạn đã có thú cưng này rồi.", "You already have this pet.");
+        gameState.ownedPets.push(key); return "";
+      }
+      if (type === "fish") { const f = FISH_SPECIES.find(x => x.id === key); if (!f) return bagTx("Vật phẩm không hợp lệ.", "Invalid item."); for (let i = 0; i < n; i++) gameState.fishBag.push(f); return ""; }
+      return bagTx("Vật phẩm không hợp lệ.", "Invalid item.");
+    }
+
+    // ---------- vật phẩm rơi trên đất ----------
+    const worldItems = new Map();
+    const WORLD_ITEM_TYPES = ["bike", "skate", "rod", "food", "pet", "fish"];
+    const WORLD_ITEM_MAX = 40, WORLD_ITEM_LIFE_MS = 15 * 60 * 1000;
+    let nearestWorldItemId = null;
+
+    function makeEmojiTexture(emoji) {
+      const c = document.createElement("canvas"); c.width = c.height = 128;
+      const x = c.getContext("2d");
+      x.font = "84px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif";
+      x.textAlign = "center"; x.textBaseline = "middle";
+      x.shadowColor = "rgba(0,0,0,0.35)"; x.shadowBlur = 8; x.shadowOffsetY = 4;
+      x.fillText(emoji, 64, 70);
+      const t = new THREE.CanvasTexture(c); return t;
+    }
+    function makeItemLabelTexture(text, sub) {
+      const c = document.createElement("canvas"); c.width = 384; c.height = 96;
+      const x = c.getContext("2d");
+      const rr = (px, py, w, h, r) => { x.beginPath(); x.moveTo(px + r, py); x.arcTo(px + w, py, px + w, py + h, r); x.arcTo(px + w, py + h, px, py + h, r); x.arcTo(px, py + h, px, py, r); x.arcTo(px, py, px + w, py, r); x.closePath(); };
+      rr(6, 6, 372, 84, 28); x.fillStyle = "rgba(15,23,42,0.55)"; x.fill();
+      x.strokeStyle = "rgba(255,255,255,0.75)"; x.lineWidth = 3; x.stroke();
+      x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#fff";
+      x.font = "bold 32px system-ui,sans-serif"; x.fillText(text.length > 22 ? text.slice(0, 21) + "…" : text, 192, sub ? 36 : 48);
+      if (sub) { x.font = "600 22px system-ui,sans-serif"; x.fillStyle = "rgba(255,255,255,0.85)"; x.fillText(sub.length > 30 ? sub.slice(0, 29) + "…" : sub, 192, 68); }
+      return new THREE.CanvasTexture(c);
+    }
+    function spawnWorldItem(it) {
+      if (!it || worldItems.has(it.id)) return;
+      while (worldItems.size >= WORLD_ITEM_MAX) removeWorldItem(worldItems.keys().next().value);
+      const info = itemInfo(it.type, it.key, it.n);
+      const y = getGroundHeightAt(it.x, it.z);
+      const g = new THREE.Group(); g.position.set(it.x, y, it.z);
+      const disc = new THREE.Mesh(new THREE.CircleGeometry(0.78, 32), new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.30, depthWrite: false }));
+      disc.rotation.x = -Math.PI / 2; disc.position.y = 0.03; g.add(disc);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.8, 40), new THREE.MeshBasicMaterial({ color: info.color, transparent: true, opacity: 0.95, side: THREE.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; g.add(ring);
+      const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeEmojiTexture(info.icon), transparent: true, depthWrite: false }));
+      spr.scale.set(1.0, 1.0, 1); spr.position.y = 0.9; g.add(spr);
+      const lab = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeItemLabelTexture(info.name, it.from ? bagTx("của ", "from ") + it.from : ""), transparent: true, depthWrite: false }));
+      lab.scale.set(1.9, 0.475, 1); lab.position.y = 1.75; g.add(lab);
+      outdoorGroup.add(g);
+      worldItems.set(it.id, { it, group: g, sprite: spr, ring, born: performance.now(), phase: Math.random() * 6 });
+    }
+    function removeWorldItem(id) {
+      const w = worldItems.get(id); if (!w) return;
+      outdoorGroup.remove(w.group);
+      w.group.traverse(o => { if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } if (o.geometry) o.geometry.dispose(); });
+      worldItems.delete(id);
+      if (nearestWorldItemId === id) nearestWorldItemId = null;
+    }
+    const myName = () => (gameState.charConfig && gameState.charConfig.name) || "Saigonese";
+    function dropItem(type, key) {
+      if (!gameState.started) return;
+      if (gameState.inCathedral || gameState.inBitexco || gameState.onRoof) { showToast(bagTx("Hãy ra ngoài trời để bỏ đồ nhé.", "Step outside to drop items."), "🎒"); return; }
+      const n = bagRemove(type, key); if (!n) return;
+      const p = playerRig.root.position, ry = playerRig.root.rotation.y;
+      const safe = resolveWorldCollisions(p.x + Math.sin(ry) * 1.6, p.z + Math.cos(ry) * 1.6, 0.5);
+      const it = { id: "wi_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36), type, key, n: type === "rod" ? n : 1, x: +safe.x.toFixed(2), z: +safe.z.toFixed(2), from: myName().slice(0, 24) };
+      spawnWorldItem(it);
+      try { if (window.broadcastWorldItem) window.broadcastWorldItem("world_item_drop", it); } catch (_) {}
+      const info = itemInfo(type, key, it.n);
+      sound.playPop(300, 0.12); updateHud();
+      showToast(bagTx(`Đã bỏ ${info.name} ra đất. Người chơi khác lại gần có thể nhặt!`, `Dropped ${info.name}. Other players nearby can pick it up!`), "🤲");
+      refreshBag();
+    }
+    function bagCheck(type, key) { // kiểm tra nhặt được không (không thay đổi túi)
+      const bad = bagTx("Vật phẩm không hợp lệ.", "Invalid item.");
+      if (type === "bike") return gameState.ownsBike ? bagTx("Bạn đã có xe đạp rồi.", "You already own a bicycle.") : "";
+      if (type === "skate") return gameState.ownsSkate ? bagTx("Bạn đã có ván trượt rồi.", "You already own a skateboard.") : "";
+      if (type === "rod") return FISHING_RODS.some(r => r.id === key) ? "" : bad;
+      if (type === "food") return foodMeta(key) ? "" : bad;
+      if (type === "pet") return !PET_CATALOG.some(p => p.id === key) ? bad : (gameState.ownedPets.includes(key) ? bagTx("Bạn đã có thú cưng này rồi.", "You already have this pet.") : "");
+      if (type === "fish") return FISH_SPECIES.some(f => f.id === key) ? "" : bad;
+      return bad;
+    }
+    function pickWorldItem(id) {
+      const w = worldItems.get(id); if (!w || w.picking) return;
+      const it = w.it, why = bagCheck(it.type, it.key);
+      if (why) { showToast(why, "🎒"); return; }
+      w.picking = true;
+      const finish = ok => { // máy chủ xác nhận ai nhặt trước (tránh hai người cùng nhặt một món)
+        w.picking = false;
+        if (!ok) { removeWorldItem(id); showToast(bagTx("Có người nhặt mất món này rồi!", "Someone already took it!"), "😅"); return; }
+        const why2 = bagGive(it.type, it.key, it.n);
+        removeWorldItem(id);
+        if (why2) { showToast(why2, "🎒"); return; }
+        const info = itemInfo(it.type, it.key, it.n);
+        updateHud(); sound.playCoin();
+        showToast(bagTx(`Đã nhặt ${info.name} vào 🎒 Túi Đồ!`, `Picked up ${info.name} into your 🎒 Bag!`), info.icon);
+        refreshBag();
+      };
+      if (typeof window.worldItemTakeRemote === "function") window.worldItemTakeRemote(id, finish); else finish(true);
+    }
+    window.onRemoteWorldItem = function (it) {
+      if (!it || typeof it !== "object") return;
+      const ok = typeof it.id === "string" && it.id.length < 40 && WORLD_ITEM_TYPES.includes(it.type) && typeof it.key === "string" && it.key.length < 40 &&
+        Number.isFinite(it.x) && Number.isFinite(it.z) && Math.abs(it.x) < 600 && Math.abs(it.z) < 600;
+      if (!ok) return;
+      spawnWorldItem({ id: it.id, type: it.type, key: it.key, n: Math.max(1, Math.min(200, Math.round(Number(it.n) || 1))), x: it.x, z: it.z, from: String(it.from || "").slice(0, 24) });
     };
+    window.onWorldItemsSync = function (list) { // danh sách đầy đủ từ máy chủ (khi vào game / kết nối lại)
+      if (!Array.isArray(list)) return;
+      const ids = new Set();
+      list.forEach(it => { if (it && typeof it.id === "string") { ids.add(it.id); window.onRemoteWorldItem(it); } });
+      const now = performance.now();
+      worldItems.forEach((w, id) => { if (!ids.has(id) && now - w.born > 6000) removeWorldItem(id); });
+    };
+    window.onRemoteWorldItemTaken = function (p) { if (p && typeof p.id === "string") removeWorldItem(p.id); };
+
+    // vòng lặp nhẹ riêng: nhún nhảy, nút "Nhặt", NPC nhặt đồ, hết hạn
+    let wiLastCheck = 0;
+    function worldItemsTick(ts) {
+      requestAnimationFrame(worldItemsTick);
+      if (!gameState.started || worldItems.size === 0 && !nearestWorldItemId) { const b0 = document.getElementById("btn-pickup"); if (b0 && b0.classList.contains("show")) b0.classList.remove("show"); return; }
+      const t = ts / 1000;
+      worldItems.forEach(w => { w.sprite.position.y = 0.9 + Math.sin(t * 2.2 + w.phase) * 0.1; w.ring.rotation.z = t * 0.9; });
+      if (ts - wiLastCheck < 250) return;
+      wiLastCheck = ts;
+      const now = performance.now(), btn = document.getElementById("btn-pickup");
+      const p = playerRig.root.position;
+      const outside = !gameState.inCathedral && !gameState.inBitexco && !gameState.onRoof;
+      let best = null, bestD = 2.5;
+      worldItems.forEach((w, id) => {
+        if (now - w.born > WORLD_ITEM_LIFE_MS) { removeWorldItem(id); return; }
+        const gp = w.group.position;
+        if (outside) { const d = Math.hypot(gp.x - p.x, gp.z - p.z); if (d < bestD && Math.abs(gp.y - p.y) < 2.4) { bestD = d; best = id; } }
+      });
+      nearestWorldItemId = best;
+      if (btn) {
+        if (best && worldItems.get(best)) {
+          const w = worldItems.get(best), info = itemInfo(w.it.type, w.it.key, w.it.n);
+          btn.innerHTML = `<span class="pk-ic">${info.icon}</span><span>${bagTx("Nhặt", "Pick up")} ${info.name}</span>`;
+          btn.classList.add("show");
+        } else btn.classList.remove("show");
+      }
+    }
+    requestAnimationFrame(worldItemsTick);
+    (function () {
+      const btn = document.getElementById("btn-pickup");
+      if (btn) btn.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (nearestWorldItemId) pickWorldItem(nearestWorldItemId); });
+      window.addEventListener("keydown", e => {
+        const tg = e.target && e.target.tagName;
+        if (tg === "INPUT" || tg === "TEXTAREA" || e.repeat) return;
+        if ((e.key === "g" || e.key === "G") && nearestWorldItemId && gameState.started) pickWorldItem(nearestWorldItemId);
+      });
+    })();
+
+    // ---------- giao diện túi đồ (liquid glass) ----------
+    let bagDelAsk = null, bagDelTimer = null;
+    function refreshBag() { if (!modalOverlay.classList.contains("hidden") && modalBody.dataset.bag === "1") renderBag(false); }
+    function renderBag(open) {
+      const en = gameState.lang === "en";
+      const idle = gameState.fishingState === "idle";
+      const btn = (cls, label, act, type, key, dis) => `<button type="button" class="bag-btn ${cls}" ${dis ? "disabled" : ""} onclick="bagAct('${act}','${type}','${key}')">${label}</button>`;
+      const delBtn = (type, key, one) => {
+        const id = type + ":" + key, ask = bagDelAsk === id;
+        return btn(ask ? "ask" : "del", ask ? bagTx("Chắc chắn xoá?", "Sure? Delete") : `🗑 ${one ? bagTx("Xoá 1", "Delete 1") : bagTx("Xoá", "Delete")}`, "del", type, key);
+      };
+      const card = (type, key, n, qty, btns) => {
+        const i = itemInfo(type, key, n);
+        return `<div class="bag-card"><div class="flex items-center gap-2.5"><div class="bag-ic">${i.icon}</div>
+          <div class="min-w-0 flex-1"><div class="font-black text-[13px] text-slate-900 leading-tight">${i.name}</div><div class="text-[11px] font-bold text-slate-500 leading-snug">${i.detail}</div></div>
+          ${qty > 1 ? `<div class="bag-n">×${qty}</div>` : ""}</div><div class="flex gap-1.5 mt-2">${btns}</div></div>`;
+      };
+      const sec = (title, inner) => inner ? `<div class="bag-sec">${title}</div><div class="space-y-2">${inner}</div>` : "";
+      let total = 0;
+
+      let veh = "";
+      if (gameState.ownsBike) { total++; veh += card("bike", "bike", 1, 1, btn("use", gameState.ridingBike ? bagTx("🧍 Xuống xe", "🧍 Get off") : bagTx("🚲 Cưỡi", "🚲 Ride"), "use", "bike", "bike") + btn("drop", bagTx("🤲 Bỏ ra", "🤲 Drop"), "drop", "bike", "bike") + delBtn("bike", "bike")); }
+      if (gameState.ownsSkate) { total++; veh += card("skate", "skate", 1, 1, btn("use", gameState.ridingSkateboard ? bagTx("🧍 Xuống ván", "🧍 Get off") : bagTx("🛹 Trượt", "🛹 Ride"), "use", "skate", "skate") + btn("drop", bagTx("🤲 Bỏ ra", "🤲 Drop"), "drop", "skate", "skate") + delBtn("skate", "skate")); }
+
+      let rods = "";
+      FISHING_RODS.forEach(r => {
+        const u = gameState.rods[r.id] || 0; if (u <= 0) return; total++;
+        const eq = gameState.equippedRodId === r.id;
+        rods += card("rod", r.id, u, 1, btn("use", eq ? bagTx("✓ Đang dùng", "✓ Equipped") : bagTx("🎣 Trang bị", "🎣 Equip"), "use", "rod", r.id, eq) + btn("drop", bagTx("🤲 Bỏ ra", "🤲 Drop"), "drop", "rod", r.id, !idle) + delBtn("rod", r.id, false).replace("class=\"bag-btn", !idle ? "disabled class=\"bag-btn" : "class=\"bag-btn"));
+      });
+
+      let food = "";
+      gameState.foodBag.forEach(e => {
+        total += e.n;
+        food += card("food", e.itemType, 0, e.n, btn("use", bagTx("😋 Dùng", "😋 Use"), "use", "food", e.itemType) + btn("drop", bagTx("🤲 Bỏ ra 1", "🤲 Drop 1"), "drop", "food", e.itemType) + delBtn("food", e.itemType, true));
+      });
+
+      let pets = "";
+      gameState.ownedPets.forEach(id => {
+        total++;
+        const act = gameState.activePetId === id;
+        pets += card("pet", id, 1, 1, btn("use", act ? bagTx("🏠 Cất thú cưng", "🏠 Put away") : bagTx("🐾 Dắt dạo", "🐾 Walk"), "use", "pet", id) + btn("drop", bagTx("🤲 Bỏ ra", "🤲 Drop"), "drop", "pet", id) + delBtn("pet", id));
+      });
+
+      let fish = "", fishTotal = 0;
+      FISH_SPECIES.forEach(f => {
+        const c = fishCount(f.id); if (!c) return; total += c; fishTotal += c * f.value;
+        fish += card("fish", f.id, 1, c, btn("use", bagTx(`🪙 Bán (+${f.value * c})`, `🪙 Sell (+${f.value * c})`), "use", "fish", f.id) + btn("drop", bagTx("🤲 Bỏ ra 1", "🤲 Drop 1"), "drop", "fish", f.id) + delBtn("fish", f.id, true));
+      });
+      const sellAll = fishTotal > 0 ? `<button type="button" class="bag-btn use" style="flex:none;padding:5px 10px" onclick="sellAllFish()">${bagTx(`Bán hết (+${fishTotal} Xu)`, `Sell all (+${fishTotal} Xu)`)}</button>` : "";
+
+      const html = `<div class="bag-wrap">
+        <div class="flex gap-1.5 mb-1">
+          <div class="bag-chip">🪙 ${gameState.xu} Xu</div><div class="bag-chip">⚡ ${Math.round(gameState.energy)}%</div><div class="bag-chip">🎒 ${total} ${bagTx("món", "items")}</div>
+        </div>
+        ${sec(bagTx("🚲 Phương tiện", "🚲 Vehicles"), veh)}
+        ${sec(bagTx("🎣 Cần câu", "🎣 Fishing rods"), rods)}
+        ${sec(bagTx("🍜 Đồ ăn & uống", "🍜 Food & drinks"), food)}
+        ${sec(bagTx("🐾 Thú cưng", "🐾 Pets"), pets)}
+        ${fish ? `<div class="bag-sec flex items-center justify-between"><span>${bagTx("🐟 Cá câu được", "🐟 Caught fish")}</span>${sellAll}</div><div class="space-y-2">${fish}</div>` : ""}
+        ${total === 0 ? `<div class="bag-empty">🎒<br>${bagTx("Túi đang trống. Ghé các cửa hàng để mua đồ nhé!", "Your bag is empty. Visit the shops to buy things!")}</div>` : ""}
+        <div class="bag-hint">${bagTx("🤲 Bỏ ra: vật phẩm rơi xuống đất cho nhân vật khác nhặt (nút Nhặt hiện khi đứng gần, hoặc phím G). 🗑 Xoá: mất vĩnh viễn.", "🤲 Drop: the item falls on the ground for other characters to pick up (the Pick up button appears when you're close, or press G). 🗑 Delete: gone for good.")}</div>
+      </div>`;
+      const title = bagTx("🎒 Túi Đồ", "🎒 Bag");
+      if (open || modalOverlay.classList.contains("hidden")) openModal(title, html);
+      else { modalTitle.textContent = title; modalBody.innerHTML = html; }
+      modalBody.dataset.bag = "1";
+    }
+    window.bagAct = function (act, type, key) {
+      const en = gameState.lang === "en";
+      if (act === "use") {
+        if (type === "bike" || type === "skate") { closeModal(); document.getElementById(type === "bike" ? "btn-hud-bike" : "btn-hud-skate").onclick(); return; }
+        if (type === "rod") { gameState.equippedRodId = key; sound.playPop(); showToast(bagTx("Đã trang bị cần câu.", "Rod equipped."), "🎣"); updateHud(); renderBag(false); return; }
+        if (type === "pet") { gameState.activePetId = gameState.activePetId === key ? null : key; syncPlayerPetMesh(); sound.playPop(); updateHud(); renderBag(false); return; }
+        if (type === "fish") {
+          const f = FISH_SPECIES.find(x => x.id === key), c = fishCount(key); if (!f || !c) return;
+          gameState.fishBag = gameState.fishBag.filter(x => x.id !== key);
+          gameState.xu += f.value * c; updateHud(); sound.playCoin();
+          showToast(bagTx(`Đã bán ${c} ${itemInfo("fish", key).name}, nhận +${f.value * c} Xu!`, `Sold ${c} ${itemInfo("fish", key).name} for +${f.value * c} Xu!`), "🪙");
+          renderBag(false); return;
+        }
+        if (type === "food") {
+          const m = foodMeta(key); if (!m) return;
+          if (heldConsumable) { showToast(bagTx(`Dùng xong món đang cầm đã nhé (còn ${Math.ceil(heldConsumable.remaining)} giây).`, `Finish what you're holding first (${Math.ceil(heldConsumable.remaining)}s left).`), "⏳"); return; }
+          if (!takeFood(key, 1)) return;
+          gameState.energy = Math.min(100, gameState.energy + m.energy);
+          const dur = m.kind === "drink" ? 60 : 30, label = en ? m.en : m.vi;
+          heldConsumable = { kind: m.kind, itemType: m.itemType, remaining: dur, label };
+          attachHeldItemVisual(m.itemType);
+          updateHud(); closeModal(); sound.playCoin();
+          showToast(bagTx(`Đang cầm ${label} thưởng thức trong ${dur}s! (+${m.energy}% Năng lượng)`, `Holding ${label} for ${dur}s! (+${m.energy}% Energy)`), m.kind === "drink" ? "🥤" : "🍢");
+          return;
+        }
+        return;
+      }
+      if (act === "drop") { dropItem(type, key); return; }
+      if (act === "del") {
+        const id = type + ":" + key;
+        if (bagDelAsk !== id) {
+          bagDelAsk = id; clearTimeout(bagDelTimer);
+          bagDelTimer = setTimeout(() => { bagDelAsk = null; refreshBag(); }, 3000);
+          renderBag(false); return;
+        }
+        bagDelAsk = null; clearTimeout(bagDelTimer);
+        const info = itemInfo(type, key, 1);
+        if (!bagRemove(type, key)) { renderBag(false); return; }
+        sound.playPop(220, 0.12); updateHud();
+        showToast(bagTx(`Đã xoá ${info.name}.`, `Deleted ${info.name}.`), "🗑");
+        renderBag(false);
+      }
+    };
+    document.getElementById("btn-hud-bag").onclick = () => { bagDelAsk = null; renderBag(true); };
 
     window.sellAllFish = function () {
       const total = gameState.fishBag.reduce((s, f) => s + f.value, 0);
@@ -9773,8 +10199,8 @@
       gameState.fishBag = [];
       updateHud();
       sound.playCoin();
-      closeModal();
       showToast(gameState.lang === "en" ? `Sold fish for +${total} Xu!` : `Đã bán hết cá, nhận +${total} Xu!`, "🪙");
+      renderBag(false);
     };
 
     document.getElementById("btn-hud-map").onclick = () => {
@@ -11258,6 +11684,8 @@
         window.syncMultiplayerFrame = function () {};
         window.notifyLeaveOnlineWorld = function () {};
         window.broadcastOverheadBubble = function () {};
+        window.broadcastWorldItem = function () {};
+        window.worldItemTakeRemote = function (id, cb) { cb(true); };
         return;
       }
 
@@ -11547,6 +11975,18 @@
         if (entry) applyBubble(entry, String(msg.text));
       });
 
+      // vật phẩm bỏ ra đất: phát cho người khác (cần máy chủ chuyển tiếp 2 sự kiện world_item_drop / world_item_take)
+      window.broadcastWorldItem = function (evt, payload) { try { socket.emit(evt, payload); } catch (_) {} };
+      window.worldItemTakeRemote = function (id, cb) { // xin máy chủ cho nhặt; máy chủ trả lời ai nhặt trước
+        if (!socket.connected) { cb(true); return; }
+        let done = false;
+        const t = setTimeout(() => { if (!done) { done = true; cb(true); } }, 2500); // máy chủ cũ không trả lời => cho nhặt như chơi một mình
+        socket.emit("world_item_take", { id }, (res) => { if (done) return; done = true; clearTimeout(t); cb(Boolean(res && res.ok)); });
+      };
+      socket.on("world_items", (list) => { try { if (window.onWorldItemsSync) window.onWorldItemsSync(list); } catch (_) {} });
+      socket.on("world_item_drop", (it) => { try { if (window.onRemoteWorldItem) window.onRemoteWorldItem(it); } catch (_) {} });
+      socket.on("world_item_take", (p) => { try { if (window.onRemoteWorldItemTaken) window.onRemoteWorldItemTaken(p); } catch (_) {} });
+
       const enterBtnEl = document.getElementById("btn-enter-world");
       if (enterBtnEl) enterBtnEl.addEventListener("click", () => setTimeout(() => emitMyPlayerState(true), 60));
 
@@ -11607,7 +12047,7 @@
         friends: g.friends.slice(), rods: Object.assign({}, g.rods), equippedRodId: g.equippedRodId,
         ownsBike: !!g.ownsBike, ownsSkate: !!g.ownsSkate,
         ownedPets: g.ownedPets.slice(), activePetId: g.activePetId,
-        fishBag: g.fishBag.map(f => f.id), trashCollected: g.trashCollected,
+        fishBag: g.fishBag.map(f => f.id), foodBag: g.foodBag.map(e => ({ itemType: e.itemType, n: e.n })), trashCollected: g.trashCollected,
         litCandlesCount: g.litCandlesCount, rosaryMysteryIdx: g.rosaryMysteryIdx, rosaryDecadeIdx: g.rosaryDecadeIdx,
         rosaryStepIdx: g.rosaryStepIdx, rosaryWaitRemaining: g.rosaryWaitRemaining, rosaryCompletedDecades: g.rosaryCompletedDecades,
         quests: g.quests.map(q => !!q.done), guideSeen: !!g.guideSeen,
@@ -11628,6 +12068,7 @@
       if (Array.isArray(d.ownedPets)) g.ownedPets = d.ownedPets.filter(id => PET_CATALOG.some(p => p.id === id));
       g.activePetId = (d.activePetId && g.ownedPets.includes(d.activePetId)) ? d.activePetId : null;
       if (Array.isArray(d.fishBag)) g.fishBag = d.fishBag.map(id => FISH_SPECIES.find(f => f.id === id)).filter(Boolean);
+      g.foodBag = Array.isArray(d.foodBag) ? d.foodBag.filter(e => e && STREET_ITEMS.some(s => s.itemType === e.itemType) && e.n > 0).map(e => ({ itemType: e.itemType, n: Math.min(99, Math.round(e.n)) })) : [];
       ["trashCollected", "litCandlesCount", "rosaryMysteryIdx", "rosaryDecadeIdx", "rosaryStepIdx", "rosaryWaitRemaining", "rosaryCompletedDecades"].forEach(k => { g[k] = num(d[k], g[k]); });
       if (Array.isArray(d.quests)) g.quests.forEach((q, i) => { q.done = !!d.quests[i]; });
       g.guideSeen = !!d.guideSeen || g.guideSeen;
