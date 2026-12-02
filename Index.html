@@ -114,22 +114,25 @@
       body.is-touch #action-dock { right: 30px; bottom: 328px; }
     }
 
-    body.q-low .lg-btn, body.q-low #hud-top-menu-items button, body.q-low #btn-toggle-top-menu, body.q-low #joystick-zone, body.q-low #chat-panel-box, body.q-low #community-panel, body.q-low #joystick-knob { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15,23,42,0.28); }
+    body.q-low .lg-btn, body.q-low #btn-toggle-top-menu, body.q-low #joystick-zone, body.q-low #chat-panel-box, body.q-low #community-panel, body.q-low #joystick-knob { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background-color: rgba(15,23,42,0.28); }
     body.q-med #chat-panel-box, body.q-med #community-panel { -webkit-backdrop-filter: blur(8px) saturate(160%); backdrop-filter: blur(8px) saturate(160%); }
 
-    /* ===== menu chức năng (góc phải trên): liquid glass, chữ & nút to hơn một chút ===== */
-    #hud-top-menu-items { gap: 8px; }
-    #hud-top-menu-items button, #btn-toggle-top-menu { --tint: 100,116,139; position: relative; isolation: isolate; overflow: hidden;
-      font-size: 12px !important; font-weight: 800 !important; line-height: 1.15 !important; padding: 8px 14px !important; border-radius: 14px !important;
-      color: #fff !important; text-shadow: 0 1px 2px rgba(15,23,42,0.55);
-      background: linear-gradient(135deg, rgba(255,255,255,0.36), rgba(255,255,255,0.06) 52%, rgba(255,255,255,0.20)), rgba(var(--tint), 0.46) !important;
-      -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
-      border: 1px solid rgba(255,255,255,0.60) !important;
-      box-shadow: 0 6px 18px rgba(15,23,42,0.26), inset 0 1px 1px rgba(255,255,255,0.90), inset 0 -2px 5px rgba(255,255,255,0.16), inset 0 0 14px rgba(255,255,255,0.10) !important; }
-    #hud-top-menu-items button::before, #btn-toggle-top-menu::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
-      background: radial-gradient(120% 90% at 18% 0%, rgba(255,255,255,0.52), rgba(255,255,255,0) 60%); }
-    #hud-top-menu-items button:active, #btn-toggle-top-menu:active { transform: scale(0.96) !important; }
-    #btn-toggle-top-menu { font-size: 11px !important; padding: 5px 12px !important; --tint: 15,23,42; }
+    /* ===== menu chức năng (góc phải trên): danh sách dọc gọn, liquid glass, không đè lên Nhiệm vụ / Chat ở cột trái ===== */
+    #hud-top-menu-items { width: 138px; padding: 4px; gap: 3px; border-radius: 16px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain;
+      background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05)), rgba(15,23,42,0.34);
+      border: 1px solid rgba(255,255,255,0.38); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
+      box-shadow: 0 6px 18px rgba(15,23,42,0.26), inset 0 1px 1px rgba(255,255,255,0.55); scrollbar-width: none; }
+    #hud-top-menu-items::-webkit-scrollbar { display: none; }
+    #hud-top-menu-items button { --tint: 100,116,139; position: relative; width: 100%; text-align: left;
+      font-size: 11px !important; font-weight: 800 !important; line-height: 1.15 !important; padding: 5px 9px !important; border-radius: 10px !important;
+      color: #fff !important; text-shadow: 0 1px 2px rgba(15,23,42,0.55); white-space: nowrap;
+      background: linear-gradient(135deg, rgba(255,255,255,0.28), rgba(255,255,255,0.04) 55%), rgba(var(--tint), 0.55) !important;
+      border: 1px solid rgba(255,255,255,0.45) !important; box-shadow: inset 0 1px 1px rgba(255,255,255,0.6) !important; }
+    #hud-top-menu-items button:active, #btn-toggle-top-menu:active { transform: scale(0.97) !important; }
+    body.q-low #hud-top-menu-items { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(15,23,42,0.6); }
+    #btn-toggle-top-menu { font-size: 10px !important; font-weight: 800 !important; padding: 4px 10px !important; border-radius: 10px !important; color: #fff !important;
+      background: rgba(15,23,42,0.55) !important; border: 1px solid rgba(255,255,255,0.4) !important; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    #btn-hud-feedback { --tint: 236,72,153; }
     #btn-hud-guide { --tint: 20,184,166; }
     #btn-hud-lang { --tint: 148,163,184; }
     #btn-hud-time { --tint: 245,158,11; }
@@ -144,12 +147,14 @@
 
     /* ===== iPad, máy tính bảng, laptop, MacBook: HUD to và rõ hơn ===== */
     @media (min-width: 768px) {
+      #hud-top-menu-items { width: 168px; }
+      #hud-top-menu-items button { font-size: 12.5px !important; padding: 6px 11px !important; }
+      #btn-toggle-top-menu { font-size: 11px !important; padding: 5px 12px !important; }
       #hud-left-col { width: 276px !important; gap: 8px !important; top: 14px !important; left: 14px !important; }
       #hud-left-col #toast { width: min(340px, calc(100vw - 28px)) !important; font-size: 13px !important; }
       #hud-quest-title { font-size: 13px !important; }
       #hud-quest-list { font-size: 12.5px !important; line-height: 1.35 !important; }
       #btn-toggle-quest-hide { font-size: 11px !important; padding: 4px 9px !important; }
-      #btn-toggle-top-menu { font-size: 12.5px !important; padding: 6px 14px !important; }
       #chat-panel-box { padding: 5px; border-radius: 24px; }
       #btn-community { width: 38px; height: 36px; font-size: 17px; }
       #chat-input { padding: 9px 13px; font-size: 14px; }
@@ -158,18 +163,17 @@
       #community-title { font-size: 12px !important; }
       #community-list { max-height: min(260px, 34vh); font-size: 13px !important; }
       #community-list .text-xs, #community-list .text-\[10px\] { font-size: 13px; }
-      #hud-top-menu-items button { font-size: 14px !important; padding: 10px 17px !important; border-radius: 16px !important; }
       #hud { }
     }
     @media (min-width: 1100px) {
+      #hud-top-menu-items { width: 184px; }
+      #hud-top-menu-items button { font-size: 13px !important; }
       #hud-left-col { width: 320px !important; }
       #hud-left-col #toast { width: min(380px, calc(100vw - 28px)) !important; font-size: 14px !important; }
       #hud-quest-title { font-size: 14px !important; }
       #hud-quest-list { font-size: 13.5px !important; }
       #chat-input { font-size: 14.5px; }
       #community-list { max-height: min(300px, 38vh); font-size: 14px !important; }
-      #hud-top-menu-items button { font-size: 15px !important; padding: 11px 19px !important; }
-      #btn-toggle-top-menu { font-size: 13.5px !important; padding: 7px 16px !important; }
     }
     .swatch-btn {
       width: 28px;
@@ -281,7 +285,7 @@
       });
       const total = Math.max(melLen, b);
       ev.sort((x, y) => x.b - y.b);
-      return (compiledSongs[id] = { bpm: s.bpm, events: ev, total });
+      return (compiledSongs[id] = { bpm: s.bpm, events: ev, total, style: s.style || "" });
     }
 
     class SoundEngine {
@@ -291,7 +295,7 @@
         this.musicPlaying = false;
         this.musicTimer = null;
         this.noteIdx = 0;
-        this.currentTrackId = "jingle_bells";
+        this.currentTrackId = "we_wish_xmas";
         this.tracks = SONGS;
       }
       ensureCtx() {
@@ -400,9 +404,15 @@
         } catch (_) {}
       }
       // ===== NHẠC ĐA ÂM: 3 giọng (giai điệu, hợp âm rải, bass) lập lịch chính xác bằng đồng hồ WebAudio =====
-      _voice(freq, t, dur, type, peak, attack, out) {
+      _voice(freq, t, dur, type, peak, attack, out, vib = false) {
         const c = this.ctx;
         const osc = c.createOscillator();
+        if (vib) { // rung nhẹ như giọng hát / đàn dây ở nốt dài
+          const lfo = c.createOscillator(), lg = c.createGain();
+          lfo.frequency.value = 5.2; lg.gain.value = freq * 0.007;
+          lfo.connect(lg); lg.connect(osc.frequency);
+          lfo.start(t + 0.18); lfo.stop(t + dur + 0.2);
+        }
         const g = c.createGain();
         osc.type = type;
         osc.frequency.setValueAtTime(freq, t);
@@ -424,6 +434,12 @@
         const f = midiHz(e.midi);
         if (e.kind === "mel") {
           const d = Math.max(0.2, e.dur * spb * 0.96);
+          if (this.curStyle === "ballad") {
+            this._voice(f, t, d, "triangle", 0.1, 0.035, out, d > 0.9);
+            this._voice(f, t, d, "sine", 0.07, 0.03, out, d > 0.9);
+            this._voice(f * 2, t, d * 0.6, "sine", 0.02, 0.02, out);
+            return;
+          }
           this._voice(f, t, d, "triangle", 0.11, 0.012, out);
           this._voice(f * 2, t, d * 0.7, "sine", 0.025, 0.008, out);
         } else if (e.kind === "arp") {
@@ -434,6 +450,7 @@
           this._voice(f * 2, t, d * 0.6, "sine", 0.03, 0.02, out);
         }
       }
+      _realAudio() { return null; } // không còn nhúng file âm thanh; mọi bài đều tổng hợp bằng WebAudio
       startTrack(trackId = null) {
         if (trackId && this.tracks[trackId]) this.currentTrackId = trackId;
         this.stopTrack(false);
@@ -454,7 +471,14 @@
         this.trackOut = c.createGain();
         this.trackOut.gain.value = 1;
         this.trackOut.connect(this.bus);
+        this.curStyle = song.style || "";
         const spb = 60 / song.bpm;
+        if (this.curStyle === "ballad") { // vang nhẹ cho giai điệu êm hơn
+          const dl = c.createDelay(1.5), fb = c.createGain(), wet = c.createGain();
+          dl.delayTime.value = spb * 0.75; fb.gain.value = 0.3; wet.gain.value = 0.28;
+          this.trackOut.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(this.bus);
+          this._echo = [dl, fb, wet];
+        }
         let idx = 0;
         let loopStart = c.currentTime + 0.15;
         this.noteIdx = 0;
@@ -474,6 +498,7 @@
       }
       stopTrack(updateState = true) {
         if (updateState) this.musicPlaying = false;
+        try { const ra = this._realAudio(); if (ra && !ra.paused) { ra.pause(); } if (ra && updateState) ra.currentTime = 0; } catch (_) {}
         if (this.musicTimer) {
           clearInterval(this.musicTimer);
           this.musicTimer = null;
@@ -481,7 +506,9 @@
         if (this.trackOut && this.ctx) {
           const old = this.trackOut;
           try { old.gain.cancelScheduledValues(this.ctx.currentTime); old.gain.setTargetAtTime(0, this.ctx.currentTime, 0.04); } catch (_) {}
+          const echo = this._echo; this._echo = null;
           setTimeout(() => { try { old.disconnect(); } catch (_) {} }, 500);
+          if (echo) setTimeout(() => { echo.forEach(n => { try { n.disconnect(); } catch (_) {} }); }, 2500);
           this.trackOut = null;
         }
       }
@@ -537,11 +564,13 @@
         timeNight: "🌙 Ban Đêm",
         mapBtn: "🗺️ Địa Điểm",
         bagBtn: "🎒 Túi Đồ",
-        hymnBtn: "🎵 Nhạc (15)",
+        hymnBtn: "🎵 Nhạc",
         petBtn: "🐾 Thú Cưng",
         friendsBtn: "🤝 Bạn Bè",
         profileBtn: "👤 Nhân Vật",
         guideBtn: "📖 Hướng Dẫn",
+        feedbackBtn: "✉️ Góp Ý",
+        grpMove: "Di chuyển", grpExplore: "Khám phá", grpSettings: "Cài đặt", grpHelp: "Hỗ trợ",
         sitBtn: "Ngồi",
         standBtn: "Đứng",
         lieBtn: "Nằm",
@@ -550,8 +579,8 @@
         tiredWarn: "Mệt rồi! Hãy đến quán ăn hoặc quán cà phê để mua đồ ăn/nước uống nạp năng lượng!",
         hideBtn: "▾ Ẩn",
         showBtn: "▴ Mở",
-        collapseBtn: "▾ Thu gọn",
-        expandBtn: "▴ Chức năng",
+        collapseBtn: "▴ Thu gọn",
+        expandBtn: "▾ Chức năng",
         areaQ1: "📍 Sài Gòn",
         areaThuDuc: "🏙️ Quận Thủ Đức",
         areaBridge: "🌉 Cầu Ba Son",
@@ -603,11 +632,13 @@
         timeNight: "🌙 Night",
         mapBtn: "🗺️ Landmarks",
         bagBtn: "🎒 Bag",
-        hymnBtn: "🎵 Music (15)",
+        hymnBtn: "🎵 Music",
         petBtn: "🐾 Pets",
         friendsBtn: "🤝 Friends",
         profileBtn: "👤 Avatar",
         guideBtn: "📖 Guide",
+        feedbackBtn: "✉️ Feedback",
+        grpMove: "Move", grpExplore: "Explore", grpSettings: "Settings", grpHelp: "Help",
         sitBtn: "Sit",
         standBtn: "Stand",
         lieBtn: "Lie",
@@ -616,8 +647,8 @@
         tiredWarn: "Tired! Go to a food stall or café to buy snacks/drinks and restore energy!",
         hideBtn: "▾ Hide",
         showBtn: "▴ Show",
-        collapseBtn: "▾ Collapse",
-        expandBtn: "▴ Menu",
+        collapseBtn: "▴ Collapse",
+        expandBtn: "▾ Menu",
         areaQ1: "📍 Saigon",
         areaThuDuc: "🏙️ Thu Duc City",
         areaBridge: "🌉 Ba Son Bridge",
@@ -951,6 +982,10 @@
     .intro-play:active { transform: scale(0.98); }
     .intro-play::after { content:""; position:absolute; top:0; left:-60%; width:40%; height:100%; background:linear-gradient(100deg, transparent, rgba(255,255,255,0.65), transparent); transform:skewX(-20deg); animation: introShine 3.2s 1.8s infinite; }
     .intro-credit { color:rgba(224,242,254,0.9); font-weight:700; font-size:11px; letter-spacing:0.22em; text-transform:uppercase; text-shadow:0 2px 8px rgba(0,0,0,0.8); animation: introRise 1s .85s both ease-out; }
+    .intro-mail { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; margin-left:8px; vertical-align:middle; border-radius:50%; color:#fcd34d; text-decoration:none;
+      background:linear-gradient(135deg, rgba(255,255,255,0.32), rgba(255,255,255,0.06)); border:1px solid rgba(255,255,255,0.55); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+      box-shadow:0 4px 12px rgba(0,0,0,0.35), inset 0 1px 1px rgba(255,255,255,0.7); }
+    .intro-mail:active { transform:scale(0.92); }
     .intro-credit b { color:#fcd34d; font-weight:900; }
     @keyframes introRise { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform:none; } }
     @keyframes introPulse { 0%,100% { transform:scale(1); opacity:1; } 50% { transform:scale(1.5); opacity:.6; } }
@@ -961,6 +996,7 @@
     <div class="w-full flex items-start justify-between gap-2 pointer-events-auto">
       <div class="intro-brand"><i>🌆</i><span>Sai Gon Chill</span></div>
       <div class="intro-tools">
+        <button id="btn-intro-music" type="button" class="intro-lang" aria-pressed="true" title="Nhạc nền Giáng Sinh">🎵</button>
         <button id="btn-intro-lang" type="button" class="intro-lang">🌐 VI / EN</button>
         <label class="intro-lang intro-res"><span aria-hidden="true">🖥️</span><span id="intro-res-label"></span>
           <select id="intro-res" aria-label="Độ phân giải"><option value="auto" selected>Auto</option><option value="high">Cao</option><option value="medium">Vừa</option><option value="low">Thấp</option></select>
@@ -985,7 +1021,7 @@
 
     <div class="mb-4 sm:mb-8 flex flex-col items-center gap-4 pointer-events-auto">
       <button id="btn-intro-start" type="button" class="intro-play">▶ BẮT ĐẦU</button>
-      <div class="intro-credit"><span id="intro-author-prefix">Tác giả:</span> <b>Thien Nguyen</b></div>
+      <div class="intro-credit"><span id="intro-author-prefix">Tác giả:</span> <b>Tyler</b> <a id="intro-mail" class="intro-mail" href="mailto:tylerfitec@gmail.com?subject=%5BSai%20Gon%20Chill%5D%20G%C3%B3p%20%C3%BD" title="Góp ý qua email · Send feedback" aria-label="Email"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5l8.5 6 8.5-6"/></svg></a></div>
     </div>
   </div>
 
@@ -1197,21 +1233,22 @@
       <div id="toast" class="hidden w-[min(315px,calc(100vw-20px))] px-3 py-2 rounded-xl bg-slate-900/95 text-white text-[11px] sm:text-xs font-extrabold shadow-xl border border-amber-300/40 flex items-start leading-snug whitespace-normal break-words"></div>
     </div>
 
-    <div class="absolute top-3 right-3 flex flex-col items-end gap-1 max-w-[68vw] sm:max-w-md pointer-events-auto">
-      <button id="btn-toggle-top-menu" type="button" class="pt-btn px-2 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-black border border-white/20">▾ Thu gọn</button>
-      <div id="hud-top-menu-items" class="flex flex-col items-end gap-2">
-        <button id="btn-hud-guide" type="button" class="pt-btn px-2 py-1 rounded-lg bg-teal-500 text-white text-[10px] font-extrabold leading-none">📖 Hướng Dẫn</button>
-        <button id="btn-hud-lang" type="button" class="pt-btn px-2 py-1 rounded-lg bg-white/95 text-slate-800 text-[10px] font-extrabold leading-none">🌐 VI/EN</button>
-        <button id="btn-hud-time" type="button" class="pt-btn px-2 py-1 rounded-lg bg-amber-300 text-slate-900 text-[10px] font-extrabold leading-none">☀️ Ban Ngày</button>
-        <button id="btn-hud-bike" type="button" class="pt-btn px-2 py-1 rounded-lg bg-emerald-500 text-white text-[10px] font-extrabold leading-none">🚲 Xe Đạp</button>
-        <button id="btn-hud-skate" type="button" class="pt-btn px-2 py-1 rounded-lg bg-rose-500 text-white text-[10px] font-extrabold leading-none">🛹 Ván Trượt</button>
-        <button id="btn-hud-pet" type="button" class="pt-btn px-2 py-1 rounded-lg bg-amber-500 text-white text-[10px] font-extrabold leading-none">🐾 Thú Cưng</button>
-        <button id="btn-hud-map" type="button" class="pt-btn px-2 py-1 rounded-lg bg-sky-500 text-white text-[10px] font-extrabold leading-none">🗺️ Địa Điểm</button>
-        <button id="btn-hud-bag" type="button" class="pt-btn px-2 py-1 rounded-lg bg-indigo-500 text-white text-[10px] font-extrabold leading-none">🎒 Túi Đồ</button>
-        <button id="btn-hud-hymn" type="button" class="pt-btn px-2 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-extrabold leading-none">🎵 Nhạc (15)</button>
-        <button id="btn-hud-quality" type="button" class="pt-btn px-2 py-1 rounded-lg bg-cyan-600 text-white text-[10px] font-extrabold leading-none">🖥️ Độ Phân Giải</button>
-        <button id="btn-hud-profile" type="button" class="pt-btn px-2 py-1 rounded-lg bg-slate-800 text-white text-[10px] font-extrabold leading-none">👤 Nhân Vật</button>
+    <div class="absolute top-3 right-3 flex flex-col items-end gap-1 pointer-events-auto">
+      <div id="hud-top-menu-items" class="flex flex-col gap-1">
+        <button id="btn-hud-bike" type="button" class="pt-btn">🚲 Xe Đạp</button>
+        <button id="btn-hud-skate" type="button" class="pt-btn">🛹 Ván Trượt</button>
+        <button id="btn-hud-pet" type="button" class="pt-btn">🐾 Thú Cưng</button>
+        <button id="btn-hud-map" type="button" class="pt-btn">🗺️ Địa Điểm</button>
+        <button id="btn-hud-bag" type="button" class="pt-btn">🎒 Túi Đồ</button>
+        <button id="btn-hud-profile" type="button" class="pt-btn">👤 Nhân Vật</button>
+        <button id="btn-hud-time" type="button" class="pt-btn">☀️ Ban Ngày</button>
+        <button id="btn-hud-hymn" type="button" class="pt-btn">🎵 Nhạc</button>
+        <button id="btn-hud-quality" type="button" class="pt-btn">🖥️ Độ Phân Giải</button>
+        <button id="btn-hud-lang" type="button" class="pt-btn">🌐 VI/EN</button>
+        <button id="btn-hud-guide" type="button" class="pt-btn">📖 Hướng Dẫn</button>
+        <button id="btn-hud-feedback" type="button" class="pt-btn">✉️ Góp Ý</button>
       </div>
+      <button id="btn-toggle-top-menu" type="button" class="pt-btn px-2 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-black border border-white/20">▴ Thu gọn</button>
     </div>
 
 
@@ -1328,8 +1365,8 @@
       });
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.115, 0.06, 16), faded);
       cuff.position.set(0, -0.4, 0); g.add(cuff);
-      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.34, 0.012), std("#d97706"));
-      seam.position.set(side * 0.099, -0.2, 0); g.add(seam);                       // đường chỉ cam bên hông
+      const seam = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.27, 0.012), std("#d97706"));
+      seam.position.set(side * 0.099, -0.15, 0); g.add(seam);                       // đường chỉ cam bên hông
     }
     function addStreetJeansWaist(body) {
       const std = (c, m = 0) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: m });
@@ -1386,7 +1423,10 @@
           ? new THREE.MeshStandardMaterial({ color: "#172554", roughness: 0.75 })
           : (showTrouserLeg ? bottomMat : skinMat);
 
-        addLimbPart(g, 0.098, 0.36, legMat, -0.26);
+        const KNEE_Y = -0.285;                                  // khớp gối: để tư thế nằm co được một chân
+        const knee = new THREE.Group(); knee.position.set(0, KNEE_Y, 0); g.add(knee); g.userData.knee = knee;
+        addLimbPart(g, 0.098, 0.30, legMat, -0.15);             // đùi
+        addLimbPart(knee, 0.093, 0.19, legMat, -0.095);         // cẳng chân
 
         if (isRippedJeans) {
           const ripY = sideSign < 0 ? -0.22 : -0.31;
@@ -1416,11 +1456,15 @@
           strap.position.set(0, -0.45, 0.04);
           g.add(strap);
         }
+        // phần từ gối trở xuống (ống quần, giày...) chuyển sang khớp gối để gập theo
+        [...g.children].forEach(c => { if (c !== knee && c.position.y < KNEE_Y - 0.005) { g.remove(c); c.position.y -= KNEE_Y; knee.add(c); } });
         return g;
       };
 
-      leftLegPivot.add(makeLegMesh(-1));
-      rightLegPivot.add(makeLegMesh(1));
+      const leftLegG = makeLegMesh(-1), rightLegG = makeLegMesh(1);
+      leftLegPivot.add(leftLegG);
+      rightLegPivot.add(rightLegG);
+      const leftKnee = leftLegG.userData.knee, rightKnee = rightLegG.userData.knee;
       bodyGroup.add(leftLegPivot, rightLegPivot);
 
       if (isSkirtMode) {
@@ -1559,11 +1603,16 @@
         const isTank = cfg.topStyle === "tank" || showBareMidriff;
         const isLong = cfg.topStyle === "long_sleeve" || cfg.topStyle === "shirt" || cfg.topStyle === "ao_yem";
         const sleeveLen = isTank ? 0.1 : (isLong ? 0.38 : 0.22);
+        const ELBOW_Y = -0.27, upLen = Math.min(sleeveLen, -ELBOW_Y), lowLen = Math.max(0, sleeveLen + ELBOW_Y);
+        const elbow = new THREE.Group(); elbow.position.set(sideSign * 0.052, ELBOW_Y, 0.016); g.add(elbow); g.userData.elbow = elbow;   // khuỷu tay
+
+        const upperSkin = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.07, 0.28, 14), skinMat);   // cánh tay trên (phần da)
+        upperSkin.position.set(sideSign * 0.045, -0.135, 0.012); upperSkin.rotation.z = sideSign * -0.05; upperSkin.castShadow = true; g.add(upperSkin);
         const sleeveMesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.085, isLong ? 0.074 : 0.078, sleeveLen, 14),
+          new THREE.CylinderGeometry(0.085, isLong ? 0.078 : 0.078, upLen, 14),
           isTank ? skinMat : topMat
         );
-        sleeveMesh.position.set(sideSign * 0.04, -sleeveLen * 0.5, 0);
+        sleeveMesh.position.set(sideSign * 0.04, -upLen * 0.5, 0);
         sleeveMesh.rotation.z = sideSign * -0.14;
         sleeveMesh.castShadow = true;
         g.add(sleeveMesh);
@@ -1575,25 +1624,31 @@
           g.add(band);
         }
 
+        if (lowLen > 0) { // tay áo dài: phần dưới khuỷu gập theo cẳng tay
+          const lowSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.079, 0.074, lowLen, 14), topMat);
+          lowSleeve.position.set(0, -lowLen * 0.5, 0); lowSleeve.castShadow = true; elbow.add(lowSleeve);
+        }
         if (isLong) {
           const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.077, 0.077, 0.055, 14), topMat);
-          cuff.position.set(sideSign * 0.085, -0.39, 0.01);
-          g.add(cuff);
+          cuff.position.set(sideSign * 0.033, -0.12, -0.006);
+          elbow.add(cuff);
         }
 
-        const foreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.068, 0.48 - sleeveLen * 0.35, 14), skinMat);
-        foreMesh.position.set(sideSign * 0.06, -0.29, 0.02);
+        const foreMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.068, 0.25, 14), skinMat);   // cẳng tay
+        foreMesh.position.set(sideSign * 0.008, -0.125, 0.004);
         foreMesh.castShadow = true;
-        g.add(foreMesh);
+        elbow.add(foreMesh);
 
         const handMesh = new THREE.Mesh(new THREE.SphereGeometry(0.085, 14, 14), skinMat);
-        handMesh.position.set(sideSign * 0.07, -0.52, 0.03);
-        g.add(handMesh);
+        handMesh.position.set(sideSign * 0.016, -0.255, 0.012);
+        elbow.add(handMesh);
         return g;
       };
 
-      leftArmPivot.add(makeArmMesh(-1));
-      rightArmPivot.add(makeArmMesh(1));
+      const leftArmG = makeArmMesh(-1), rightArmG = makeArmMesh(1);
+      leftArmPivot.add(leftArmG);
+      rightArmPivot.add(rightArmG);
+      const leftElbow = leftArmG.userData.elbow, rightElbow = rightArmG.userData.elbow;
       bodyGroup.add(leftArmPivot, rightArmPivot);
 
       const headPivot = new THREE.Group();
@@ -2086,6 +2141,28 @@
       }
 
       chibiActors.push(root);
+
+      // IK hai đốt (vai→khuỷu→tay, hông→gối→cổ chân) để tư thế nằm đặt tay chân đúng chỗ
+      const _down = new THREE.Vector3(0, -1, 0);
+      function solveLimb(pivot, mid, S, T, pole, L1, L2, sc) {
+        pivot.position.copy(S); pivot.scale.setScalar(sc);
+        const l1 = L1 * sc, l2 = L2 * sc;
+        const d = T.clone().sub(S), dist = d.length(), dd = d.clone().normalize();
+        const dc = Math.min(l1 + l2 - 1e-3, Math.max(Math.abs(l1 - l2) + 1e-3, dist));
+        const a = (l1 * l1 - l2 * l2 + dc * dc) / (2 * dc), h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+        const perp = pole.clone().sub(dd.clone().multiplyScalar(pole.dot(dd)));
+        if (perp.lengthSq() < 1e-6) perp.set(0, 0, 1);
+        perp.normalize();
+        const E = S.clone().add(dd.clone().multiplyScalar(a)).add(perp.multiplyScalar(h));
+        const W = S.clone().add(dd.clone().multiplyScalar(dc));
+        const qU = new THREE.Quaternion().setFromUnitVectors(_down, E.clone().sub(S).normalize());
+        const qF = new THREE.Quaternion().setFromUnitVectors(_down, W.clone().sub(E).normalize());
+        pivot.quaternion.copy(qU);
+        mid.quaternion.copy(qU.clone().conjugate().multiply(qF));
+      }
+      let wasLie = false;
+      const LIE_HEAD = new THREE.Euler(-0.08, 0, -0.30);
+      const LIE_FOREHEAD = new THREE.Vector3(0.45, 0.50, 0.74).normalize().multiplyScalar(0.53).applyEuler(LIE_HEAD).add(new THREE.Vector3(0, 1.55, 0));
       const rigApi = {
         root,
         bodyGroup,
@@ -2098,10 +2175,21 @@
         bubbleSprite,
         setSpeechBubble,
         animate(time, speedRatio, isRiding, posture = "stand") {
+          if (wasLie && posture !== "lie") { // vừa đứng dậy: trả tay chân về vị trí gốc
+            [leftArmPivot, rightArmPivot, leftLegPivot, rightLegPivot].forEach(p => { p.rotation.set(0, 0, 0); p.scale.setScalar(1); });
+            leftArmPivot.position.set(-0.34, 1.11, 0); rightArmPivot.position.set(0.34, 1.11, 0);
+            leftLegPivot.position.set(-0.17, 0.56, 0); rightLegPivot.position.set(0.17, 0.56, 0);
+            [leftElbow, rightElbow, leftKnee, rightKnee].forEach(m => m.quaternion.identity());
+            headPivot.rotation.set(0, 0, 0);
+            wasLie = false;
+          }
           const lift = posture === "lie" ? -1.95 : posture === "kneel" ? -0.2 : posture === "sitfloor" ? -0.4 : posture === "sit" ? -0.24 : isRiding ? 0.62
             : posture === "skate" ? 0.16 : posture === "exercise" ? 0.18 : 0;
-          if (nameSprite) nameSprite.position.y = NAME_Y + lift;
-          bubbleSprite.position.y = NAME_Y + lift;
+          // nằm: thân xoay ngang nên đầu nằm lệch ra sau (z≈-0.5); đặt bảng tên ngay phía trên đầu, không nằm giữa thân
+          const lieHead = posture === "lie";
+          const labelY = lieHead ? 1.32 : NAME_Y + lift, labelZ = lieHead ? -0.5 : 0;
+          if (nameSprite) nameSprite.position.set(0, labelY, labelZ);
+          bubbleSprite.position.set(0, labelY, labelZ);
           if (ledMaterials.length > 0) {
             const blink = Math.sin(time * 14) > 0 ? 3.2 : 0.4;
             ledMaterials.forEach((m, idx) => {
@@ -2110,18 +2198,16 @@
           }
 
           bodyGroup.rotation.x = 0; // chỉ tư thế nằm mới xoay thân
-          if (posture === "lie") { // nằm ngửa trên mặt đất, đầu hướng về phía sau nhân vật
-            bodyGroup.position.set(0, 0.27 + Math.sin(time * 1.6) * 0.008, 1.05);
-            bodyGroup.rotation.y = 0;
-            bodyGroup.rotation.x = -Math.PI / 2;
-            leftLegPivot.rotation.x = 0.04;
-            rightLegPivot.rotation.x = -0.04;
-            leftArmPivot.rotation.x = 0.05;
-            rightArmPivot.rotation.x = 0.05;
-            leftArmPivot.rotation.z = 0.10;
-            rightArmPivot.rotation.z = -0.10;
-            headPivot.rotation.x = 0;
-            headPivot.rotation.y = 0;
+          if (posture === "lie") { // nằm ngửa nghỉ ngơi: tay phải gác lên trán, tay trái lót sau gáy, chân phải duỗi thẳng, chân trái co gác lên chân phải
+            wasLie = true;
+            const br = Math.sin(time * 1.6);
+            bodyGroup.position.set(0, 0.27 + br * 0.008, 1.05);
+            bodyGroup.rotation.set(-Math.PI / 2, 0, 0);
+            headPivot.rotation.set(LIE_HEAD.x + br * 0.01, 0, LIE_HEAD.z);   // đầu hơi nghiêng về phía tay gác trán, mặt hướng lên trời
+            solveLimb(rightArmPivot, rightElbow, new THREE.Vector3(0.36, 1.26, 0.04), LIE_FOREHEAD, new THREE.Vector3(1, 0.35, -0.1), 0.27, 0.255, 1.3);
+            solveLimb(leftArmPivot, leftElbow, new THREE.Vector3(-0.36, 1.26, 0.04), new THREE.Vector3(-0.10, 1.38 + br * 0.004, -0.34), new THREE.Vector3(-1, 0.5, 0), 0.27, 0.255, 1.3);
+            rightLegPivot.rotation.set(0.04, 0, 0); rightKnee.quaternion.identity();
+            solveLimb(leftLegPivot, leftKnee, new THREE.Vector3(-0.17, 0.56, 0), new THREE.Vector3(0.10, 0.30, 0.21), new THREE.Vector3(-0.6, 0, 1), 0.285, 0.19, 1);
             return;
           }
           if (posture === "kneel") {
@@ -7513,8 +7599,8 @@
       }
       const btn = document.getElementById("btn-hud-quality");
       if (!btn) return;
-      const now = QUALITY.mode === "auto" ? `${qualityName("auto", en)} (${qualityName(QUALITY.level, en)})` : qualityName(QUALITY.level, en);
-      btn.textContent = `🖥️ ${en ? "Resolution" : "Độ Phân Giải"}: ${now}`;
+      btn.textContent = `🖥️ ${QUALITY.mode === "auto" ? "Auto" : qualityName(QUALITY.level, en)}`;
+      btn.title = en ? "Resolution" : "Độ phân giải";
     };
     window.setQualityLevel = function (choice, opts = {}) {
       const isAuto = choice === "auto";
@@ -8460,6 +8546,66 @@
       openGuideModal();
     };
     document.getElementById("btn-hud-guide").onclick = () => openGuideModal();
+
+    // ===== GÓP Ý: cửa sổ soạn thư gửi tới tylerfitec@gmail.com =====
+    const FEEDBACK_EMAIL = "tylerfitec@gmail.com";
+    function openFeedbackModal() {
+      const en = gameState.lang === "en";
+      const nm = escapeHtml((gameState.charConfig && gameState.charConfig.name) || "");
+      const lbl = "block text-[11px] font-black text-slate-500 mb-1";
+      const fld = "w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-800 outline-none focus:border-sky-500";
+      openModal(en ? "✉️ Send Feedback" : "✉️ Góp Ý Cho Tác Giả", `
+        <div class="space-y-3">
+          <div class="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-xs">
+            <span class="font-black text-slate-500 w-9 shrink-0">${en ? "To" : "Đến"}</span>
+            <span class="font-extrabold text-slate-800 break-all">${FEEDBACK_EMAIL}</span>
+          </div>
+          <div><label class="${lbl}">${en ? "Topic" : "Chủ đề"}</label>
+            <select id="fb-topic" class="${fld}">
+              <option value="Góp ý">${en ? "💡 Suggestion" : "💡 Góp ý"}</option>
+              <option value="Báo lỗi">${en ? "🐞 Bug report" : "🐞 Báo lỗi"}</option>
+              <option value="Ý tưởng mới">${en ? "✨ New idea" : "✨ Ý tưởng mới"}</option>
+              <option value="Khác">${en ? "💬 Other" : "💬 Khác"}</option>
+            </select></div>
+          <div><label class="${lbl}">${en ? "Your name" : "Tên của bạn"}</label><input id="fb-name" maxlength="40" value="${nm}" class="${fld}"></div>
+          <div><label class="${lbl}">${en ? "Message" : "Nội dung"}</label>
+            <textarea id="fb-body" rows="6" maxlength="1500" placeholder="${en ? "Tell Tyler what you think about the game..." : "Hãy cho Tyler biết bạn nghĩ gì về game nhé..."}" class="${fld}" style="resize:vertical"></textarea></div>
+          <div class="flex flex-wrap gap-2">
+            <button id="fb-send" type="button" class="pt-btn flex-1 min-w-[130px] px-3 py-2.5 rounded-xl bg-sky-600 text-white font-black text-sm shadow">📨 ${en ? "Send Email" : "Gửi Email"}</button>
+            <button id="fb-gmail" type="button" class="pt-btn px-3 py-2.5 rounded-xl bg-rose-500 text-white font-black text-sm shadow">Gmail</button>
+            <button id="fb-copy" type="button" class="pt-btn px-3 py-2.5 rounded-xl bg-slate-700 text-white font-black text-sm shadow">📋 ${en ? "Copy" : "Sao chép"}</button>
+          </div>
+          <p class="text-[11px] leading-snug text-slate-500">${en ? "“Send Email” opens your mail app with the message ready — just press Send there." : "“Gửi Email” sẽ mở ứng dụng thư của bạn với nội dung đã soạn sẵn — chỉ cần bấm Gửi trong ứng dụng thư."}</p>
+        </div>`);
+      const compose = () => {
+        const topic = document.getElementById("fb-topic").value;
+        const name = document.getElementById("fb-name").value.trim();
+        const text = document.getElementById("fb-body").value.trim();
+        if (!text) { showToast(en ? "Please write your message first." : "Bạn hãy viết nội dung góp ý trước nhé.", "✉️"); return null; }
+        const subject = `[Sài Gòn Chill] ${topic}`;
+        const body = `${text}\n\n— ${name || (en ? "Player" : "Người chơi")} (${en ? "EN" : "VI"})`;
+        return { subject, body };
+      };
+      document.getElementById("fb-send").onclick = () => {
+        const m = compose(); if (!m) return;
+        const a = document.createElement("a");
+        a.href = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+        document.body.appendChild(a); a.click(); a.remove();
+        showToast(en ? "Mail app opened — press Send to finish." : "Đã mở ứng dụng thư — bấm Gửi để hoàn tất nhé.", "📨");
+      };
+      document.getElementById("fb-gmail").onclick = () => {
+        const m = compose(); if (!m) return;
+        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(FEEDBACK_EMAIL)}&su=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`, "_blank", "noopener");
+      };
+      document.getElementById("fb-copy").onclick = async () => {
+        const m = compose(); if (!m) return;
+        const txt = `To: ${FEEDBACK_EMAIL}\nSubject: ${m.subject}\n\n${m.body}`;
+        try { await navigator.clipboard.writeText(txt); showToast(en ? "Copied to clipboard." : "Đã sao chép nội dung.", "📋"); }
+        catch (_) { showToast(en ? "Copy failed — please select the text manually." : "Không sao chép được, bạn hãy chọn và copy thủ công.", "⚠️"); }
+      };
+    }
+    document.getElementById("btn-hud-feedback").onclick = openFeedbackModal;
+
 
     document.getElementById("btn-modal-close").onclick = closeModal;
     modalOverlay.addEventListener("click", e => { if (e.target === modalOverlay) closeModal(); });
@@ -9681,7 +9827,7 @@
 
     document.getElementById("btn-hud-hymn").onclick = () => {
       const isEn = gameState.lang === "en";
-      openModal(isEn ? "🎵 Immortal Classics (15 Songs)" : "🎵 15 Bản Nhạc Quốc Tế Bất Hủ", `
+      openModal(isEn ? "🎵 Music (16 Songs)" : "🎵 16 Bản Nhạc", `
         <div class="space-y-1.5">
           ${MUSIC_PLAYLIST.map(m => {
             const active = sound.musicPlaying && sound.currentTrackId === m.id;
@@ -9875,6 +10021,34 @@
       toggleLanguage();
       refreshIntroUI();
     };
+
+    // Nhạc nền màn hình đầu: bài We Wish You a Merry Christmas: tự phát; trình duyệt chặn tự phát thì phát ở lần chạm/bấm đầu tiên
+    const INTRO_TRACK = "we_wish_xmas";
+    let introMusicOn = true, gestureResumed = false;
+    function refreshIntroMusicBtn() {
+      const b = document.getElementById("btn-intro-music"); if (!b) return;
+      const en = gameState.lang === "en", on = introMusicOn && sound.musicPlaying;
+      b.textContent = on ? "🎵" : "🔇";
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      b.title = on ? (en ? "Music on (tap to mute)" : "Đang bật nhạc (bấm để tắt)") : (en ? "Music off (tap to play)" : "Đang tắt nhạc (bấm để bật)");
+    }
+    function startIntroMusic() {
+      if (!introMusicOn || sound.musicPlaying) return;
+      try { sound.startTrack(INTRO_TRACK); } catch (_) {}
+      refreshIntroMusicBtn();
+    }
+    ["pointerdown", "keydown", "touchend"].forEach(ev => window.addEventListener(ev, function once() {
+      try { if (sound.ctx && sound.ctx.state === "suspended") { sound.ctx.resume(); gestureResumed = true; setTimeout(() => { gestureResumed = false; }, 500); } } catch (_) {}
+      try { const ra = document.getElementById("saigon-audio"); if (sound.musicPlaying && sound.currentTrackId === INTRO_TRACK && ra && ra.paused) { ra.play().catch(() => {}); gestureResumed = true; setTimeout(() => { gestureResumed = false; }, 500); } } catch (_) {}
+      if (introMusicOn && !sound.musicPlaying && !document.getElementById("intro-overlay").classList.contains("hidden")) startIntroMusic();
+    }, { passive: true }));
+    document.getElementById("btn-intro-music").onclick = () => {
+      if (gestureResumed) { gestureResumed = false; refreshIntroMusicBtn(); return; } // lần chạm đầu chỉ để mở âm thanh
+      if (sound.musicPlaying) { introMusicOn = false; sound.stopTrack(true); }
+      else { introMusicOn = true; sound.startTrack(INTRO_TRACK); try { if (sound.ctx && sound.ctx.state === "suspended") sound.ctx.resume(); } catch (_) {} }
+      refreshIntroMusicBtn();
+    };
+    startIntroMusic();
 
     document.getElementById("btn-intro-start").onclick = () => {
       gameState.introTourActive = false;
@@ -10195,9 +10369,9 @@
       }
       document.getElementById("hud-quest-title").textContent = t("questTitle");
       document.getElementById("btn-hud-time").textContent = gameState.isNight ? t("timeDay") : t("timeNight");
-      document.getElementById("btn-hud-bike").textContent = gameState.ridingBike ? t("bikeOn") : (t("bikeOff") + (gameState.ownsBike ? "" : " · 150🪙"));
+      document.getElementById("btn-hud-bike").textContent = gameState.ridingBike ? t("bikeOn") : t("bikeOff");
       const skateBtn = document.getElementById("btn-hud-skate");
-      if (skateBtn) skateBtn.textContent = gameState.ridingSkateboard ? t("skateOn") : (t("skateOff") + (gameState.ownsSkate ? "" : " · 150🪙"));
+      if (skateBtn) skateBtn.textContent = gameState.ridingSkateboard ? t("skateOn") : t("skateOff");
       const petBtn = document.getElementById("btn-hud-pet");
       if (petBtn) petBtn.textContent = t("petBtn");
       document.getElementById("btn-hud-map").textContent = t("mapBtn");
@@ -10205,6 +10379,8 @@
       document.getElementById("btn-hud-hymn").textContent = t("hymnBtn");
       document.getElementById("btn-hud-profile").textContent = t("profileBtn");
       document.getElementById("btn-hud-guide").textContent = t("guideBtn");
+      document.getElementById("btn-hud-feedback").textContent = t("feedbackBtn");
+      document.querySelectorAll("[data-grp]").forEach(el => { el.textContent = t("grp" + el.dataset.grp); });
       if (window.refreshQualityBtn) window.refreshQualityBtn();
       const chatInp = document.getElementById("chat-input");
       if (chatInp) chatInp.placeholder = t("chatPlaceholder");
