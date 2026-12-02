@@ -212,13 +212,13 @@ io.on("connection", (socket) => {
 
   // Nhặt vật phẩm: máy chủ quyết định ai nhặt trước (ack.ok = true cho đúng một người)
   socket.on("world_item_take", (payload, ack) => {
-    const reply = (ok) => { if (typeof ack === "function") { try { ack({ ok }); } catch (_) {} } };
+    const reply = (ok, reason) => { if (typeof ack === "function") { try { ack(ok ? { ok } : { ok, reason }); } catch (_) {} } };
     try {
       const p = players.get(socket.id);
-      if (!p || !payload || typeof payload.id !== "string") return reply(false);
+      if (!p || !payload || typeof payload.id !== "string") return reply(false, "nop");   // máy chủ chưa nhận ra người chơi (vừa kết nối lại): client giữ món, thử lại
       const it = worldItems.get(payload.id);
-      if (!it) return reply(false);                     // đã có người nhặt / hết hạn
-      if (!nearItem(p, it)) return reply(false);        // phải đứng gần mới nhặt được
+      if (!it) return reply(false, "gone");             // đã có người nhặt / hết hạn
+      if (!nearItem(p, it)) return reply(false, "far"); // vị trí máy chủ biết còn xa: KHÔNG xoá món, chỉ báo đứng lại gần
       worldItems.delete(payload.id);
       socket.broadcast.emit("world_item_take", { id: payload.id });
       reply(true);
