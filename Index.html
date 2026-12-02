@@ -92,7 +92,7 @@
     .lg-btn::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 5%; height: 26%; border-radius: 50%; pointer-events: none; z-index: -1;
       background: radial-gradient(60% 100% at 50% 100%, rgba(255,255,255,0.30), rgba(255,255,255,0)); }
     .lg-btn .lg-ic { font-size: 24px; line-height: 1; filter: drop-shadow(0 2px 3px rgba(15,23,42,0.35)); }
-    .lg-btn .lg-tx { font-size: 11px; letter-spacing: 0.02em; }
+    .lg-btn .lg-tx { font-size: 15px; font-weight: 900; letter-spacing: 0.02em; }
     .lg-btn:active { transform: scale(0.93); }
     .lg-btn.active { background: linear-gradient(135deg, rgba(255,255,255,0.45), rgba(255,255,255,0.10) 50%, rgba(255,255,255,0.26)), rgba(251,191,36,0.55);
       box-shadow: 0 10px 26px rgba(217,119,6,0.38), 0 0 0 3px rgba(255,255,255,0.35), inset 0 1px 1px rgba(255,255,255,1), inset 0 -3px 8px rgba(255,255,255,0.25), inset 0 0 22px rgba(255,255,255,0.18); }
@@ -108,7 +108,7 @@
       body.is-touch .joy-arrow { font-size: 12px; }
       body.is-touch .lg-btn { right: 34px; width: 98px; height: 98px; }
       body.is-touch .lg-btn .lg-ic { font-size: 36px; }
-      body.is-touch .lg-btn .lg-tx { font-size: 15px; }
+      body.is-touch .lg-btn .lg-tx { font-size: 20px; }
       body.is-touch #btn-sit { bottom: 104px; }
       body.is-touch #btn-lie { bottom: 214px; }
       body.is-touch #action-dock { right: 30px; bottom: 328px; }
@@ -149,7 +149,7 @@
     body.q-low #btn-pickup, body.q-low .bag-card, body.q-low .bag-chip { -webkit-backdrop-filter: none; backdrop-filter: none; }
 
     /* ===== menu chức năng (góc phải trên): danh sách dọc gọn, liquid glass, không đè lên Nhiệm vụ / Chat ở cột trái ===== */
-    #hud-top-menu-items { width: 138px; padding: 4px; gap: 3px; border-radius: 16px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain;
+    #hud-top-menu-items { width: 132px; padding: 3px 3px 3px 4px; gap: 3px; border-radius: 16px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain;
       background: linear-gradient(135deg, rgba(255,255,255,0.22), rgba(255,255,255,0.05)), rgba(15,23,42,0.34);
       border: 1px solid rgba(255,255,255,0.38); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
       box-shadow: 0 6px 18px rgba(15,23,42,0.26), inset 0 1px 1px rgba(255,255,255,0.55); scrollbar-width: none; }
@@ -1265,20 +1265,20 @@
       <div id="toast" class="hidden w-[min(315px,calc(100vw-20px))] px-3 py-2 rounded-xl bg-slate-900/95 text-white text-[11px] sm:text-xs font-extrabold shadow-xl border border-amber-300/40 flex items-start leading-snug whitespace-normal break-words"></div>
     </div>
 
-    <div class="absolute top-3 right-3 flex flex-col items-end gap-1 pointer-events-auto">
+    <div id="hud-top-menu-wrap" class="absolute top-3 flex flex-col items-end gap-1 pointer-events-auto" style="right: max(3px, env(safe-area-inset-right))">
       <div id="hud-top-menu-items" class="flex flex-col gap-1">
-        <button id="btn-hud-bike" type="button" class="pt-btn">🚲 Xe Đạp</button>
-        <button id="btn-hud-skate" type="button" class="pt-btn">🛹 Ván Trượt</button>
-        <button id="btn-hud-pet" type="button" class="pt-btn">🐾 Thú Cưng</button>
-        <button id="btn-hud-map" type="button" class="pt-btn">🗺️ Địa Điểm</button>
-        <button id="btn-hud-bag" type="button" class="pt-btn">🎒 Túi Đồ</button>
-        <button id="btn-hud-profile" type="button" class="pt-btn">👤 Nhân Vật</button>
-        <button id="btn-hud-time" type="button" class="pt-btn">☀️ Ban Ngày</button>
-        <button id="btn-hud-hymn" type="button" class="pt-btn">🎵 Nhạc</button>
-        <button id="btn-hud-quality" type="button" class="pt-btn">🖥️ Độ Phân Giải</button>
-        <button id="btn-hud-lang" type="button" class="pt-btn">🌐 VI/EN</button>
-        <button id="btn-hud-guide" type="button" class="pt-btn">📖 Hướng Dẫn</button>
         <button id="btn-hud-feedback" type="button" class="pt-btn">✉️ Góp Ý</button>
+        <button id="btn-hud-guide" type="button" class="pt-btn">📖 Hướng Dẫn</button>
+        <button id="btn-hud-lang" type="button" class="pt-btn">🌐 VI/EN</button>
+        <button id="btn-hud-quality" type="button" class="pt-btn">🖥️ Độ Phân Giải</button>
+        <button id="btn-hud-hymn" type="button" class="pt-btn">🎵 Nhạc</button>
+        <button id="btn-hud-time" type="button" class="pt-btn">☀️ Ban Ngày</button>
+        <button id="btn-hud-profile" type="button" class="pt-btn">👤 Nhân Vật</button>
+        <button id="btn-hud-bag" type="button" class="pt-btn">🎒 Túi Đồ</button>
+        <button id="btn-hud-map" type="button" class="pt-btn">🗺️ Địa Điểm</button>
+        <button id="btn-hud-pet" type="button" class="pt-btn">🐾 Thú Cưng</button>
+        <button id="btn-hud-skate" type="button" class="pt-btn">🛹 Ván Trượt</button>
+        <button id="btn-hud-bike" type="button" class="pt-btn">🚲 Xe Đạp</button>
       </div>
       <button id="btn-toggle-top-menu" type="button" class="pt-btn px-2 py-0.5 rounded-lg bg-slate-900/85 text-white text-[10px] font-black border border-white/20">▴ Thu gọn</button>
     </div>
@@ -1308,8 +1308,8 @@
       <span class="joy-arrow" style="left:7px">◀</span><span class="joy-arrow" style="right:7px">▶</span>
       <div id="joystick-knob"></div>
     </div>
-    <button id="btn-lie" type="button" class="lg-btn pointer-events-auto" aria-label="Nằm"><span class="lg-ic">🛏️</span><span class="lg-tx">Nằm</span></button>
-    <button id="btn-sit" type="button" class="lg-btn pointer-events-auto" aria-label="Ngồi"><span class="lg-ic">🪑</span><span class="lg-tx">Ngồi</span></button>
+    <button id="btn-lie" type="button" class="lg-btn pointer-events-auto" aria-label="Nằm"><span class="lg-tx">Nằm</span></button>
+    <button id="btn-sit" type="button" class="lg-btn pointer-events-auto" aria-label="Ngồi"><span class="lg-tx">Ngồi</span></button>
   </div>
 
   <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-3">
@@ -5571,7 +5571,6 @@
         btn.dataset.k = key;
         const tx = btn.querySelector(".lg-tx"), ic = btn.querySelector(".lg-ic");
         if (tx) tx.textContent = t(isSitting() ? "standBtn" : "sitBtn");
-        if (ic) ic.textContent = isSitting() ? "🧍" : "🪑";
         btn.classList.toggle("active", isSitting());
       }
       const lieB = document.getElementById("btn-lie");
@@ -5580,7 +5579,6 @@
         lieB.dataset.k = lkey;
         const tx = lieB.querySelector(".lg-tx"), ic = lieB.querySelector(".lg-ic");
         if (tx) tx.textContent = t(gameState.posture === "lie" ? "standBtn" : "lieBtn");
-        if (ic) ic.textContent = gameState.posture === "lie" ? "🧍" : "🛏️";
         lieB.classList.toggle("active", gameState.posture === "lie");
       }
     }
@@ -8409,6 +8407,7 @@
       topMenuHidden = hide;
       clearTimeout(menuAutoTimer);
       document.getElementById("hud-top-menu-items").classList.toggle("hidden", hide);
+      if (!hide) { const mi = document.getElementById("hud-top-menu-items"); mi.scrollTop = mi.scrollHeight; }
       document.getElementById("btn-toggle-top-menu").textContent = hide ? t("expandBtn") : t("collapseBtn");
       if (!hide) menuAutoTimer = setTimeout(() => setTopMenuHidden(true, true), AUTO_COLLAPSE_MS);
       if (!silent) sound.playPop();
@@ -9991,10 +9990,11 @@
       const safe = resolveWorldCollisions(p.x + Math.sin(ry) * 1.6, p.z + Math.cos(ry) * 1.6, 0.5);
       const it = { id: "wi_" + Math.random().toString(36).slice(2, 9) + Date.now().toString(36), type, key, n: type === "rod" ? n : 1, x: +safe.x.toFixed(2), z: +safe.z.toFixed(2), from: myName().slice(0, 24) };
       spawnWorldItem(it);
-      try { if (window.broadcastWorldItem) window.broadcastWorldItem("world_item_drop", it); } catch (_) {}
+      const mine = worldItems.get(it.id); if (mine) { mine.mine = true; mine.srv = false; }
+      try { if (window.broadcastWorldItem) window.broadcastWorldItem("world_item_drop", it, res => { const w0 = worldItems.get(it.id); if (w0 && res && res.ok) w0.srv = true; }); } catch (_) {}
       const info = itemInfo(type, key, it.n);
       sound.playPop(300, 0.12); updateHud();
-      showToast(bagTx(`Đã bỏ ${info.name} ra đất. Người chơi khác lại gần có thể nhặt!`, `Dropped ${info.name}. Other players nearby can pick it up!`), "🤲");
+      showToast(bagTx(`Đã bỏ ${info.name} ra đất. Đứng gần và bấm Nhặt (hoặc phím G) để nhặt lại!`, `Dropped ${info.name}. Stand close and tap Pick up (or press G) to take it back!`), "🤲");
       refreshBag();
     }
     function bagCheck(type, key) { // kiểm tra nhặt được không (không thay đổi túi)
@@ -10023,7 +10023,10 @@
         showToast(bagTx(`Đã nhặt ${info.name} vào 🎒 Túi Đồ!`, `Picked up ${info.name} into your 🎒 Bag!`), info.icon);
         refreshBag();
       };
-      if (typeof window.worldItemTakeRemote === "function") window.worldItemTakeRemote(id, finish); else finish(true);
+      // đồ do chính mình bỏ mà máy chủ chưa xác nhận (mạng chậm / máy chủ cũ) => nhặt lại ngay trên máy mình, không bị mất đồ
+      if (w.mine && !w.srv) { finish(true); return; }
+      const finishMine = ok => { if (!ok && w.mine && !w.srv) finish(true); else finish(ok); };
+      if (typeof window.worldItemTakeRemote === "function") window.worldItemTakeRemote(id, finishMine); else finish(true);
     }
     window.onRemoteWorldItem = function (it) {
       if (!it || typeof it !== "object") return;
@@ -11976,7 +11979,7 @@
       });
 
       // vật phẩm bỏ ra đất: phát cho người khác (cần máy chủ chuyển tiếp 2 sự kiện world_item_drop / world_item_take)
-      window.broadcastWorldItem = function (evt, payload) { try { socket.emit(evt, payload); } catch (_) {} };
+      window.broadcastWorldItem = function (evt, payload, cb) { try { if (typeof cb === "function") socket.emit(evt, payload, (res) => { try { cb(res); } catch (_) {} }); else socket.emit(evt, payload); } catch (_) {} };
       window.worldItemTakeRemote = function (id, cb) { // xin máy chủ cho nhặt; máy chủ trả lời ai nhặt trước
         if (!socket.connected) { cb(true); return; }
         let done = false;

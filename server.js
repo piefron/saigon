@@ -190,20 +190,23 @@ io.on("connection", (socket) => {
   });
 
   // Bỏ vật phẩm ra đất: lưu lại và báo cho mọi người khác
-  socket.on("world_item_drop", (payload) => {
+  socket.on("world_item_drop", (payload, ack) => {
+    const reply = (ok) => { if (typeof ack === "function") { try { ack({ ok }); } catch (_) {} } };
     try {
       const p = players.get(socket.id);
-      if (!p || p.room !== "out") return;               // chỉ bỏ đồ ngoài trời, khi đã vào thế giới
+      if (!p || p.room !== "out") return reply(false);  // chỉ bỏ đồ ngoài trời, khi đã vào thế giới
       const now = Date.now();
-      if (now - (p.lastDrop || 0) < 250) return;        // chống spam
+      if (now - (p.lastDrop || 0) < 250) return reply(false);   // chống spam
       p.lastDrop = now;
       const it = cleanItem(payload);
-      if (!it || worldItems.has(it.id) || !nearItem(p, it)) return;
+      if (!it || worldItems.has(it.id) || !nearItem(p, it)) return reply(false);
       while (worldItems.size >= WORLD_ITEM_MAX) dropOldestItem();
       worldItems.set(it.id, Object.assign({ t: now }, it));
       socket.broadcast.emit("world_item_drop", itemView(it));
+      reply(true);                                      // báo cho chính người bỏ: máy chủ đã nhận, từ giờ ai nhặt trước máy chủ phân xử
     } catch (err) {
       console.error("world_item_drop lỗi:", err && err.message);
+      reply(false);
     }
   });
 
