@@ -11822,6 +11822,26 @@
       let lastSentSig = "";
       let lastSent = { x: 1e9, y: 1e9, z: 1e9, rotY: 1e9, speedRatio: -1, posture: "", room: "", bubbleText: "", petId: undefined, held: "", fs: "", wy: 0 };
 
+      // ===== Máy chủ đông: báo người chơi chờ, vẫn chơi bình thường trong lúc chờ =====
+      let busyEl = null;
+      function hideBusy() { if (busyEl) { busyEl.remove(); busyEl = null; } }
+      function showBusy(info) {
+        const en = gameState.lang === "en";
+        info = info || {};
+        const msg = info.full
+          ? (en ? "The server is very crowded right now. You are playing solo, please try again a bit later."
+                : "Máy chủ đang rất đông. Bạn đang chơi một mình, hãy thử lại sau nhé.")
+          : (en ? `The server is busy (${info.online}/${info.max}). Please wait: you are #${info.position} in line and will join automatically. You can keep playing meanwhile.`
+                : `Máy chủ đang đông (${info.online}/${info.max}). Vui lòng chờ nhé: bạn đang ở vị trí #${info.position} và sẽ tự động vào khi có chỗ. Trong lúc chờ bạn vẫn chơi bình thường.`);
+        if (!busyEl) {
+          busyEl = document.createElement("div");
+          busyEl.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:35;max-width:min(92vw,430px);padding:9px 15px;border-radius:18px;font:800 12px/1.35 Inter,system-ui,sans-serif;color:#fff;text-align:center;text-shadow:0 1px 3px rgba(15,23,42,.6);pointer-events:none;background:linear-gradient(135deg,rgba(255,255,255,.26),rgba(255,255,255,.07)),rgba(15,23,42,.42);-webkit-backdrop-filter:blur(16px) saturate(170%);backdrop-filter:blur(16px) saturate(170%);border:1px solid rgba(255,255,255,.42);box-shadow:0 8px 24px rgba(15,23,42,.30),inset 0 1px 1px rgba(255,255,255,.7);";
+          document.body.appendChild(busyEl);
+          toast("Máy chủ đang đông, vui lòng chờ nhé", "The server is busy, please wait", "⏳");
+        }
+        busyEl.textContent = msg;
+      }
+
       function getConfigSignature(cfg) {
         return JSON.stringify([cfg.name, cfg.gender, cfg.bodyType, cfg.hairStyle, cfg.bangs, cfg.hairColor, cfg.skinColor, cfg.eyeStyle,
           cfg.topStyle, cfg.bottomStyle, cfg.shoeStyle, cfg.outfitColor, cfg.bottomColor, cfg.shoeColor, cfg.hatType, cfg.capColor]);
@@ -11848,6 +11868,7 @@
       }
 
       window.notifyLeaveOnlineWorld = function () {
+        hideBusy();
         clearAllRemotePlayers();
         if (socket && socket.connected) socket.emit("player_leave", { clientInstanceId });
         lastSentSig = "";
@@ -12057,6 +12078,7 @@
       const isMe = (id, p) => (socket.id && id === socket.id) || (p && p.clientInstanceId === clientInstanceId);
 
       socket.on("connect", () => {
+        hideBusy();
         clearAllRemotePlayers();
         lastSentSig = "";
         if (gameState.started) emitMyPlayerState(true);
@@ -12079,6 +12101,12 @@
           if (!p || isMe(id, p)) continue;
           ensureRemotePlayer(id, p);
         }
+      });
+      // Máy chủ đầy / đang quá tải: xếp hàng chờ. Nhịp tim 1.5s tự gửi lại ngoại hình nên không cần làm gì thêm
+      socket.on("server_busy", (info) => { lastSentSig = ""; showBusy(info); });
+      socket.on("server_admitted", () => {
+        hideBusy();
+        toast("Đã vào thế giới online! Bạn đã thấy những người chơi khác", "You are in the online world! You can now see other players", "🌐");
       });
       socket.on("player_joined", (p) => { if (p && p.id && !isMe(p.id, p)) ensureRemotePlayer(p.id, p); });
       socket.on("player_left", (id) => removeRemotePlayer(id));

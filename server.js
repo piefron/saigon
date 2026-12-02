@@ -3,6 +3,7 @@ const fs = require("fs");
 const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
+const { monitorEventLoopDelay } = require("perf_hooks");
 
 const app = express();
 app.disable("x-powered-by");   // không khoe đang chạy Express
@@ -61,10 +62,30 @@ app.get("/healthz", (req, res) => res.type("text").send("ok")); // cho Render/Up
 // Không dùng express.static(__dirname) nữa để không lộ server.js / package.json ra ngoài.
 
 // ================== TRẠNG THÁI NGƯỜI CHƠI ==================
-const TICK_MS = 66;          // ~15 lần/giây gửi vị trí gộp
-const SNAPSHOT_MS = 2000;    // 2s gửi danh sách đầy đủ: vừa là "nhịp tim" vừa tự sửa lỗi lệch
-const MAX_PLAYERS = 80;
+// --- Sức chứa & tối ưu cho gói máy chủ yếu (Render free) ---
+// MAX_PLAYERS: số người tối đa cùng chơi online. Người đến sau được xếp hàng chờ và tự vào khi có chỗ.
+// Gói mạnh hơn thì tăng bằng biến môi trường MAX_PLAYERS trên Render, không cần sửa code.
+const MAX_PLAYERS = Math.max(2, Number(process.env.MAX_PLAYERS) || 50);
+const MAX_QUEUE = 200;       // hàng chờ tối đa
+const VIEW_IN = 140;         // mét: chỉ gửi cho nhau những người chơi trong tầm này (cùng "phòng")
+const VIEW_OUT = 170;        // ra khỏi tầm này mới ngừng gửi (tránh nhấp nháy ở mép)
+// Nhịp gửi vị trí tự giãn khi đông người (client nội suy mượt nên người chơi không thấy khác biệt)
+const tickDelay = () => (overloaded ? 150 : players.size <= 20 ? 66 : players.size <= 35 ? 90 : 120);
+const snapshotDelay = () => (players.size <= 20 ? 2000 : players.size <= 35 ? 4000 : 6000);
 const players = new Map();   // socket.id -> player
+const waiting = [];          // hàng chờ vào thế giới (socket.id theo thứ tự đến)
+const waitMeta = new Map();  // socket.id -> { t: lần cuối thấy, lastNote: lần cuối báo "đang đông" }
+
+// Đo độ trễ vòng lặp: nếu máy chủ bắt đầu quá tải thì tạm ngừng nhận thêm người mới để người đang chơi không bị giật
+const lagMon = monitorEventLoopDelay({ resolution: 20 });
+lagMon.enable();
+let overloaded = false;
+setInterval(() => {
+  const p99 = lagMon.percentile(99) / 1e6; // ms
+  lagMon.reset();
+  if (!overloaded && players.size >= 10 && p99 > 200) overloaded = true;      // vài người chơi một mình không bao giờ bị chặn
+  else if (overloaded && (players.size < 10 || p99 < 100)) overloaded = false;
+}, 3000);
 
 const CFG_KEYS = ["name", "gender", "bodyType", "hairStyle", "hairColor", "skinColor", "eyeStyle",
   "topStyle", "bottomStyle", "shoeStyle", "outfitColor", "bottomColor", "shoeColor", "hatType", "capColor"];
@@ -88,6 +109,7 @@ const r2 = (n) => Math.round(n * 100) / 100;
 
 function newPlayer() {
   return {
+    sock: null, seen: new Set(), key: "",   // sock: kết nối của người này; seen: những ai họ đang nhìn thấy; key: để biết có thay đổi thật không
     instanceId: null, x: 0, y: 0, z: 2, rotY: 0, speed: 0, riding: false, posture: "stand",
     room: "out", bubble: "", cfg: null, cfgSig: "", lastUpdate: 0, lastChat: 0, dirty: false,
     petId: null,      // thú cưng đang dắt
@@ -105,10 +127,47 @@ function fullView(id, p) {
     petId: p.petId, held: p.held, fs: p.fs, wy: p.wy
   };
 }
-function snapshot() {
-  const out = {};
-  for (const [id, p] of players) out[id] = fullView(id, p);
+// Người chơi `rp` có nhìn thấy `p` không: cùng phòng, và nếu ở ngoài trời thì phải trong tầm nhìn
+function inView(rp, p, wasSeen) {
+  if (!p.cfg || rp.room !== p.room) return false;
+  if (rp.room !== "out") return true;                       // trong nhà thờ / sảnh: toạ độ cục bộ, người chơi ở gần nhau
+  return Math.hypot(rp.x - p.x, rp.z - p.z) <= (wasSeen ? VIEW_OUT : VIEW_IN);
+}
+// Danh sách những người `rp` đang thấy (và cập nhật tập "đã thấy")
+function snapshotFor(rp) {
+  const out = {}, nowSeen = new Set();
+  for (const [id, p] of players) {
+    if (p === rp) continue;
+    if (inView(rp, p, rp.seen.has(id))) { out[id] = fullView(id, p); nowSeen.add(id); }
+  }
+  rp.seen = nowSeen;
   return out;
+}
+const moveTuple = (id, p) => [id, r2(p.x), r2(p.y), r2(p.z), r2(p.rotY), p.speed, p.riding ? 1 : 0, p.posture, p.room, p.bubble,
+  p.petId, p.held, p.fs, p.wy];
+
+// ================== HÀNG CHỜ VÀO THẾ GIỚI ==================
+const hasRoom = () => players.size < MAX_PLAYERS && !overloaded;
+function dropWaiting(id) {
+  const i = waiting.indexOf(id);
+  if (i >= 0) waiting.splice(i, 1);
+  waitMeta.delete(id);
+}
+// Trả { ok:true } nếu được vào ngay; ngược lại xếp hàng và báo "máy chủ đang đông, vui lòng chờ"
+function tryAdmit(socket, now) {
+  const id = socket.id;
+  const inQueue = waiting.includes(id);
+  if (hasRoom() && (waiting.length === 0 || waiting[0] === id)) { dropWaiting(id); return { ok: true, wasWaiting: inQueue }; }
+  const full = !inQueue && waiting.length >= MAX_QUEUE;
+  if (!inQueue && !full) waiting.push(id);
+  const meta = waitMeta.get(id) || { t: now, lastNote: 0 };
+  meta.t = now;
+  waitMeta.set(id, meta);
+  if (now - meta.lastNote >= 3000) {
+    meta.lastNote = now;
+    socket.emit("server_busy", { position: waiting.indexOf(id) + 1, queue: waiting.length, online: players.size, max: MAX_PLAYERS, full });
+  }
+  return { ok: false };
 }
 // ================== VẬT PHẨM BỎ RA ĐẤT (Túi Đồ) ==================
 // Máy chủ giữ danh sách vật phẩm đang nằm trên đất để: (1) người mới vào thấy ngay, (2) chỉ MỘT người nhặt được mỗi món.
@@ -141,7 +200,11 @@ function dropOldestItem() {
 const nearItem = (p, it) => p && Math.hypot(p.x - it.x, p.z - it.z) <= ITEM_REACH;
 
 function removePlayer(id) {
-  if (players.delete(id)) io.emit("player_left", id);
+  dropWaiting(id);
+  if (!players.delete(id)) return;
+  for (const rp of players.values()) {            // chỉ báo cho những ai đang nhìn thấy người này
+    if (rp.seen.delete(id)) rp.sock.emit("player_left", id);
+  }
 }
 
 io.on("connection", (socket) => {
@@ -176,7 +239,6 @@ io.on("connection", (socket) => {
 
   // Người mới nhận ngay danh sách đang online. Chưa tạo nhân vật cho tới khi họ thật sự vào thế giới
   // (trước đây vừa kết nối là hiện "bóng ma" ở điểm xuất phát dù đang ở màn hình tạo nhân vật).
-  socket.emit("state", snapshot());
   socket.emit("world_items", itemsList());
 
   socket.on("player_update", (data) => {
@@ -184,10 +246,13 @@ io.on("connection", (socket) => {
       if (!data || typeof data !== "object") return;
       const now = Date.now();
       let p = players.get(socket.id);
-      let isNew = false;
+      let isNew = false, wasWaiting = false;
       if (!p) {
-        if (players.size >= MAX_PLAYERS) return;
+        const adm = tryAdmit(socket, now);            // còn chỗ thì vào ngay, hết chỗ thì xếp hàng chờ
+        if (!adm.ok) return;
+        wasWaiting = adm.wasWaiting;
         p = newPlayer();
+        p.sock = socket;
         players.set(socket.id, p);
         isNew = true;
       }
@@ -235,9 +300,17 @@ io.on("connection", (socket) => {
         if (sig !== p.cfgSig) { p.cfg = cfg; p.cfgSig = sig; cfgChanged = true; }
       }
 
-      p.dirty = true;
-      if ((isNew || cfgChanged) && p.cfg) socket.broadcast.emit("player_joined", fullView(socket.id, p));
-      if (isNew) socket.emit("world_items", itemsList()); // vừa vào thế giới: gửi lại danh sách vật phẩm trên đất
+      // chỉ đánh dấu "có thay đổi" khi dữ liệu thật sự đổi: người đứng yên không tốn băng thông
+      const key = [r2(p.x), r2(p.y), r2(p.z), r2(p.rotY), p.speed, p.riding ? 1 : 0, p.posture, p.room, p.bubble, p.petId, p.held, p.fs, p.wy].join("|");
+      if (isNew || key !== p.key) { p.key = key; p.dirty = true; }
+      if (cfgChanged && !isNew) { // đổi ngoại hình: gửi bản đầy đủ cho những ai đang thấy người này
+        for (const [rid, rp] of players) if (rid !== socket.id && rp.seen.has(socket.id)) rp.sock.emit("player_joined", fullView(socket.id, p));
+      }
+      if (isNew) { // vừa vào thế giới: gửi những người xung quanh + vật phẩm trên đất
+        socket.emit("state", snapshotFor(p));
+        socket.emit("world_items", itemsList());
+        if (wasWaiting) socket.emit("server_admitted", { online: players.size, max: MAX_PLAYERS });
+      }
     } catch (err) {
       console.error("player_update lỗi:", err && err.message);
     }
@@ -310,22 +383,41 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => { releaseIp(); removePlayer(socket.id); });
 });
 
-// Gửi vị trí gộp ~15Hz, chỉ những ai có thay đổi, dạng gọn (không kèm ngoại hình, có kèm pet / đồ cầm / cần câu)
-setInterval(() => {
-  const moves = [];
-  for (const [id, p] of players) {
-    if (!p.dirty) continue;
-    p.dirty = false;
-    moves.push([id, r2(p.x), r2(p.y), r2(p.z), r2(p.rotY), p.speed, p.riding ? 1 : 0, p.posture, p.room, p.bubble,
-      p.petId, p.held, p.fs, p.wy]);
-  }
-  if (moves.length) io.volatile.emit("moves", moves);
-}, TICK_MS);
+// Gửi vị trí gộp: mỗi người chỉ nhận vị trí của những ai ở gần (cùng phòng, trong tầm nhìn) và chỉ khi có thay đổi.
+// Người mới bước vào tầm nhìn nhận "player_joined", người rời khỏi tầm nhìn nhận "player_left".
+function tick() {
+  try {
+    for (const rp of players.values()) {
+      const moves = [];
+      for (const [id, p] of players) {
+        if (p === rp) continue;
+        const was = rp.seen.has(id);
+        const vis = inView(rp, p, was);
+        if (vis && !was) { rp.seen.add(id); rp.sock.emit("player_joined", fullView(id, p)); }
+        else if (!vis && was) { rp.seen.delete(id); rp.sock.emit("player_left", id); }
+        else if (vis && p.dirty) moves.push(moveTuple(id, p));
+      }
+      if (moves.length) rp.sock.volatile.emit("moves", moves);
+    }
+    for (const p of players.values()) p.dirty = false;
+  } catch (err) { console.error("tick lỗi:", err && err.message); }
+  setTimeout(tick, tickDelay());
+}
+setTimeout(tick, tickDelay());
 
-// Nhịp tim 2s: danh sách đầy đủ => người đứng yên KHÔNG bao giờ biến mất, và client tự đồng bộ lại nếu lỡ gói
+// Nhịp tim: danh sách đầy đủ những người đang thấy => tự sửa lỗi lệch nếu lỡ mất gói; thưa dần khi đông người
+function snapshotLoop() {
+  try { for (const rp of players.values()) rp.sock.emit("state", snapshotFor(rp)); }
+  catch (err) { console.error("snapshot lỗi:", err && err.message); }
+  setTimeout(snapshotLoop, snapshotDelay());
+}
+setTimeout(snapshotLoop, snapshotDelay());
+
+// Người đang chờ mà ngừng gửi tín hiệu (đóng tab, mất mạng) thì bỏ khỏi hàng chờ
 setInterval(() => {
-  if (players.size) io.emit("state", snapshot());
-}, SNAPSHOT_MS);
+  const now = Date.now();
+  for (const id of waiting.slice()) { const m = waitMeta.get(id); if (!m || now - m.t > 8000) dropWaiting(id); }
+}, 2000);
 
 // Vật phẩm nằm trên đất quá 15 phút thì biến mất
 setInterval(() => {
