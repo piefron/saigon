@@ -3076,35 +3076,49 @@
       return new THREE.CanvasTexture(c);
     }
 
+    // cửa sổ hoa hồng kính màu cổ điển (cùng kiểu với cửa sổ hoa hồng bên trong nhà thờ)
     function createRoseWindowTexture() {
       const c = document.createElement("canvas");
-      c.width = 256;
-      c.height = 256;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#0f172a";
-      ctx.beginPath();
-      ctx.arc(128, 128, 124, 0, Math.PI * 2);
-      ctx.fill();
-      const petalColors = ["#38bdf8", "#f43f5e", "#facc15", "#818cf8", "#34d399"];
-      for (let i = 0; i < 12; i++) {
-        const a0 = (i / 12) * Math.PI * 2;
-        const a1 = ((i + 0.82) / 12) * Math.PI * 2;
-        ctx.fillStyle = petalColors[i % petalColors.length];
-        ctx.beginPath();
-        ctx.moveTo(128, 128);
-        ctx.arc(128, 128, 112, a0, a1);
-        ctx.closePath();
-        ctx.fill();
+      c.width = 512; c.height = 512;
+      const x = c.getContext("2d"), cx = 256;
+      const pal = ["#dc2626", "#2563eb", "#facc15", "#16a34a", "#a21caf", "#f97316"];
+      x.fillStyle = "#d9ccb0"; x.beginPath(); x.arc(cx, cx, 254, 0, 7); x.fill();
+      for (let i = 0; i < 16; i++) { x.fillStyle = pal[i % pal.length]; x.beginPath(); x.moveTo(cx, cx); x.arc(cx, cx, 236, i * Math.PI / 8, (i + 1) * Math.PI / 8); x.closePath(); x.fill(); }
+      for (let i = 0; i < 8; i++) { x.fillStyle = pal[(i + 3) % pal.length]; x.beginPath(); x.moveTo(cx, cx); x.arc(cx, cx, 150, i * Math.PI / 4, (i + 1) * Math.PI / 4); x.closePath(); x.fill(); }
+      x.fillStyle = "#fef3c7"; x.beginPath(); x.arc(cx, cx, 72, 0, 7); x.fill();
+      for (let i = 0; i < 6; i++) { x.fillStyle = pal[(i + 1) % pal.length]; x.beginPath(); x.moveTo(cx, cx); x.arc(cx, cx, 66, i * Math.PI / 3, (i + 1) * Math.PI / 3); x.closePath(); x.fill(); }
+      x.fillStyle = "#fde047"; x.beginPath(); x.arc(cx, cx, 20, 0, 7); x.fill();
+      x.strokeStyle = "#111827"; x.lineWidth = 6;
+      [236, 150, 72, 20].forEach(r => { x.beginPath(); x.arc(cx, cx, r, 0, 7); x.stroke(); });
+      for (let i = 0; i < 16; i++) { x.beginPath(); x.moveTo(cx + Math.cos(i * Math.PI / 8) * 72, cx + Math.sin(i * Math.PI / 8) * 72); x.lineTo(cx + Math.cos(i * Math.PI / 8) * 236, cx + Math.sin(i * Math.PI / 8) * 236); x.stroke(); }
+      x.strokeStyle = "#8b7355"; x.lineWidth = 12; x.beginPath(); x.arc(cx, cx, 250, 0, 7); x.stroke();
+      return new THREE.CanvasTexture(c);
+    }
+
+    // kính màu nhọn kiểu Gothic (cùng thuật toán với cửa sổ bên trong nhà thờ)
+    function createGothicGlassTexture(seed, pal) {
+      const W = 256, H = 512;
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d");
+      let st = (seed >>> 0) || 1; const R = () => (st = (st * 1664525 + 1013904223) >>> 0) / 4294967296;
+      const arch = (ins) => { x.beginPath(); x.moveTo(24 + ins, H - 10); x.lineTo(24 + ins, 210); x.quadraticCurveTo(24 + ins, 80 + ins, 128, 12 + ins * 1.5); x.quadraticCurveTo(232 - ins, 80 + ins, 232 - ins, 210); x.lineTo(232 - ins, H - 10); x.closePath(); };
+      arch(0); x.fillStyle = "#d9ccb0"; x.fill();
+      x.save(); arch(14); x.clip();
+      const rows = 9, ch = H / rows;
+      for (let r = 0; r < rows; r++) for (let k = 0; k < 2; k++) {
+        x.fillStyle = pal[Math.floor(R() * pal.length)]; x.fillRect(k * 128, r * ch, 128, ch);
+        const g = x.createLinearGradient(k * 128, r * ch, k * 128 + 128, r * ch + ch); g.addColorStop(0, "rgba(255,255,255,0.30)"); g.addColorStop(1, "rgba(0,0,0,0.20)"); x.fillStyle = g; x.fillRect(k * 128, r * ch, 128, ch);
       }
-      ctx.strokeStyle = "#e7e5e4";
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.arc(128, 128, 64, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.fillStyle = "#fef08a";
-      ctx.beginPath();
-      ctx.arc(128, 128, 22, 0, Math.PI * 2);
-      ctx.fill();
+      x.beginPath(); x.arc(128, 128, 54, 0, 7); x.fillStyle = "#fef3c7"; x.fill();
+      for (let i = 0; i < 8; i++) { x.fillStyle = pal[(i + 1) % pal.length]; x.beginPath(); x.moveTo(128, 128); x.arc(128, 128, 50, i * Math.PI / 4, (i + 1) * Math.PI / 4); x.closePath(); x.fill(); }
+      x.beginPath(); x.arc(128, 128, 14, 0, 7); x.fillStyle = "#fde047"; x.fill();
+      x.strokeStyle = "#111827"; x.lineWidth = 4;
+      for (let r = 1; r < rows; r++) { x.beginPath(); x.moveTo(0, r * ch); x.lineTo(W, r * ch); x.stroke(); }
+      x.beginPath(); x.moveTo(128, 0); x.lineTo(128, H); x.stroke();
+      x.beginPath(); x.arc(128, 128, 54, 0, 7); x.stroke();
+      for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(128, 128); x.lineTo(128 + Math.cos(i * Math.PI / 4) * 54, 128 + Math.sin(i * Math.PI / 4) * 54); x.stroke(); }
+      x.restore();
+      arch(14); x.strokeStyle = "#8b7355"; x.lineWidth = 6; x.stroke();
       return new THREE.CanvasTexture(c);
     }
 
@@ -3516,6 +3530,51 @@
       const bar = addBlock(parent, 0.09, h - 0.1, 0.06, frameMat, x + nx * 0.26, y + h * 0.5 - 0.05, z + nz * 0.26);
       bar.rotation.y = rotY;
     }
+    // ===== CỬA SỔ GOTHIC CHO NHÀ THỜ: khung đá vòm nhọn + kính màu cổ điển =====
+    // hình vòm trùng khớp với hình vòm trong texture kính màu (vai ở 0.596h, điểm uốn 0.861h)
+    function gothicArchShape(w, h) {
+      const r = w * 0.5;
+      const sh = new THREE.Shape();
+      sh.moveTo(-r, 0);
+      sh.lineTo(-r, h * 0.596);
+      sh.quadraticCurveTo(-r, h * 0.861, 0, h);
+      sh.quadraticCurveTo(r, h * 0.861, r, h * 0.596);
+      sh.lineTo(r, 0);
+      sh.lineTo(-r, 0);
+      return sh;
+    }
+    function addGothicPanel(parent, w, h, depth, mat, x, y, z, rotY = 0) {
+      const geo = new THREE.ExtrudeGeometry(gothicArchShape(w, h), { depth, bevelEnabled: false, curveSegments: 16 });
+      geo.translate(0, 0, -depth * 0.5);
+      const m = addPart(parent, geo, mat, x, y, z);
+      m.rotation.y = rotY;
+      return m;
+    }
+    let _gothicRevealMat = null;
+    // (x,z) nằm trên mặt tường; glassMat là vật liệu kính màu có texture từ createGothicGlassTexture
+    function addGothicWindow(parent, w, h, glassMat, frameMat, x, y, z, rotY = 0) {
+      if (!_gothicRevealMat) _gothicRevealMat = stdMat("#2a1d14", 0.9);
+      const nx = Math.sin(rotY), nz = Math.cos(rotY);
+      addGothicPanel(parent, w + 0.56, h + 0.44, 0.22, frameMat, x + nx * 0.08, y - 0.12, z + nz * 0.08, rotY);     // khung đá
+      addGothicPanel(parent, w + 0.12, h + 0.06, 0.24, _gothicRevealMat, x + nx * 0.10, y - 0.03, z + nz * 0.10, rotY); // hốc tối
+      const pw = w * 256 / 208, ph = h * 512 / 490; // texture: vòm rộng 208/256, cao 490/512
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), glassMat);
+      plane.position.set(x + nx * 0.235, y + ph * 0.5 - ph * 10 / 512, z + nz * 0.235);
+      plane.rotation.y = rotY;
+      parent.add(plane);
+      const sill = addBlock(parent, w + 0.72, 0.16, 0.36, frameMat, x + nx * 0.2, y - 0.2, z + nz * 0.2);
+      sill.rotation.y = rotY;
+    }
+    // ô thoáng chuông tháp (chớp gỗ) cùng dáng vòm nhọn
+    function addGothicOpening(parent, w, h, fillMat, frameMat, x, y, z, rotY = 0) {
+      const nx = Math.sin(rotY), nz = Math.cos(rotY);
+      addGothicPanel(parent, w + 0.56, h + 0.44, 0.22, frameMat, x + nx * 0.08, y - 0.12, z + nz * 0.08, rotY);
+      addGothicPanel(parent, w, h, 0.24, fillMat, x + nx * 0.14, y, z + nz * 0.14, rotY);
+      const bar = addBlock(parent, 0.09, h * 0.86, 0.06, frameMat, x + nx * 0.28, y + h * 0.43, z + nz * 0.28);
+      bar.rotation.y = rotY;
+      const sill = addBlock(parent, w + 0.72, 0.16, 0.36, frameMat, x + nx * 0.2, y - 0.2, z + nz * 0.2);
+      sill.rotation.y = rotY;
+    }
     // tam giác đầu hồi
     function addGable(parent, w, h, depth, mat, x, y, z, rotY = 0) {
       const s = new THREE.Shape();
@@ -3556,6 +3615,18 @@
       const tile = stdMat("#a4452a", 0.6, { side: THREE.DoubleSide });
       const glassCols = ["#38bdf8", "#f43f5e", "#facc15", "#a855f7", "#34d399"];
       const glass = glassCols.map(c => stdMat(c, 0.2, { emissive: c, emissiveIntensity: 0.4 }));
+      // kính màu cổ điển: cùng 3 bảng màu với cửa sổ bên trong nhà thờ
+      const gothicPalettes = [
+        ["#dc2626", "#2563eb", "#facc15", "#16a34a", "#7c3aed"],
+        ["#2563eb", "#f59e0b", "#dc2626", "#0ea5e9", "#a21caf"],
+        ["#16a34a", "#dc2626", "#2563eb", "#f97316", "#facc15"]
+      ];
+      const G3 = gothicPalettes.map((p, i) => {
+        const t = createGothicGlassTexture(11 + i * 7, p);
+        return new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.42, roughness: 0.35, alphaTest: 0.5, side: THREE.DoubleSide });
+      });
+      const roseTexShared = createRoseWindowTexture();
+      const roseMat = () => stdMat("#ffffff", 0.35, { map: roseTexShared, emissiveMap: roseTexShared, emissive: new THREE.Color("#ffffff"), emissiveIntensity: 0.4, side: THREE.DoubleSide });
 
       const cross = (x, y, z, s = 1) => {
         addBlock(g, 0.18 * s, 2.2 * s, 0.18 * s, zinc, x, y + 1.1 * s, z);
@@ -3574,8 +3645,8 @@
         const roof = addBlock(g, 4.9, 0.4, 19.8, tile, side * 8.95, 10.55, -9.8);
         roof.rotation.z = side * -0.3;
         [-17.9, -8.6, -5.0, -1.9].forEach((wz, i) => {
-          addArchWindow(g, 1.5, 4.8, glass[(i + (side > 0 ? 2 : 0)) % 5], stone, side * 10.9, 3.0, wz, side * Math.PI / 2);
-          addArchWindow(g, 1.2, 3.2, glass[(i + 1) % 5], stone, side * 6.8, 12.6, wz, side * Math.PI / 2);
+          addGothicWindow(g, 1.5, 4.8, G3[(((i + (side > 0 ? 2 : 0)) % 5) % 3 + 3) % 3], stone, side * 10.9, 3.0, wz, side * Math.PI / 2);
+          addGothicWindow(g, 1.2, 3.2, G3[(((i + 1) % 5) % 3 + 3) % 3], stone, side * 6.8, 12.6, wz, side * Math.PI / 2);
           addBlock(g, 0.8, 9.6, 0.7, brickMat, side * 11.05, 5.4, wz + 1.65);
           addPart(g, new THREE.ConeGeometry(0.55, 1.3, 4), stone, side * 11.05, 10.85, wz + 1.65);
         });
@@ -3587,8 +3658,8 @@
         addGable(g, 6.2, 3.8, 5.8, tile, side * 9.6, 15.6, -13.2, Math.PI / 2);
         addGable(g, 5.5, 3.4, 0.35, gableBrick, side * 12.45, 15.6, -13.2, Math.PI / 2);
         addPart(g, new THREE.TorusGeometry(1.45, 0.2, 10, 28), stone, side * 12.55, 11.4, -13.2).rotation.y = Math.PI / 2;
-        addPart(g, new THREE.CircleGeometry(1.4, 28), stdMat("#ffffff", 0.3, { map: createRoseWindowTexture() }), side * 12.46, 11.4, -13.2).rotation.y = side * Math.PI / 2;
-        [-1.2, 1.2].forEach(o => addArchWindow(g, 1.1, 4.2, glass[side > 0 ? 0 : 3], stone, side * 12.4, 2.8, -13.2 + o, side * Math.PI / 2));
+        addPart(g, new THREE.CircleGeometry(1.4, 28), roseMat(), side * 12.46, 11.4, -13.2).rotation.y = side * Math.PI / 2;
+        [-1.2, 1.2].forEach(o => addGothicWindow(g, 1.1, 4.2, G3[((side > 0 ? 0 : 3) % 3 + 3) % 3], stone, side * 12.4, 2.8, -13.2 + o, side * Math.PI / 2));
         cross(side * 12.45, 19.0, -13.2, 0.7);
       });
 
@@ -3600,8 +3671,8 @@
       addPart(g, new THREE.CylinderGeometry(6.2, 7.7, 1.5, 28), tile, 0, 9.7, AZ);
       [-0.45, -0.22, 0, 0.22, 0.45].forEach((o, i) => {
         const th = Math.PI + o * Math.PI;
-        addArchWindow(g, 1.0, 3.2, glass[i % 5], stone, Math.sin(th) * 6.15, 11.2, AZ + Math.cos(th) * 6.15, th);
-        addArchWindow(g, 1.2, 3.8, glass[(i + 2) % 5], stone, Math.sin(th) * 7.4, 2.9, AZ + Math.cos(th) * 7.4, th);
+        addGothicWindow(g, 1.0, 3.2, G3[((i % 5) % 3 + 3) % 3], stone, Math.sin(th) * 6.15, 11.2, AZ + Math.cos(th) * 6.15, th);
+        addGothicWindow(g, 1.2, 3.8, G3[(((i + 2) % 5) % 3 + 3) % 3], stone, Math.sin(th) * 7.4, 2.9, AZ + Math.cos(th) * 7.4, th);
       });
 
       // ---------- mặt tiền giữa ----------
@@ -3618,9 +3689,9 @@
       // cửa sổ hoa hồng lớn
       addPart(g, new THREE.TorusGeometry(2.55, 0.28, 14, 40), stone, 0, 16.2, 5.2);
       addPart(g, new THREE.TorusGeometry(2.95, 0.12, 8, 40), stone, 0, 16.2, 5.14);
-      addPart(g, new THREE.CircleGeometry(2.45, 40), stdMat("#ffffff", 0.3, { map: createRoseWindowTexture(), emissive: "#0369a1", emissiveIntensity: 0.3 }), 0, 16.2, 5.15);
+      addPart(g, new THREE.CircleGeometry(2.45, 40), roseMat(), 0, 16.2, 5.15);
       // hàng cửa sổ vòm nhỏ
-      [-3.0, -1.5, 0, 1.5, 3.0].forEach((wx, i) => addArchWindow(g, 0.82, 2.5, glass[i % 5], stone, wx, 9.4, 5.1));
+      [-3.0, -1.5, 0, 1.5, 3.0].forEach((wx, i) => addGothicWindow(g, 0.82, 2.5, G3[((i % 5) % 3 + 3) % 3], stone, wx, 9.4, 5.1));
       [8.5, 12.9, 20.7].forEach(y => addBlock(g, 9.4, 0.36, 0.45, stone, 0, y, 5.15));
 
       // ---------- 2 tháp chuông ----------
@@ -3638,13 +3709,13 @@
           addPart(g, new THREE.SphereGeometry(0.16, 8, 8), stone, tx + sx * 2.75, 38.3, cz + sz * 2.75);
         });
         const outer = Math.sign(tx);
-        addArchWindow(g, 1.5, 3.6, glass[0], stone, tx, 9.6, cz + 3.2);
-        addArchWindow(g, 1.5, 3.6, glass[3], stone, tx + outer * 3.2, 9.6, cz, outer * Math.PI / 2);
+        addGothicWindow(g, 1.5, 3.6, G3[((0) % 3 + 3) % 3], stone, tx, 9.6, cz + 3.2);
+        addGothicWindow(g, 1.5, 3.6, G3[((3) % 3 + 3) % 3], stone, tx + outer * 3.2, 9.6, cz, outer * Math.PI / 2);
         [0, 1, 2, 3].forEach(face => {
           const ry = face * Math.PI / 2, nx = Math.sin(ry), nz = Math.cos(ry), ux = Math.cos(ry), uz = -Math.sin(ry);
           [-1.15, 1.15].forEach(o => {
-            addArchWindow(g, 1.25, 5.2, face % 2 ? louver : glass[2], stone, tx + nx * 2.95 + ux * o, 17.0, cz + nz * 2.95 + uz * o, ry);
-            addArchWindow(g, 1.4, 6.4, louver, stone, tx + nx * 2.75 + ux * o, 26.4, cz + nz * 2.75 + uz * o, ry);
+            (face % 2 ? addGothicOpening : addGothicWindow)(g, 1.25, 5.2, face % 2 ? louver : G3[2], stone, tx + nx * 2.95 + ux * o, 17.0, cz + nz * 2.95 + uz * o, ry);
+            addGothicOpening(g, 1.4, 6.4, louver, stone, tx + nx * 2.75 + ux * o, 26.4, cz + nz * 2.75 + uz * o, ry);
             for (let k = 0; k < 6; k++) {
               const slat = addBlock(g, 1.3, 0.12, 0.35, stone, tx + nx * 2.98 + ux * o, 27.0 + k * 0.78, cz + nz * 2.98 + uz * o);
               slat.rotation.y = ry;
@@ -6309,13 +6380,8 @@
         const dome = new THREE.Mesh(new THREE.SphereGeometry(RA, 44, 16, Math.PI, Math.PI, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ map: domeTex, roughness: 0.7, side: THREE.DoubleSide }));
         dome.position.set(0, 19, ACZ); dome.scale.y = 0.55; CG.add(dome);
         const ring = new THREE.Mesh(new THREE.TorusGeometry(RA, 0.26, 8, 40, Math.PI), goldTrimMat); ring.rotation.x = Math.PI / 2; ring.rotation.z = Math.PI; ring.position.set(0, 19, ACZ); CG.add(ring);
-        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(RA, 0.16, 8, 40, Math.PI), goldTrimMat); ring2.rotation.x = Math.PI / 2; ring2.rotation.z = Math.PI; ring2.position.set(0, 9.6, ACZ); CG.add(ring2);
         [-RA, RA].forEach(px => { cyl(0.7, 0.8, 19, stoneM, px, 9.5, ACZ, 16); box(1.9, 0.55, 1.9, stoneLt, px, 19.2, ACZ); box(1.8, 0.7, 1.8, stoneDk, px, 0.35, ACZ); cathedralPropColliders.push({ x: px, z: ACZ, r: 1.0 }); });
-        for (let i = 0; i < 3; i++) {   // ba cửa sổ kính màu trên mảng tường hậu cung
-          const th = Math.PI + (i - 1) * 0.5, rr = RA - 0.12;
-          const gm = new THREE.MeshBasicMaterial({ map: glassTexs[i % 3], transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: "#f2f2f2" });
-          const w = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 7.2), gm); w.position.set(Math.sin(th) * rr, 11.0, ACZ + Math.cos(th) * rr); w.rotation.y = th + Math.PI; CG.add(w);
-        } }
+      }
       // lan can rước lễ
       const railIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.09, 0.8, 8), marbleWhite, 48);
       { const o = new THREE.Object3D(); let k = 0;
@@ -6578,6 +6644,54 @@
         if (o.haloOn !== false) haloBuild(g, 2.78, 0.34, -0.14);
         return g;
       };
+      // ---- Thánh Giuse: tay phải cầm cành huệ, tay trái đặt lên ngực ----
+      const buildJosephStatue = () => {
+        const robeM = paint("#7a5230", 0.6), sleeveM = paint("#7a5230", 0.6, { side: THREE.DoubleSide });
+        const g = bodyBuild({ robe: robeM, head: { beard: true, hairMat: hairBrown, longHair: 0.16 }, folds: 9, amp: 0.05, headTilt: 0.1, hem: std("#c9a227", 0.4, { metalness: 0.5 }) });
+        mantleBuild(g, paint("#cfa94e", 0.6, { side: THREE.DoubleSide }), { open: 0.3, trim: true });
+        armBuild(g, [-0.32, 2.15, 0.02], [-0.52, 1.74, 0.2], [-0.1, 1.93, 0.46], robeM, sleeveM, 0.078);
+        handBuild(g, [-0.1, 1.94, 0.47], [0.5, 0.3, 0.3], "open", 0.95);
+        armBuild(g, [0.32, 2.15, 0.02], [0.5, 1.8, 0.2], [0.34, 1.75, 0.5], robeM, sleeveM, 0.078);
+        handBuild(g, [0.34, 1.76, 0.5], [0.3, -0.2, -0.2], "hold", 0.95);
+        const lilyM = std("#fafaf9", 0.4, { side: THREE.DoubleSide }), leafM = std("#4d7c0f", 0.6, { side: THREE.DoubleSide });
+        taper(g, [0.34, 0.9, 0.5], [0.37, 2.5, 0.5], 0.016, 0.011, leafM, 6);
+        [-1, 1].forEach(s => { const lf = mesh(new THREE.ConeGeometry(0.035, 0.5, 5), leafM, 0.34 + s * 0.07, 1.35, 0.5, g); lf.rotation.z = -s * 0.28; });
+        [[-0.08, 2.52], [0.08, 2.52], [0.0, 2.64]].forEach(([dx, y]) => {
+          const f = mesh(new THREE.ConeGeometry(0.07, 0.19, 8, 1, true), lilyM, 0.37 + dx, y, 0.5, g); f.rotation.x = Math.PI; f.rotation.z = dx * 2.2;
+          mesh(new THREE.SphereGeometry(0.014, 6, 5), goldP, 0.37 + dx, y + 0.05, 0.5, g);
+        });
+        haloBuild(g, 2.78, 0.34, -0.14);
+        return g;
+      };
+      // ---- Đức Mẹ ẵm Chúa Hài Đồng ----
+      const makeBabyJesus = (parent, x, y, z, sc, rz) => {
+        const kid = new THREE.Group(); kid.position.set(x, y, z); kid.scale.setScalar(sc); kid.rotation.z = rz; parent.add(kid);
+        mesh(robeGeo([[0.0, 0.0], [0.17, 0.0], [0.16, 0.25], [0.12, 0.5], [0.06, 0.62]], { folds: 5, amp: 0.05, segs: 24 }), creamP, 0, 0, 0, kid);
+        const kh = headBuild(kid, { hairMat: hairBrown }); kh.scale.setScalar(0.4); kh.position.set(0, 0.76, 0);
+        taper(kid, [-0.12, 0.5, 0.06], [-0.28, 0.76, 0.12], 0.03, 0.026, skinM, 6);
+        taper(kid, [0.12, 0.5, 0.06], [0.22, 0.66, 0.2], 0.03, 0.026, skinM, 6);
+        haloBuild(kid, 0.76, 0.19, -0.08);
+        return kid;
+      };
+      const buildMotherChildStatue = () => {
+        const g = new THREE.Group();
+        g.add(bodyBuild({ robe: whiteP, slim: true, head: { hair: false }, folds: 8, amp: 0.045, sandal: false, hem: goldP, headTilt: 0.12 }));
+        const blue = paint("#2f5fb5", 0.5, { side: THREE.DoubleSide });
+        const veilPts = [[0.0, 3.09], [0.2, 3.06], [0.285, 2.88], [0.31, 2.58], [0.36, 2.25], [0.44, 1.9], [0.52, 1.45], [0.6, 0.95], [0.67, 0.4], [0.72, 0.03]];
+        mesh(robeGeo(veilPts, { folds: 6, amp: 0.07, segs: 52, phiStart: Math.PI * 0.2, phiLength: Math.PI * 1.6, ph: 0.6 }), blue, 0, 0.0, -0.03, g);
+        const edgeA = Math.PI * 0.2;
+        [edgeA, -edgeA].forEach(a => { const e = mesh(new THREE.CylinderGeometry(0.012, 0.012, 2.9, 5), goldP, Math.sin(a) * 0.55, 1.5, Math.cos(a) * 0.55 - 0.03, g); e.rotation.x = 0.08; e.rotation.z = -Math.sign(a) * 0.12; });
+        mesh(new THREE.TorusGeometry(0.325, 0.03, 8, 36), blue, 0, 1.3, 0, g).rotation.x = Math.PI / 2;
+        // hai tay bồng Hài Nhi: tay trái đỡ phía dưới, tay phải đỡ lưng
+        armBuild(g, [-0.27, 2.18, 0.02], [-0.5, 1.78, 0.22], [-0.3, 1.45, 0.56], whiteP, paint("#f7f2e8", 0.5), 0.072);
+        handBuild(g, [-0.3, 1.46, 0.57], [1.2, 0.2, 0.3], "open", 0.95);
+        armBuild(g, [0.27, 2.18, 0.02], [0.46, 1.8, 0.2], [0.12, 1.84, 0.5], whiteP, paint("#f7f2e8", 0.5), 0.072);
+        handBuild(g, [0.12, 1.85, 0.51], [0.5, -0.3, -0.3], "hold", 0.95);
+        makeBabyJesus(g, -0.12, 1.5, 0.5, 1.0, 0.1);
+        haloBuild(g, 2.78, 0.34, -0.14);
+        for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; mesh(new THREE.OctahedronGeometry(0.03, 0), goldP, Math.cos(a) * 0.3, 3.2 + Math.sin(a) * 0.05, Math.sin(a) * 0.3 - 0.05, g); }
+        return g;
+      };
       // ---- thiên thần quỳ thờ lạy ----
       const buildAngel = () => {
         const g = new THREE.Group(), robe = whiteP;
@@ -6641,14 +6755,14 @@
       };
       const crucifix = new THREE.Group(); crucifix.position.set(0, 0, -25.3); CG.add(crucifix);
       const CY = 13.2;
-      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const ray = box(0.08, i % 2 ? 1.5 : 2.4, 0.04, goldTrimMat, Math.cos(a) * 3.3, CY - 1.0 + Math.sin(a) * 3.3, -0.3, crucifix); ray.rotation.z = a - Math.PI / 2; }
+      for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; const ray = box(0.07, i % 2 ? 1.2 : 1.9, 0.04, goldTrimMat, Math.cos(a) * 2.7, CY - 0.7 + Math.sin(a) * 2.7, -0.3, crucifix); ray.rotation.z = a - Math.PI / 2; }
       { const crossWood = std("#4a2c14", 0.55);
-        box(0.5, 9.0, 0.34, crossWood, 0, CY - 1.7, 0, crucifix); box(4.6, 0.5, 0.34, crossWood, 0, CY, 0, crucifix);
-        box(0.06, 8.8, 0.02, goldTrimMat, 0, CY - 1.7, 0.18, crucifix); box(4.4, 0.06, 0.02, goldTrimMat, 0, CY, 0.18, crucifix);
-        [[0, CY + 2.95], [0, CY - 6.35], [-2.4, CY], [2.4, CY]].forEach(([x, y], i) => { box(i < 2 ? 0.7 : 0.24, i < 2 ? 0.24 : 0.7, 0.38, goldTrimMat, x, y, 0, crucifix); });
+        box(0.42, 7.0, 0.3, crossWood, 0, CY - 1.4, 0, crucifix); box(3.9, 0.42, 0.3, crossWood, 0, CY, 0, crucifix);
+        box(0.05, 6.8, 0.02, goldTrimMat, 0, CY - 1.4, 0.16, crucifix); box(3.7, 0.05, 0.02, goldTrimMat, 0, CY, 0.16, crucifix);
+        [[0, CY + 2.2], [0, CY - 5.05], [-2.0, CY], [2.0, CY]].forEach(([x, y], i) => { box(i < 2 ? 0.58 : 0.2, i < 2 ? 0.2 : 0.58, 0.34, goldTrimMat, x, y, 0, crucifix); });
         { const [pc, px] = newCanvas(200, 64); px.fillStyle = "#f8fafc"; px.fillRect(0, 0, 200, 64); px.strokeStyle = "#78350f"; px.lineWidth = 5; px.strokeRect(3, 3, 194, 58);
           px.fillStyle = "#7f1d1d"; px.font = "bold 44px serif"; px.textAlign = "center"; px.textBaseline = "middle"; px.fillText("INRI", 100, 35);
-          const inri = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.36), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pc), roughness: 0.6 })); inri.position.set(0, CY + 0.95, 0.2); crucifix.add(inri); } }
+          const inri = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.31), new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pc), roughness: 0.6 })); inri.position.set(0, CY + 0.9, 0.18); crucifix.add(inri); } }
       { const christ = buildChrist(); christ.scale.setScalar(0.98); christ.position.set(0, CY - 0.3, 0.3); bake(christ).forEach(m => crucifix.add(m)); }
       // đèn rọi thánh giá
       const cathLights = [];
@@ -6675,18 +6789,17 @@
           cyl(0.06, 0.06, 0.5, marbleWhite, sx + dx, by + 2.05, Z0 + 2.6, 8); mesh(new THREE.SphereGeometry(0.07, 8, 6), flameMat, sx + dx, by + 2.38, Z0 + 2.6); });
         [-0.95, 0.95].forEach(dx => cathedralPropColliders.push({ x: sx + dx, z: Z0 + 3.2, r: 1.0 }));
       };
-      sideAltar(-21.4, buildJesusStatue());
-      sideAltar(21.4, buildMaryStatue());
-      const nicheStatue = (sx, statue) => {   // khám thờ nhỏ trên bục cung thánh, sát tường hậu
-        const by = 0.45, darkM = new THREE.MeshStandardMaterial({ color: "#2a2f45", roughness: 0.8 });
-        box(3.4, 9.0, 0.45, stoneM, sx, by + 4.5, Z0 + 0.3); mesh(new THREE.PlaneGeometry(2.5, 6.0), darkM, sx, by + 3.4, Z0 + 0.56); mesh(new THREE.CircleGeometry(1.25, 24, 0, Math.PI), darkM, sx, by + 6.4, Z0 + 0.56);
-        mesh(new THREE.TorusGeometry(1.3, 0.08, 8, 24, Math.PI), goldTrimMat, sx, by + 6.4, Z0 + 0.54); box(0.4, 0.3, 0.8, stoneLt, sx, by + 8.6, Z0 + 0.5);
-        cyl(0.7, 0.85, 1.5, marbleWhite, sx, by + 0.75, Z0 + 1.2, 20); cyl(0.9, 0.9, 0.1, goldTrimMat, sx, by + 1.5, Z0 + 1.2, 20);
-        statueAt(statue, sx, by + 1.55, Z0 + 1.2, 0, 1.3);
-        [-1.2, 1.2].forEach(dx => { cyl(0.05, 0.07, 1.2, goldTrimMat, sx + dx, by + 0.6, Z0 + 2.0, 8); cyl(0.05, 0.05, 0.4, marbleWhite, sx + dx, by + 1.4, Z0 + 2.0, 8); mesh(new THREE.SphereGeometry(0.06, 8, 6), flameMat, sx + dx, by + 1.66, Z0 + 2.0); });
+      // (đã bỏ hai tượng sát ngoài cùng: Thánh Tâm Chúa Giêsu và Đức Mẹ Vô Nhiễm)
+      const nicheStatue = (sx, statue) => {   // khám thờ trên bục cung thánh, sát tường hậu (tượng to hơn)
+        const by = 0.45, K = 1.6, darkM = new THREE.MeshStandardMaterial({ color: "#2a2f45", roughness: 0.8 });
+        box(4.2, 9.6, 0.45, stoneM, sx, by + 4.8, Z0 + 0.3); mesh(new THREE.PlaneGeometry(3.2, 6.6), darkM, sx, by + 3.7, Z0 + 0.56); mesh(new THREE.CircleGeometry(1.6, 28, 0, Math.PI), darkM, sx, by + 7.0, Z0 + 0.56);
+        mesh(new THREE.TorusGeometry(1.66, 0.09, 8, 28, Math.PI), goldTrimMat, sx, by + 7.0, Z0 + 0.54); box(0.4, 0.3, 0.8, stoneLt, sx, by + 9.2, Z0 + 0.5);
+        cyl(0.85, 1.0, 1.5, marbleWhite, sx, by + 0.75, Z0 + 1.3, 22); cyl(1.05, 1.05, 0.1, goldTrimMat, sx, by + 1.5, Z0 + 1.3, 22);
+        statueAt(statue, sx, by + 1.55, Z0 + 1.3, 0, K);
+        [-1.5, 1.5].forEach(dx => { cyl(0.05, 0.07, 1.2, goldTrimMat, sx + dx, by + 0.6, Z0 + 2.3, 8); cyl(0.05, 0.05, 0.4, marbleWhite, sx + dx, by + 1.4, Z0 + 2.3, 8); mesh(new THREE.SphereGeometry(0.06, 8, 6), flameMat, sx + dx, by + 1.66, Z0 + 2.3); });
       };
-      nicheStatue(-15.4, buildSaint({ robe: "#7a5230", mantle: "#c9a85c", beard: true, hair: "brown", attr: { type: "child", lily: true }, folds: 8 }));   // Thánh Giuse
-      nicheStatue(15.4, buildSaint({ robe: "#3a5f9b", mantle: "#e0b43a", beard: true, hair: "grey", attr: { type: "keys" }, folds: 8, trimMantle: true }));  // Thánh Phêrô
+      nicheStatue(-15.4, buildJosephStatue());   // Thánh Giuse
+      nicheStatue(15.4, buildMotherChildStatue());  // Đức Mẹ ẵm Chúa Hài Đồng
       [-1, 1].forEach(s => { const an = buildAngel(); statueAt(an, s * 4.6, 0.45, -18.6, -s * 0.5, 1.1); cathedralPropColliders.push({ x: s * 4.6, z: -18.6, r: 0.8 }); });
       const pierSaint = (idx, sd, statue) => {
         const z = PIER_Z[idx], by = 4.4, x = sd * 14.7, ry = sd < 0 ? Math.PI / 2 : -Math.PI / 2;

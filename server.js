@@ -5,13 +5,48 @@ const http = require("http");
 const { Server } = require("socket.io");
 
 const app = express();
+app.disable("x-powered-by");   // không khoe đang chạy Express
+app.set("trust proxy", true);  // Render đứng sau proxy: lấy đúng giao thức / IP thật
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  if (req.headers["x-forwarded-proto"] === "https") res.setHeader("Strict-Transport-Security", "max-age=15552000");
+  next();
+});
 const server = http.createServer(app);
+
+// ================== BẢO MẬT KẾT NỐI ==================
+// Chỉ nhận kết nối realtime từ chính trang game này (cùng tên miền) hoặc từ tên miền bạn khai trong ALLOWED_ORIGINS
+// (ví dụ: ALLOWED_ORIGINS=https://tengame.com,https://www.tengame.com). Người chơi bình thường không thấy khác biệt gì.
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || "").split(",").map((o) => o.trim().replace(/\/$/, "")).filter(Boolean);
+function originAllowed(req) {
+  const origin = req.headers.origin;
+  if (!origin) return true;                                   // yêu cầu cùng nguồn không gửi Origin
+  try {
+    const u = new URL(origin);
+    if (u.host === req.headers.host) return true;             // trang game do chính server này phục vụ
+    if (ALLOWED_ORIGINS.includes(u.origin)) return true;
+    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") return true; // chạy thử trên máy
+  } catch (_) { /* Origin lạ: từ chối */ }
+  return false;
+}
 const io = new Server(server, {
-  cors: { origin: "*", methods: ["GET", "POST"] },
+  cors: { origin: ALLOWED_ORIGINS.length ? ALLOWED_ORIGINS : false, methods: ["GET", "POST"] },
+  allowRequest: (req, cb) => cb(null, originAllowed(req)),
   pingInterval: 10000,       // ping mỗi 10s
   pingTimeout: 25000,        // 25s không phản hồi mới coi là rớt mạng (chịu được tab nền/mạng chập chờn)
-  maxHttpBufferSize: 1e5     // chặn gói tin quá lớn
+  maxHttpBufferSize: 2e4     // chặn gói tin quá lớn (dữ liệu hợp lệ chỉ vài trăm byte)
 });
+
+const MAX_CONN_PER_IP = 10;                 // đủ rộng cho cả nhà / quán net dùng chung một IP
+const ipCount = new Map();
+function clientIp(socket) {
+  const xf = socket.handshake.headers["x-forwarded-for"];
+  const raw = typeof xf === "string" && xf ? xf.split(",")[0].trim() : socket.handshake.address;
+  return String(raw || "?").slice(0, 64);
+}
+// bỏ ký tự điều khiển, ký tự vô hình và ký tự đảo chiều chữ (dùng để giả mạo tên / chat); vẫn giữ nguyên chữ, emoji, dấu < >
+const stripBad = (str) => String(str).replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "");
 
 // Tự tìm đúng file Index.html / index.html (tránh lỗi hoa/thường trên Linux/Render)
 function resolveHtmlFile() {
@@ -34,11 +69,17 @@ const players = new Map();   // socket.id -> player
 const CFG_KEYS = ["name", "gender", "bodyType", "hairStyle", "hairColor", "skinColor", "eyeStyle",
   "topStyle", "bottomStyle", "shoeStyle", "outfitColor", "bottomColor", "shoeColor", "hatType", "capColor"];
 
+const COLOR_KEYS = new Set(["hairColor", "skinColor", "outfitColor", "bottomColor", "shoeColor", "capColor"]);
+const HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
+const STYLE_RE = /^[A-Za-z0-9_\-]{1,32}$/;
 function cleanCfg(c) {
   if (!c || typeof c !== "object") return null;
   const out = {};
   for (const k of CFG_KEYS) {
-    if (typeof c[k] === "string") out[k] = c[k].slice(0, k === "name" ? 24 : 32);
+    if (typeof c[k] !== "string") continue;
+    if (k === "name") { const n = stripBad(c[k]).trim().slice(0, 24); if (n) out[k] = n; }
+    else if (COLOR_KEYS.has(k)) { if (HEX_RE.test(c[k])) out[k] = c[k]; }      // màu phải là mã hex
+    else if (STYLE_RE.test(c[k])) out[k] = c[k];                                  // kiểu tóc/áo/quần... chỉ gồm chữ, số, gạch
   }
   return Object.keys(out).length ? out : null;
 }
@@ -73,6 +114,7 @@ function snapshot() {
 // Máy chủ giữ danh sách vật phẩm đang nằm trên đất để: (1) người mới vào thấy ngay, (2) chỉ MỘT người nhặt được mỗi món.
 const WORLD_ITEM_TYPES = new Set(["bike", "skate", "rod", "food", "pet", "fish"]);
 const WORLD_ITEM_MAX = 120;
+const WORLD_ITEM_PER_PLAYER = 30;
 const WORLD_ITEM_TTL_MS = 15 * 60 * 1000;
 const ITEM_REACH = 9;                         // khoảng cách tối đa (mét) từ người chơi tới vật phẩm khi bỏ / nhặt (dư để bù trễ mạng)
 const ITEM_ID_RE = /^wi_[a-z0-9]{3,24}$/;
@@ -103,6 +145,35 @@ function removePlayer(id) {
 }
 
 io.on("connection", (socket) => {
+  // Giới hạn số kết nối cùng lúc từ một IP (chống mở hàng loạt tab / bot làm đầy phòng)
+  const ip = clientIp(socket);
+  const nConn = ipCount.get(ip) || 0;
+  if (nConn >= MAX_CONN_PER_IP) { socket.disconnect(true); return; }
+  ipCount.set(ip, nConn + 1);
+  let ipReleased = false;
+  const releaseIp = () => {
+    if (ipReleased) return;
+    ipReleased = true;
+    const n = (ipCount.get(ip) || 1) - 1;
+    if (n <= 0) ipCount.delete(ip); else ipCount.set(ip, n);
+  };
+
+  // Giới hạn tốc độ gói tin mỗi kết nối: ~50 gói/giây, cho dồn tối đa 100 gói. Chơi bình thường chỉ ~20 gói/giây
+  // nên không bao giờ chạm trần; kẻ spam thì bị bỏ bớt gói, spam kéo dài thì bị ngắt.
+  let tokens = 100, lastTok = Date.now(), strikes = 0, strikeT = lastTok;
+  socket.use((packet, next) => {
+    const t = Date.now();
+    tokens = Math.min(100, tokens + (t - lastTok) * 0.05);
+    lastTok = t;
+    if (tokens < 1) {
+      if (t - strikeT > 10000) { strikeT = t; strikes = 0; }
+      if (++strikes > 600) socket.disconnect(true);
+      return; // bỏ gói này
+    }
+    tokens -= 1;
+    next();
+  });
+
   // Người mới nhận ngay danh sách đang online. Chưa tạo nhân vật cho tới khi họ thật sự vào thế giới
   // (trước đây vừa kết nối là hiện "bóng ma" ở điểm xuất phát dù đang ở màn hình tạo nhân vật).
   socket.emit("state", snapshot());
@@ -132,10 +203,10 @@ io.on("connection", (socket) => {
       const sp = clampNum(data.speedRatio, 0, 1);
       if (sp !== null) p.speed = r2(sp);
       p.riding = Boolean(data.isRiding);
-      if (typeof data.posture === "string") p.posture = data.posture.slice(0, 16);
-      if (typeof data.room === "string") p.room = data.room.slice(0, 24);
+      if (typeof data.posture === "string" && /^[a-z]{1,16}$/.test(data.posture)) p.posture = data.posture;
+      if (typeof data.room === "string") p.room = /^[A-Za-z0-9_:.\-]{1,24}$/.test(data.room) ? data.room : "out";
       else p.room = data.inBitexco ? "btx" : data.inCathedral ? "cath" : "out";
-      if (typeof data.bubbleText === "string") p.bubble = data.bubbleText.slice(0, 100);
+      if (typeof data.bubbleText === "string") p.bubble = stripBad(data.bubbleText).slice(0, 100);
 
       // Thú cưng, đồ ăn/uống đang cầm, cần câu: trước đây server bỏ rơi các trường này nên người chơi khác không thấy
       if (data.petId === null || typeof data.petId === "string") {
@@ -148,7 +219,7 @@ io.on("connection", (socket) => {
 
       // Cùng một tab/trình duyệt kết nối lại (socket id mới) => bỏ bản cũ, KHÔNG xoá bản mới
       if (typeof data.clientInstanceId === "string") {
-        const iid = data.clientInstanceId.slice(0, 64);
+        const iid = data.clientInstanceId.replace(/[^A-Za-z0-9_\-]/g, "").slice(0, 64);
         if (p.instanceId !== iid) {
           p.instanceId = iid;
           for (const [oid, op] of players) {
@@ -180,9 +251,10 @@ io.on("connection", (socket) => {
       const now = Date.now();
       if (now - p.lastChat < 400) return;
       p.lastChat = now;
-      const text = payload.text.trim().slice(0, 100);
+      const text = stripBad(payload.text).trim().slice(0, 100);
       if (!text) return;
-      const sender = typeof payload.sender === "string" && payload.sender.trim() ? payload.sender.trim().slice(0, 24) : "Player";
+      const sentName = typeof payload.sender === "string" ? stripBad(payload.sender).trim().slice(0, 24) : "";
+      const sender = (p.cfg && p.cfg.name) || sentName || "Player"; // ưu tiên tên máy chủ đã ghi nhận: không ai mạo danh người khác được
       socket.broadcast.emit("chat_message", { senderId: socket.id, clientInstanceId: p.instanceId, sender, text });
     } catch (err) {
       console.error("chat_message lỗi:", err && err.message);
@@ -200,8 +272,11 @@ io.on("connection", (socket) => {
       p.lastDrop = now;
       const it = cleanItem(payload);
       if (!it || worldItems.has(it.id) || !nearItem(p, it)) return reply(false);
+      let mine = 0;
+      for (const v of worldItems.values()) if (v.owner === socket.id) mine++;
+      if (mine >= WORLD_ITEM_PER_PLAYER) return reply(false);   // một người không thể làm đầy cả bản đồ bằng đồ rác
       while (worldItems.size >= WORLD_ITEM_MAX) dropOldestItem();
-      worldItems.set(it.id, Object.assign({ t: now }, it));
+      worldItems.set(it.id, Object.assign({ t: now, owner: socket.id }, it));
       socket.broadcast.emit("world_item_drop", itemView(it));
       reply(true);                                      // báo cho chính người bỏ: máy chủ đã nhận, từ giờ ai nhặt trước máy chủ phân xử
     } catch (err) {
@@ -232,7 +307,7 @@ io.on("connection", (socket) => {
   socket.on("player_leave", () => removePlayer(socket.id));
 
   // Chỉ xoá đúng socket vừa rớt (bản cũ lỗi: xoá nhầm cả bản mới khi kết nối lại => mất người vĩnh viễn)
-  socket.on("disconnect", () => removePlayer(socket.id));
+  socket.on("disconnect", () => { releaseIp(); removePlayer(socket.id); });
 });
 
 // Gửi vị trí gộp ~15Hz, chỉ những ai có thay đổi, dạng gọn (không kèm ngoại hình, có kèm pet / đồ cầm / cần câu)
